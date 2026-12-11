@@ -41,10 +41,10 @@ python apps\desktop\tests\run.py
 - every text the code uses exists in English, and every English text is used.
 
 Then it runs every case in `tests/test_*.lua`, each in a fresh Lua state with `wow-stub.lua` (a small stand-in
-for the game), the add-on files in TOC order and the test file. The window itself has no offline test.
+for the game), the add-on files in TOC order and the test file. Of the window, only what a click does is tested offline.
 
-Each check was made to fail once on purpose: 20 faults were planted in a copy of the code, one at a time,
-and the tests caught all of them.
+Each check was made to fail once on purpose: faults were planted in a copy of the code, one at a time,
+and the tests caught every one.
 
 ## Texts and languages
 
@@ -63,7 +63,8 @@ equal; the tests check it.
 | --- | --- |
 | no vendor database in the add-on | the game knows the vendors, in every language and always current |
 | gold is not checked | wish of the user; gold is rarely the limit |
-| a need that cannot be checked does not block | better to show a vendor too many than to hide one you could use |
+| a need or price that cannot be checked gives no waypoint | the user asked for a check before being sent; when in doubt, the safer side |
+| a click checks again | currencies, items and reputation may change after the search |
 | searching only while the window is open | no load on the game when nobody looks |
 | no live updates while the window is open, no saved window position | not asked for; opening the window or **Search again** shows the current state |
 | missing vendor data is retried on a timer (2 seconds, 3 times) | works without knowing which game event reports the data; untested in game |

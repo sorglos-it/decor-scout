@@ -29,7 +29,7 @@ price. Within that part:
   Thousands separators of every language are understood (`1.500`, `1,500`, `1 500`).
 - **needs:** lines of the form `faction - standing`, for example `Council of Dornogal - Renown 10`.
 
-If no part fits, the price stays unread. The decor is then not blocked, but marked.
+If no part fits, the price stays unread, and the decor gets no waypoint.
 
 ## 4. Check whether you can buy it
 
@@ -39,12 +39,13 @@ If no part fits, the price stays unread. The decor is then not blocked, but mark
 | item | your bags, bank, reagent bank and warband bank |
 | renown (`Renown 10`) | your renown with that faction |
 | standing (`Honored`) | your standing with that faction |
-| friendship rank | your rank with that person, by name or number |
+| friendship rank | your rank with that person: by number, or by name when it is your current rank or you have the top rank |
 | Alliance or Horde | your faction |
 
-A decor can be bought when nothing above is missing. A vendor row is grey when no decor there can be bought.
-A need the add-on cannot compare (unknown faction name, an unusual rank) never blocks; it is shown grey with
-`(cannot be checked)`.
+A decor can be bought when nothing above is missing. A need the add-on cannot compare (an unknown faction
+name, a friendship rank given by name) or a price it cannot read counts as missing: the add-on sends you
+nowhere it could not check. A vendor row is grey when no decor there can be bought. When you click a vendor,
+the check runs again with your current currencies, items and reputation.
 
 ## 5. Set the waypoint
 
@@ -60,3 +61,5 @@ half second. Without a spot it opens the vendor's map, if known.
 - Vendors that also require an achievement: the achievement is not checked.
 - Currencies: only what the current character holds counts, not what other characters could transfer.
 - Items in the bank count as owned. You may have to fetch them before you buy.
+- Whether the game gives the exact spot of a vendor for decor you do not track is untested. If every click
+  says `The exact spot of ... is unknown`, this is the cause; please report it.

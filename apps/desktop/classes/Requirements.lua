@@ -3,7 +3,8 @@
 -- Decides whether the player can buy a decor right now.
 -- Gold is never checked. Currencies and items are counted; a reputation
 -- need is compared with the player's standing, renown or friendship rank.
--- A need that cannot be checked never blocks; it is only marked.
+-- A need that cannot be checked, or a price that cannot be read, blocks
+-- too: the add-on sends the player nowhere it could not check.
 -- ============================================================
 local _, ns = ...
 local L = ns.L
@@ -106,8 +107,12 @@ function Requirements.Faction(need)
         local current = data and data.reaction or 0
         return current >= needed and "ok" or "low", _G["FACTION_STANDING_LABEL" .. current]
     end
-    -- friendship ranks have names only; just "reached exactly this one" is provable
-    if isFriend and friend.reaction == need.standing then return "ok", friend.reaction end
+    -- friendship ranks have names only: provable are "this very rank" and "the top rank"
+    if isFriend then
+        local ranks = C_GossipInfo.GetFriendshipReputationRanks(id)
+        local top = ranks and (ranks.maxLevel or 0) > 0 and (ranks.currentLevel or 0) >= ranks.maxLevel
+        if top or friend.reaction == need.standing then return "ok", friend.reaction end
+    end
     return "unknown", isFriend and friend.reaction or nil
 end
 
@@ -115,13 +120,12 @@ end
 ---  cost.have      how many of that price part the player owns
 ---  need.state     "ok", "low" or "unknown"; need.current = the player's standing
 ---  item.reason    why it cannot be bought now; nil = it can
----  item.unsure    a need could not be checked or the price not read
 ---  vendor.buyable how many decor can be bought now
 ---  vendor.reason  the first thing that blocks, for the list row
 function Requirements.Evaluate(vendor)
     vendor.buyable, vendor.reason = 0, nil
     for _, item in ipairs(vendor.items) do
-        item.reason, item.unsure = nil, not item.found
+        item.reason = not item.found and L.TIP_PRICE_UNREAD or nil
         for _, cost in ipairs(item.costs) do
             cost.have = Requirements.Have(cost)
             if cost.have < cost.amount and not item.reason then
@@ -131,10 +135,9 @@ function Requirements.Evaluate(vendor)
         end
         for _, need in ipairs(item.factions) do
             need.state, need.current = Requirements.Faction(need)
-            if need.state == "low" and not item.reason then
+            if need.state ~= "ok" and not item.reason then
                 item.reason = L.REASON_FACTION:format(need.name, need.standing)
-            elseif need.state == "unknown" then
-                item.unsure = true
+                if need.state == "unknown" then item.reason = item.reason .. " (" .. L.TIP_UNSURE .. ")" end
             end
         end
         if item.reason then

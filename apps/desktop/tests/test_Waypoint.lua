@@ -20,7 +20,7 @@ C_ContentTracking = {
 pin, superTracked, openedMap = nil, nil, nil
 C_Map = {
     CanSetUserWaypointOnMap = function() return true end,
-    SetUserWaypoint = function(point) pin = point end,
+    SetUserWaypoint = function(point) if pinRefused then return false end; pin = point; return true end,
 }
 UiMapPoint = { CreateFromCoordinates = function(mapID, x, y) return { mapID = mapID, x = x, y = y } end }
 C_SuperTrack = { SetSuperTrackedUserWaypoint = function(on) superTracked = on end }
@@ -80,4 +80,22 @@ test("without a spot the vendor's map opens", function()
     W.Go(vendor, 1)
     eq(openedMap, 2339, "map opened")
     eq(pin, nil, "no pin")
+end)
+
+test("a pin the game refuses is reported, not tracked", function()
+    pinRefused = true
+    W.Go(vendor, 1)
+    eq(superTracked, nil, "not tracked")
+    ok(printed[1]:find("This map takes no pin.", 1, true), "message")
+end)
+
+test("the retry of an older click does not move the waypoint of a newer one", function()
+    withTomTom()
+    answers.map = { RESULT.DataPending }
+    W.Go({ name = "Old", zone = "Dornogal" }, 1)
+    answers.map = { RESULT.Success, 2339 }
+    W.Go(vendor, 2)
+    runTimers()
+    eq(#TomTom.added, 1, "only the newer click placed one")
+    eq(TomTom.added[1].options.title, "Jorid", "newer vendor")
 end)

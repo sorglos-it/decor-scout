@@ -182,6 +182,7 @@ end
 
 ---A click on a row: waypoint to the vendor, or the reason why not.
 function VendorList.OnClick(vendor)
+    ns.Requirements.Evaluate(vendor)   -- check again: currencies or reputation may have changed since the search
     if vendor.buyable == 0 then
         ns.Print(L.NOT_SENT:format(vendor.reason or ""))
         return

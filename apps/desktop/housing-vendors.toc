@@ -1,4 +1,4 @@
-## Interface: 120107, 120105, 120100, 120007, 120005, 120001, 120000
+## Interface: 120107, 120105, 120100, 120007, 120005
 ## Title: Housing Vendors
 ## Notes: Lists the vendors that sell decor you are still missing and sets a waypoint to them.
 ## Notes-deDE: Zeigt die Händler, die Dekorationen verkaufen, die dir noch fehlen, und setzt einen Wegpunkt dorthin.

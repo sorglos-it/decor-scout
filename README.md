@@ -27,6 +27,7 @@ of the special currencies and items the decor costs and the reputation the vendo
 
 - Not tested in the game yet; only the offline tests have run.
 - Only vendors are listed. Decor from quests, achievements, drops or professions is counted, not shown.
+- A vendor whose price or reputation need the add-on cannot read gets no waypoint.
 - TomTom is optional: without it the game's own map pin is set.
 
 Full documentation: [docs/index.md](docs/index.md)

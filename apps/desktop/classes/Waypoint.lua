@@ -16,6 +16,7 @@ ns.Waypoint = Waypoint
 local TRIES, DELAY = 6, 0.5   -- a pending position is asked for up to 3 seconds
 
 local lastTomTom   -- our previous TomTom waypoint, replaced by the next one
+local clicks = 0   -- counts clicks, so the retry of an older click cannot move a newer waypoint
 
 ---@return string state  "ok", "pending" or "none"
 ---@return number|nil mapID
@@ -43,20 +44,22 @@ local function place(vendor, mapID, x, y)
         return L.WAYPOINT_SET:format(vendor.name, vendor.zone)
     end
     if InCombatLockdown() then return L.IN_COMBAT end
-    if not C_Map.CanSetUserWaypointOnMap(mapID) then
+    if not C_Map.CanSetUserWaypointOnMap(mapID)
+        or not C_Map.SetUserWaypoint(UiMapPoint.CreateFromCoordinates(mapID, x, y)) then
         return L.NO_PIN_HERE:format(vendor.name, vendor.zone)
     end
-    C_Map.SetUserWaypoint(UiMapPoint.CreateFromCoordinates(mapID, x, y))
     C_SuperTrack.SetSuperTrackedUserWaypoint(true)
     return L.PIN_SET:format(vendor.name, vendor.zone)
 end
 
 ---Points the player at a vendor, using one decor it sells.
-function Waypoint.Go(vendor, decorID, tries)
+function Waypoint.Go(vendor, decorID, tries, click)
+    if not tries then clicks = clicks + 1; click = clicks end
+    if click ~= clicks then return end   -- a newer click took over
     tries = tries or 0
     local state, mapID, x, y = Waypoint.Position(decorID)
     if state == "pending" and tries < TRIES then
-        C_Timer.After(DELAY, function() Waypoint.Go(vendor, decorID, tries + 1) end)
+        C_Timer.After(DELAY, function() Waypoint.Go(vendor, decorID, tries + 1, click) end)
         return
     end
     if state ~= "ok" then

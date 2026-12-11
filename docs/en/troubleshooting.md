@@ -29,7 +29,9 @@ together with a description.
 | `Map pin set: Jorid (Dornogal). TomTom adds an arrow.` | TomTom is not installed; the game's own map pin is set | install TomTom if you want an arrow |
 | `No waypoint. Not enough Resonance Crystals: 300 of 750` | you clicked a vendor where you cannot buy anything yet | collect more of that currency or item |
 | `No waypoint. Needs Council of Dornogal: Renown 10` | your reputation is too low | raise it first |
-| `The exact spot of Jorid is unknown. Look for it in Dornogal.` | the game gave no position; the vendor's map opens if it is known | look on the map |
+| `No waypoint. Needs Farmer Fung: Friendly (cannot be checked)` | the add-on cannot compare this reputation need, so it sends you nowhere | check it in your reputation window and go there yourself |
+| `No waypoint. Price could not be read.` | the add-on did not find the price, so it cannot check it | look at the price in the catalog and go there yourself |
+| `The exact spot of Jorid is unknown. Look for it in Dornogal.` | the game gave no position; the vendor's map opens if it is known | look on the map. If this comes for every vendor, please report it |
 | `This map takes no pin. Jorid is in Dornogal.` | without TomTom, the game does not allow a pin on that map | install TomTom, or look yourself |
 | `Not possible during combat.` | without TomTom, the map pin cannot be set in combat | click again after the fight |
 | `/hv opens the list. /hv debug shows what the add-on found.` | you typed an unknown command | use `/hv` or `/hv debug` |
@@ -38,8 +40,8 @@ together with a description.
 
 | Mark | Meaning |
 | --- | --- |
-| `Price could not be read.` | the add-on did not find the price for this vendor in the decor's text. Not blocked, but not checked either |
-| `(cannot be checked)` | a reputation need the add-on cannot compare. Not blocked |
+| `Price could not be read.` | the add-on did not find the price for this vendor in the decor's text, so it sends you nowhere for this decor |
+| `(cannot be checked)` | a reputation need the add-on cannot compare, so it sends you nowhere for this decor |
 | red `300/750` | you have 300 of the 750 needed |
 | `Item 12345` or `Currency 3008` instead of a name | the game has not sent the name yet. Hover the row again; the red reason in the list follows after **Search again** |
 
