@@ -35,6 +35,4 @@ belong to the add-on. Nothing else in the AddOns folder is touched.
 
 ## Remove
 
-1. Delete the folder `...\Interface\AddOns\housing-vendors`.
-2. Optional: delete `housing-vendors.lua` in `...\_retail_\WTF\Account\<your account>\SavedVariables\`.
-   It only holds the position of the window.
+Delete the folder `...\Interface\AddOns\housing-vendors`. The add-on stores nothing else.

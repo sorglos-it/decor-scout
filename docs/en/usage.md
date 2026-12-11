@@ -5,7 +5,7 @@
 - Type `/hv` (or `/housingvendors`) in the chat, or click **Housing Vendors** in the add-on menu next to the
   minimap.
 - Close it with `Esc`, with the X in the corner, or with `/hv` again.
-- Drag the window by its frame to move it. The add-on remembers the place.
+- Drag the window by its frame to move it. It opens in the middle of the screen again next time.
 
 ## The window
 
@@ -52,15 +52,15 @@ Click a row.
   `No waypoint. Needs Council of Dornogal: Renown 10`.
 - If the game knows the vendor's map but not the exact spot, the map opens and the chat names the zone.
 
-## The list keeps itself current
+## When the list is searched
 
-While the window is open:
+- every time you open the window,
+- when you press **Search again**,
+- by itself while the game still sends vendor data (`still loading` in the status line): after 2 seconds,
+  at most 3 times per opening.
 
-- after you buy or place decor, the add-on searches again,
-- when your currencies, bags or reputation change, it checks the prices and needs again,
-- when the game sends vendor data that was still missing, it searches again, at most 3 times per opening.
-
-When the window is closed, the add-on does nothing.
+The list does not follow changes while it is open. After you buy decor or earn currency or reputation,
+open the window again or press **Search again**. When the window is closed, the add-on does nothing.
 
 ## Slash commands
 

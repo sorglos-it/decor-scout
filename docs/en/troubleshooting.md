@@ -41,6 +41,7 @@ together with a description.
 | `Price could not be read.` | the add-on did not find the price for this vendor in the decor's text. Not blocked, but not checked either |
 | `(cannot be checked)` | a reputation need the add-on cannot compare. Not blocked |
 | red `300/750` | you have 300 of the 750 needed |
+| `Item 12345` or `Currency 3008` instead of a name | the game has not sent the name yet. Hover the row again; the red reason in the list follows after **Search again** |
 
 ## What `/hv debug` prints
 

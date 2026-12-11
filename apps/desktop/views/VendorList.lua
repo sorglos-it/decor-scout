@@ -116,33 +116,19 @@ local function initRow(row, vendor)
     if GameTooltip:IsOwned(row) then showTooltip(row) end
 end
 
-local function savePosition()
-    local point, _, relativePoint, x, y = frame:GetPoint(1)
-    HousingVendorsDB.point = { point, relativePoint, x, y }
-end
-
 local function create()
-    HousingVendorsDB = HousingVendorsDB or {}
     frame = CreateFrame("Frame", "HousingVendorsFrame", UIParent, "ButtonFrameTemplate")
     frame:Hide()
     ButtonFrameTemplate_HidePortrait(frame)
     frame:SetTitle(L.TITLE)
     frame:SetSize(WIDTH, HEIGHT)
-    local p = HousingVendorsDB.point
-    if p then
-        frame:SetPoint(p[1], UIParent, p[2], p[3], p[4])
-    else
-        frame:SetPoint("CENTER")
-    end
+    frame:SetPoint("CENTER")
     frame:SetClampedToScreen(true)
     frame:SetMovable(true)
     frame:EnableMouse(true)
     frame:RegisterForDrag("LeftButton")
     frame:SetScript("OnDragStart", frame.StartMoving)
-    frame:SetScript("OnDragStop", function(self)
-        self:StopMovingOrSizing()
-        savePosition()
-    end)
+    frame:SetScript("OnDragStop", frame.StopMovingOrSizing)
     frame:HookScript("OnShow", ns.OnShow)
     frame:HookScript("OnHide", ns.OnHide)
     tinsert(UISpecialFrames, frame:GetName())   -- Escape closes it

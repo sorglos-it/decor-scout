@@ -1,32 +1,16 @@
 -- ============================================================
 -- housing-vendors / Core.lua
--- Slash command and events: searches while the window is open and
--- keeps the list current when decor, currencies or reputation change.
+-- Slash command and searching: when the window opens, on "Search again",
+-- and by itself while vendor data still arrives.
 -- ============================================================
 local _, ns = ...
 local L = ns.L
 
-local QUIET = 1     -- seconds without a new event before a burst is acted on
-local RESCANS = 3   -- automatic searches per opening while vendor data still arrives
+local RETRY = 2     -- seconds before searching again while vendor data still arrives
+local RESCANS = 3   -- such searches per opening
 
--- What an event asks for. A waiting action of higher rank covers a lower one.
-local ACTIONS = {
-    HOUSING_STORAGE_UPDATED            = "search",   -- what is owned changed
-    HOUSING_STORAGE_ENTRY_UPDATED      = "search",
-    HOUSE_DECOR_ADDED_TO_CHEST         = "search",
-    TRACKING_TARGET_INFO_UPDATE        = "arrived",  -- vendor data that was missing came in
-    TRACKABLE_INFO_UPDATE              = "arrived",
-    CONTENT_TRACKING_UPDATE            = "arrived",
-    CURRENCY_DISPLAY_UPDATE            = "check",    -- what can be afforded changed
-    BAG_UPDATE_DELAYED                 = "check",
-    UPDATE_FACTION                     = "check",
-    MAJOR_FACTION_RENOWN_LEVEL_CHANGED = "check",
-}
-local RANK = { check = 1, arrived = 2, search = 3 }
-
-local events = CreateFrame("Frame")
 local vendors, stats      -- result of the last finished search
-local pending, timer      -- the action waiting until a burst of events settles
+local timer               -- the next search while vendor data still arrives
 local rescans = 0
 
 function ns.Print(text)
@@ -49,6 +33,8 @@ local function showList()
 end
 
 local function search()
+    if timer then timer:Cancel() end
+    timer = nil
     if not ns.Scanner.IsAvailable() then
         ns.VendorList.SetStatus(L.NOT_AVAILABLE)
         return
@@ -63,49 +49,26 @@ local function search()
         end
         vendors, stats = found, counts
         showList()
-    end)
-end
-
-local function later(action)
-    if pending and RANK[pending] > RANK[action] then return end
-    pending = action
-    if timer then timer:Cancel() end
-    timer = C_Timer.NewTimer(QUIET, function()
-        local run = pending
-        pending, timer = nil, nil
-        if run == "check" then
-            if vendors then showList() end
-            return
+        -- shortcut: retries on a timer, not on the game's tracking events; if "still loading"
+        -- outlasts the retries in game, wait for the event that reports the data instead
+        if stats.loading > 0 and rescans < RESCANS then
+            rescans = rescans + 1
+            timer = C_Timer.NewTimer(RETRY, search)
         end
-        if run == "arrived" then rescans = rescans + 1 end
-        search()
     end)
 end
 
-events:SetScript("OnEvent", function(_, event)
-    local action = ACTIONS[event]
-    if action == "arrived" and not (stats and stats.loading > 0 and rescans < RESCANS) then return end
-    later(action)
-end)
-
-function ns.OnShow()
-    for event in pairs(ACTIONS) do
-        pcall(events.RegisterEvent, events, event)   -- an event a game version lacks is skipped
-    end
-    rescans = 0
-    search()
-end
-
-function ns.OnHide()
-    events:UnregisterAllEvents()
-    if timer then timer:Cancel() end
-    pending, timer = nil, nil
-    ns.Scanner.Stop()
-end
-
+-- opening the window and "Search again" both start over with all retries
 function ns.Rescan()
     rescans = 0
     search()
+end
+ns.OnShow = ns.Rescan
+
+function ns.OnHide()
+    if timer then timer:Cancel() end
+    timer = nil
+    ns.Scanner.Stop()
 end
 
 local function debugLines()

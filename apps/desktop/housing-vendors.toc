@@ -11,7 +11,6 @@
 ## X-License: MIT
 ## X-Website: https://github.com/sorglos-it/housing-vendors
 ## IconTexture: Interface\Icons\INV_Misc_Map_01
-## SavedVariables: HousingVendorsDB
 ## OptionalDeps: TomTom
 ## AddonCompartmentFunc: HousingVendors_OnCompartmentClick
 

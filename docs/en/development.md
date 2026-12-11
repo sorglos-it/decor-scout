@@ -6,7 +6,7 @@
 | --- | --- |
 | `apps/desktop/housing-vendors.toc` | what the game loads, in this order |
 | `apps/desktop/VERSION` | the version number, the same as `## Version` in the TOC |
-| `apps/desktop/Core.lua` | slash command, events, when to search and when to check again |
+| `apps/desktop/Core.lua` | slash command, when to search |
 | `apps/desktop/classes/Locale.lua` | text lookup; English is the fallback |
 | `apps/desktop/classes/SourceText.lua` | reads price and needs from the catalog's source text |
 | `apps/desktop/classes/Requirements.lua` | currency, item and reputation checks, list order |
@@ -65,6 +65,8 @@ equal; the tests check it.
 | gold is not checked | wish of the user; gold is rarely the limit |
 | a need that cannot be checked does not block | better to show a vendor too many than to hide one you could use |
 | searching only while the window is open | no load on the game when nobody looks |
+| no live updates while the window is open, no saved window position | not asked for; opening the window or **Search again** shows the current state |
+| missing vendor data is retried on a timer (2 seconds, 3 times) | works without knowing which game event reports the data; untested in game |
 | TomTom optional | the game's own map pin works without it |
 | the vendor lookup tries two numbers | the game does not document which one it expects; the decor's text decides. Drop the other once `/hv debug` shows the answer in game |
 
