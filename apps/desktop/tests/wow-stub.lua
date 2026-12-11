@@ -1,0 +1,78 @@
+-- ============================================================
+-- housing-vendors / tests/wow-stub.lua
+-- Just enough of the game for the add-on to load, plus a tiny test
+-- runner. Every test case starts from a fresh Lua state with this
+-- file, the add-on files and its test file; each test file sets up
+-- the game functions it needs itself.
+-- ============================================================
+
+-- runner -----------------------------------------------------
+cases = {}
+function test(name, fn) cases[#cases + 1] = { name = name, fn = fn } end
+
+local function show(value)
+    if type(value) == "string" then return string.format("%q", value) end
+    return tostring(value)
+end
+
+function eq(actual, expected, what)
+    if actual ~= expected then
+        error((what or "value") .. ": expected " .. show(expected) .. ", got " .. show(actual), 2)
+    end
+end
+
+function ok(condition, what)
+    if not condition then error(what or "condition failed", 2) end
+end
+
+-- game -------------------------------------------------------
+GetLocale = function() return "enUS" end
+SlashCmdList = {}
+UISpecialFrames = {}
+printed = {}
+print = function(text) printed[#printed + 1] = text end
+strtrim = function(s) return (s:gsub("^%s+", ""):gsub("%s+$", "")) end
+InCombatLockdown = function() return false end
+
+Enum = {
+    HousingCatalogEntryType = { Decor = 1 },
+    ContentTrackingType = { Appearance = 0, Mount = 1, Achievement = 2, Decor = 3 },
+    ContentTrackingTargetType = { JournalEncounter = 0, Vendor = 1, Achievement = 2, Profession = 3, Quest = 4 },
+    ContentTrackingResult = { Success = 0, DataPending = 1, Failure = 2 },
+}
+
+-- Timers wait until a test runs them, so a test controls time.
+timers = {}
+C_Timer = {
+    After = function(seconds, fn) timers[#timers + 1] = { seconds = seconds, fn = fn } end,
+    NewTimer = function(seconds, fn)
+        local timer = { seconds = seconds, fn = fn }
+        function timer:Cancel() self.cancelled = true end
+        timers[#timers + 1] = timer
+        return timer
+    end,
+}
+
+---Runs every waiting timer, also those queued meanwhile; returns how many ran.
+function runTimers()
+    local ran = 0
+    while #timers > 0 do
+        local timer = table.remove(timers, 1)
+        if not timer.cancelled then
+            timer.fn()
+            ran = ran + 1
+            if ran > 100000 then error("timers never settle", 2) end
+        end
+    end
+    return ran
+end
+
+frames = {}
+function CreateFrame()
+    local frame = { scripts = {}, events = {} }
+    function frame:SetScript(name, fn) self.scripts[name] = fn end
+    function frame:RegisterEvent(event) self.events[event] = true end
+    function frame:UnregisterAllEvents() self.events = {} end
+    frames[#frames + 1] = frame
+    return frame
+end

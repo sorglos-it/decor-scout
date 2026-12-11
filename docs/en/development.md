@@ -1,0 +1,73 @@
+# Development
+
+## Folders
+
+| Path | Content |
+| --- | --- |
+| `apps/desktop/housing-vendors.toc` | what the game loads, in this order |
+| `apps/desktop/VERSION` | the version number, the same as `## Version` in the TOC |
+| `apps/desktop/Core.lua` | slash command, events, when to search and when to check again |
+| `apps/desktop/classes/Locale.lua` | text lookup; English is the fallback |
+| `apps/desktop/classes/SourceText.lua` | reads price and needs from the catalog's source text |
+| `apps/desktop/classes/Requirements.lua` | currency, item and reputation checks, list order |
+| `apps/desktop/classes/Scanner.lua` | catalog search, vendor lookup, grouping by vendor |
+| `apps/desktop/classes/Waypoint.lua` | map position, TomTom waypoint or the game's map pin |
+| `apps/desktop/views/VendorList.lua` | the window, the rows and the tooltip |
+| `apps/desktop/lang/` | texts in English, German, French, Italian and Spanish |
+| `apps/desktop/tests/` | offline tests; not copied into the game |
+| `tools/install.ps1` | copies the add-on into the game |
+
+## Tests
+
+They run without the game, on Lua 5.1 through Python. Once:
+
+```powershell
+python -m pip install lupa
+```
+
+Then, from the repository folder:
+
+```powershell
+python apps\desktop\tests\run.py
+```
+
+`run.py` first checks the files:
+
+- every file in the TOC exists and every add-on file is in the TOC,
+- no file starts with a byte order mark,
+- `## Version` in the TOC equals `VERSION`,
+- all five language files have the same keys and the same placeholders (`%d`, `%s`) in the same order,
+- every language file except English stays silent in an English client; Spanish also loads for `esMX`,
+- every text the code uses exists in English, and every English text is used.
+
+Then it runs every case in `tests/test_*.lua`, each in a fresh Lua state with `wow-stub.lua` (a small stand-in
+for the game), the add-on files in TOC order and the test file. The window itself has no offline test.
+
+Each check was made to fail once on purpose: 20 faults were planted in a copy of the code, one at a time,
+and the tests caught all of them.
+
+## Texts and languages
+
+No text is written into the code. Every text has a key in `lang/enUS.lua` and the same key in the other four
+files. Game terms follow Blizzard's own words in each language (for example Decor, Dekoration, Adorno,
+Decorazione, Élément de décoration). The tests stop on a missing key or a placeholder mismatch.
+
+## Version number
+
+Four parts, `0.0.1.0`. A new feature counts up the third part. `VERSION` and `## Version` in the TOC must be
+equal; the tests check it.
+
+## Decisions
+
+| Decision | Reason |
+| --- | --- |
+| no vendor database in the add-on | the game knows the vendors, in every language and always current |
+| gold is not checked | wish of the user; gold is rarely the limit |
+| a need that cannot be checked does not block | better to show a vendor too many than to hide one you could use |
+| searching only while the window is open | no load on the game when nobody looks |
+| TomTom optional | the game's own map pin works without it |
+| the vendor lookup tries two numbers | the game does not document which one it expects; the decor's text decides. Drop the other once `/hv debug` shows the answer in game |
+
+## Debugging in the game
+
+`/hv debug` prints the counters of the last search; see [Troubleshooting](troubleshooting.md).

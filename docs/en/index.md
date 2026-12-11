@@ -1,0 +1,19 @@
+# Housing Vendors
+
+Housing Vendors is an add-on for World of Warcraft Retail. It shows which vendors still sell decor
+(furniture and other items for your house) that you do not own yet, and it points you to them.
+
+Before it sends you to a vendor, it checks that you can actually buy something there:
+enough of the special currencies and items the decor costs, and the reputation the vendor asks for.
+Gold is not checked.
+
+| Page | What you find there |
+| --- | --- |
+| [Installation](installation.md) | what you need, installing, updating, removing |
+| [Usage](usage.md) | opening the list, reading it, setting a waypoint, the slash commands |
+| [How it works](how-it-works.md) | where the data comes from, what is checked, known gaps |
+| [Troubleshooting](troubleshooting.md) | every message of the add-on, its cause and what to do |
+| [Development](development.md) | folders, tests, languages, version number, decisions |
+
+**Status:** version 0.0.1.0. Not tested in the game yet; only the offline tests have run.
+There are no settings; the add-on only remembers where you left its window.

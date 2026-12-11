@@ -1,0 +1,172 @@
+-- ============================================================
+-- housing-vendors / classes/Scanner.lua
+-- Collects the decor the player does not own yet and groups it by the
+-- vendor that sells it.
+--
+-- The catalog searcher answers asynchronously; its result list is then
+-- walked in slices across frames, so opening the window never stalls
+-- the game. Which vendor sells a decor comes from Blizzard's content
+-- tracking, which already picks the source that suits the player.
+-- ============================================================
+local _, ns = ...
+
+local Scanner = {}
+ns.Scanner = Scanner
+
+local PER_FRAME = 100   -- catalog entries handled per frame
+local WAIT = 10         -- seconds the catalog may take to answer
+
+local searcher
+local job = 0           -- every search and every result list bumps it; older work then stops
+local listeners         -- callbacks of the scan in progress, nil while nobody waits
+
+function Scanner.IsAvailable()
+    return C_HousingCatalog ~= nil and C_HousingCatalog.CreateCatalogSearcher ~= nil
+        and C_ContentTracking ~= nil and Enum.ContentTrackingType ~= nil
+        and Enum.ContentTrackingType.Decor ~= nil
+end
+
+-- shortcut: the API names its argument only "collectableEntryID", so both IDs at hand are
+-- tried and the answer whose vendor the decor's own source text names wins. Once /hv debug
+-- shows in game which one answers, drop the other.
+---@return table|nil seller  VendorTrackingInfo
+---@return string|nil how    "byTarget", "byDecor" or "unconfirmed"
+function Scanner.Seller(targetID, decorID, sourceText)
+    local unconfirmed
+    for _, try in ipairs({ { targetID, "byTarget" }, { decorID, "byDecor" } }) do
+        local seller = try[1] and C_ContentTracking.GetVendorTrackingInfo(try[1])
+        local name = seller and seller.creatureName
+        if name and name ~= "" then
+            if (sourceText or ""):find(name, 1, true) then return seller, try[2] end
+            unconfirmed = unconfirmed or seller
+        end
+    end
+    if unconfirmed then return unconfirmed, "unconfirmed" end
+end
+
+---Adds one catalog result to the vendor groups and counts what happened to it.
+---@param entry any        a result of the catalog searcher
+---@param groups table     [vendor key] = vendor
+---@param vendors table    the same vendors as a list, in the order found
+---@param stats table      counters, see walk()
+function Scanner.Add(entry, groups, vendors, stats)
+    local info = C_HousingCatalog.GetCatalogEntryInfo(entry)
+    if not info or info.entryType ~= Enum.HousingCatalogEntryType.Decor then return end
+    if (info.totalNumStored or 0) + (info.remainingRedeemable or 0) + (info.totalNumPlaced or 0) > 0 then return end
+    stats.missing = stats.missing + 1
+
+    local DECOR, decorID = Enum.ContentTrackingType.Decor, info.recordID
+    if not C_ContentTracking.IsTrackable(DECOR, decorID) then
+        stats.other = stats.other + 1
+        return
+    end
+    local targetType, targetID = C_ContentTracking.GetCurrentTrackingTarget(DECOR, decorID)
+    if targetType == nil then
+        stats.loading = stats.loading + 1
+        return
+    end
+    if targetType ~= Enum.ContentTrackingTargetType.Vendor then
+        stats.other = stats.other + 1
+        return
+    end
+    local seller, how = Scanner.Seller(targetID, decorID, info.sourceText)
+    if not seller then
+        stats.loading = stats.loading + 1
+        return
+    end
+    stats[how] = stats[how] + 1
+
+    local name, zone = seller.creatureName, seller.zoneName or ""
+    local key = name .. "\n" .. zone
+    local vendor = groups[key]
+    if not vendor then
+        vendor = { name = name, zone = zone, items = {} }
+        groups[key] = vendor
+        vendors[#vendors + 1] = vendor
+    end
+    local offer = ns.SourceText.Offer(info.sourceText, name, zone)
+    vendor.items[#vendor.items + 1] = {
+        decorID  = decorID,
+        name     = info.name,
+        icon     = info.iconTexture,
+        atlas    = info.iconAtlas,
+        costs    = offer.costs,
+        factions = offer.factions,
+        found    = offer.found,
+    }
+    stats.atVendor = stats.atVendor + 1
+end
+
+local function walk(token, results, onProgress, onDone)
+    local groups, vendors = {}, {}
+    local stats = { entries = #results, missing = 0, atVendor = 0, other = 0, loading = 0, failed = 0,
+                    byTarget = 0, byDecor = 0, unconfirmed = 0 }
+    local done = 0
+    local function slice()
+        if token ~= job then return end
+        local last = math.min(done + PER_FRAME, #results)
+        for i = done + 1, last do
+            -- one unreadable entry must not end the whole scan
+            local ok, err = pcall(Scanner.Add, results[i], groups, vendors, stats)
+            if not ok then
+                stats.failed = stats.failed + 1
+                stats.error = stats.error or tostring(err)
+            end
+        end
+        done = last
+        if done < #results then
+            onProgress(done, #results)
+            C_Timer.After(0, slice)
+        else
+            onDone(vendors, stats)
+        end
+    end
+    slice()
+end
+
+local function onResults()
+    if not listeners then return end
+    job = job + 1
+    walk(job, searcher:GetCatalogSearchResults() or {}, listeners.progress, listeners.done)
+end
+
+local function newSearcher()
+    local s = C_HousingCatalog.CreateCatalogSearcher()
+    s:SetResultsUpdatedCallback(onResults)
+    s:SetAutoUpdateOnParamChanges(false)
+    s:SetStoredOnly(false)
+    s:SetBaseVariantOnly(true)
+    if Enum.HouseEditorMode and Enum.HouseEditorMode.BasicDecor then
+        s:SetEditorModeContext(Enum.HouseEditorMode.BasicDecor)
+    end
+    s:SetCustomizableOnly(false)
+    s:SetAllowedIndoors(true)
+    s:SetAllowedOutdoors(true)
+    s:SetFirstAcquisitionBonusOnly(false)
+    s:SetCollected(false)
+    s:SetUncollected(true)
+    for _, group in ipairs(C_HousingCatalog.GetAllFilterTagGroups() or {}) do
+        s:SetAllInFilterTagGroup(group.groupID, true)
+    end
+    return s
+end
+
+---Starts a fresh scan; a scan still running is dropped.
+---@param onProgress fun(done: number, total: number)
+---@param onDone fun(vendors: table|nil, stats: table|nil)  nil, nil = no answer in time
+function Scanner.Start(onProgress, onDone)
+    searcher = searcher or newSearcher()
+    listeners = { progress = onProgress, done = onDone }
+    job = job + 1
+    local asked = job
+    searcher:RunSearch()
+    C_Timer.After(WAIT, function()
+        if job == asked and listeners then onDone(nil, nil) end
+    end)
+end
+
+---Drops any scan in progress, e.g. when the window closes.
+function Scanner.Stop()
+    listeners = nil
+    job = job + 1
+end

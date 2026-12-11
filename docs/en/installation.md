@@ -1,0 +1,40 @@
+# Installation
+
+## What you need
+
+- World of Warcraft **Retail**, patch 12 (interface numbers 120000 to 120107 are declared).
+- Optional: the add-on **TomTom**. With it you get an arrow to the vendor. Without it the game's own
+  map pin is set instead.
+
+## Install with the script
+
+Run this in PowerShell from the repository folder. Change the path if your game is installed elsewhere.
+
+```powershell
+powershell -ExecutionPolicy Bypass -File .\tools\install.ps1 -AddOns "C:\Program Files (x86)\World of Warcraft\_retail_\Interface\AddOns"
+```
+
+The script copies `apps\desktop` to `...\Interface\AddOns\housing-vendors`. The `tests` folder and the
+`VERSION` file stay behind; the game does not need them. It stops with a message if the AddOns folder does
+not exist.
+
+Then start the game, or type `/reload` if it is running. If the add-on is not active, switch it on in the
+AddOns list on the character selection screen.
+
+## Install by hand
+
+1. Copy the folder `apps\desktop` into `...\World of Warcraft\_retail_\Interface\AddOns\`.
+2. Rename the copy to `housing-vendors`. The folder name must match the file `housing-vendors.toc`,
+   otherwise the game does not list the add-on.
+3. You may delete `tests` and `VERSION` in the copy.
+
+## Update
+
+Run the script again. It replaces the files in `AddOns\housing-vendors` and removes files that no longer
+belong to the add-on. Nothing else in the AddOns folder is touched.
+
+## Remove
+
+1. Delete the folder `...\Interface\AddOns\housing-vendors`.
+2. Optional: delete `housing-vendors.lua` in `...\_retail_\WTF\Account\<your account>\SavedVariables\`.
+   It only holds the position of the window.
