@@ -20,7 +20,7 @@ of the special currencies and items the decor costs and the reputation the vendo
    powershell -ExecutionPolicy Bypass -File .\tools\install.ps1 -AddOns "C:\Program Files (x86)\World of Warcraft\_retail_\Interface\AddOns"
    ```
 
-2. Start the game, or type `/reload` if it is running.
+2. Start the game. If it is running, quit it and start it again: `/reload` does not find a new add-on.
 3. Type `/hv`, hover a vendor to see what it sells, and click it for the waypoint.
 
 ## Limits

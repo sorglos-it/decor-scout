@@ -18,8 +18,8 @@ The script copies `apps\desktop` to `...\Interface\AddOns\housing-vendors`. The 
 `VERSION` file stay behind; the game does not need them. It stops with a message if the AddOns folder does
 not exist.
 
-Then start the game, or type `/reload` if it is running. If the add-on is not active, switch it on in the
-AddOns list on the character selection screen.
+Then start the game. If it is running, quit it and start it again: `/reload` does not find a new add-on.
+If the add-on is not active, switch it on in the AddOns list on the character selection screen.
 
 ## Install by hand
 
@@ -31,7 +31,8 @@ AddOns list on the character selection screen.
 ## Update
 
 Run the script again. It replaces the files in `AddOns\housing-vendors` and removes files that no longer
-belong to the add-on. Nothing else in the AddOns folder is touched.
+belong to the add-on. Nothing else in the AddOns folder is touched. Then type `/reload` in the game;
+if the change does not show, quit the game and start it again.
 
 ## Remove
 
