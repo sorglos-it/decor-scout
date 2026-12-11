@@ -87,7 +87,7 @@ end
 function SourceText.Offer(text, vendorName, zoneName)
     local named, zoned, priced = nil, nil, {}
     for _, block in ipairs(split(text or "", "|n|n")) do
-        local lines, hasPrice, vendorAt, inZone = split(block, "|n"), false, nil, false
+        local lines, hasPrice, vendorAt, zoneAt = split(block, "|n"), false, nil, nil
         for i, line in ipairs(lines) do
             local value = valueOf(line)
             if isPrice(value) then
@@ -95,13 +95,13 @@ function SourceText.Offer(text, vendorName, zoneName)
             else
                 local readable = plain(value)
                 if readable == vendorName and not vendorAt then vendorAt = i end
-                if readable == zoneName then inZone = true end
+                if zoneName and zoneName ~= "" and readable == zoneName and not zoneAt then zoneAt = i end
             end
         end
         if hasPrice then
             priced[#priced + 1] = lines
             if vendorAt and not named then named = { lines = lines, from = vendorAt + 1 } end
-            if inZone and not zoned then zoned = { lines = lines, from = 1 } end
+            if zoneAt and not zoned then zoned = { lines = lines, from = zoneAt + 1 } end
         end
     end
 

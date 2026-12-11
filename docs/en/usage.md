@@ -5,7 +5,8 @@
 - Type `/hv` (or `/housingvendors`) in the chat, or click **Housing Vendors** in the add-on menu next to the
   minimap.
 - Close it with `Esc`, with the X in the corner, or with `/hv` again.
-- Drag the window by its frame to move it. It opens in the middle of the screen again next time.
+- Drag the window by its frame to move it. It stays there until you log out or type `/reload`; then it
+  opens in the middle again.
 
 ## The window
 
@@ -45,20 +46,23 @@ Gold is never checked and never shown.
 Click a row. The add-on checks your currencies, items and reputation again at that moment.
 
 - If you can buy at least one decor there, you get a waypoint to the vendor: with TomTom an arrow
-  (`Waypoint set: Jorid (Dornogal).`), without TomTom the game's own map pin
-  (`Map pin set: Jorid (Dornogal). TomTom adds an arrow.`). A new waypoint from this add-on replaces its
+  (`Waypoint set: Jorid (Dornogal).`), without TomTom the game's own navigation
+  (`The game shows the way to Jorid (Dornogal).`). A new waypoint from this add-on replaces its
   previous one.
+- For this the add-on tracks one decor you can buy there, as the catalog's track button does. You see it
+  in the game's objective tracker. The next click lets go of it; decor you track yourself stays tracked.
 - If you cannot buy anything there, you get no waypoint. The chat says why, for example
-  `No waypoint. Needs Council of Dornogal: Renown 10`. The same happens when the add-on cannot
-  check a price or a reputation need there.
-- If the game knows the vendor's map but not the exact spot, the map opens and the chat names the zone.
+  `No waypoint. Needs Council of Dornogal: Renown 10`. Decor whose price or reputation need the add-on
+  cannot check does not count.
+- If the game will not track the decor, the chat says so, for example
+  `No waypoint. The tracking limit has been reached`.
 
 ## When the list is searched
 
 - every time you open the window,
 - when you press **Search again**,
 - by itself while the game still sends vendor data (`still loading` in the status line): after 2 seconds,
-  at most 3 times per opening.
+  at most 3 times after each opening or **Search again**.
 
 The list does not follow changes while it is open. After you buy decor or earn currency or reputation,
 open the window again or press **Search again**. When the window is closed, the add-on does nothing.

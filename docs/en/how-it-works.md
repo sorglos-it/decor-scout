@@ -49,10 +49,12 @@ the check runs again with your current currencies, items and reputation.
 
 ## 5. Set the waypoint
 
-The collection tracking also knows where the vendor stands. The add-on asks for the vendor's map and the
-spot on it, and gives both to TomTom. Without TomTom it sets the game's own map pin and tracks it; that is
-not possible during combat. If the answer is still on its way, the add-on asks again up to 6 times, every
-half second. Without a spot it opens the vendor's map, if known.
+The game gives the spot of a decor's vendor only while the decor is tracked. So a click tracks one decor
+you can buy there, as the catalog's own track button does; it then shows in the game's objective tracker.
+With TomTom, the add-on asks for the vendor's map and the spot of that decor on it, and gives both to
+TomTom. If the answer is still on its way, it asks again up to 6 times, every half second. Without TomTom,
+or without a spot, it hands over to the game's own navigation, which also leads across continents. The
+next click lets go of the decor the add-on tracked for the last one; decor you track yourself stays tracked.
 
 ## Known gaps
 
@@ -61,5 +63,6 @@ half second. Without a spot it opens the vendor's map, if known.
 - Vendors that also require an achievement: the achievement is not checked.
 - Currencies: only what the current character holds counts, not what other characters could transfer.
 - Items in the bank count as owned. You may have to fetch them before you buy.
-- Whether the game gives the exact spot of a vendor for decor you do not track is untested. If every click
-  says `The exact spot of ... is unknown`, this is the cause; please report it.
+- That the game gives the vendor's spot once the decor is tracked comes from Blizzard's own code, not from
+  a test in the game. If TomTom never gets a waypoint and the chat always says
+  `The game shows the way to ...`, please report it.

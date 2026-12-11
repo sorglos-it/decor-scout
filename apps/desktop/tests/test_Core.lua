@@ -90,3 +90,13 @@ test("/hv opens, /hv debug reports, anything else explains", function()
     SlashCmdList.HOUSINGVENDORS("what")
     ok(printed[3]:find("/hv opens the list.", 1, true), "help")
 end)
+
+test("a search that answers twice leaves one waiting search, and closing drops it", function()
+    ns.OnShow()
+    local onDone = finish
+    onDone({}, counts(5))
+    onDone({}, counts(5))
+    ns.OnHide()
+    runTimers()
+    eq(searches, 1, "nothing searched after closing")
+end)

@@ -128,7 +128,10 @@ local function create()
     frame:EnableMouse(true)
     frame:RegisterForDrag("LeftButton")
     frame:SetScript("OnDragStart", frame.StartMoving)
-    frame:SetScript("OnDragStop", frame.StopMovingOrSizing)
+    frame:SetScript("OnDragStop", function(self)
+        self:StopMovingOrSizing()
+        self:SetUserPlaced(false)   -- otherwise the game stores the place for the next login
+    end)
     frame:HookScript("OnShow", ns.OnShow)
     frame:HookScript("OnHide", ns.OnHide)
     tinsert(UISpecialFrames, frame:GetName())   -- Escape closes it

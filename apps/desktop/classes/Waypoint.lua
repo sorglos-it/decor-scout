@@ -1,11 +1,12 @@
 -- ============================================================
 -- housing-vendors / classes/Waypoint.lua
--- Turns a vendor into a TomTom waypoint.
+-- Points the player at a vendor.
 --
--- The position comes from Blizzard's content tracking for one decor the
--- vendor sells: first the map the vendor stands on, then the spot on that
--- map. The server may still be sending it, so a pending answer is asked
--- again a few times. Without TomTom the game's own map pin is used.
+-- The game gives the spot of a decor's vendor only for tracked decor,
+-- so a click tracks one decor the vendor sells, as the catalog's own
+-- track button does. TomTom then gets the vendor's spot from the
+-- tracked content on the vendor's map. Without TomTom, or while no
+-- spot can be read, the game's own navigation shows the way.
 -- ============================================================
 local _, ns = ...
 local L = ns.L
@@ -13,13 +14,14 @@ local L = ns.L
 local Waypoint = {}
 ns.Waypoint = Waypoint
 
-local TRIES, DELAY = 6, 0.5   -- a pending position is asked for up to 3 seconds
+local TRIES, DELAY = 6, 0.5   -- a pending spot is asked for up to 3 seconds
 
 local lastTomTom   -- our previous TomTom waypoint, replaced by the next one
+local ourTrack     -- the decor tracked for the last click; let go on the next one
 local clicks = 0   -- counts clicks, so the retry of an older click cannot move a newer waypoint
 
 ---@return string state  "ok", "pending" or "none"
----@return number|nil mapID
+---@return number|nil mapID  the vendor's own map
 ---@return number|nil x  0..1 on mapID
 ---@return number|nil y
 function Waypoint.Position(decorID)
@@ -28,33 +30,67 @@ function Waypoint.Position(decorID)
     local found, mapID = C_ContentTracking.GetBestMapForTrackable(DECOR, decorID, ignoreWaypoint)
     if found == result.DataPending then return "pending" end
     if found ~= result.Success or not mapID then return "none" end
-    local placed, spot = C_ContentTracking.GetNextWaypointForTrackable(DECOR, decorID, mapID)
-    if placed == result.DataPending then return "pending", mapID end
-    if placed ~= result.Success or not spot then return "none", mapID end
-    return "ok", mapID, spot.x, spot.y
+    local listed, spots = C_ContentTracking.GetTrackablesOnMap(DECOR, mapID)
+    for _, spot in ipairs(spots or {}) do
+        if spot.trackableID == decorID then return "ok", mapID, spot.x, spot.y end
+    end
+    if listed == result.DataPending then return "pending", mapID end
+    return "none", mapID
 end
 
-local function place(vendor, mapID, x, y)
-    if TomTom and TomTom.AddWaypoint then
-        if lastTomTom and TomTom.RemoveWaypoint then TomTom:RemoveWaypoint(lastTomTom) end
-        lastTomTom = TomTom:AddWaypoint(mapID, x, y, {
-            title = vendor.name, from = L.TITLE,
-            persistent = false, minimap = true, world = true, crazy = true,
-        })
-        return L.WAYPOINT_SET:format(vendor.name, vendor.zone)
+---Tracks the decor and lets go of the one tracked for the previous click.
+---A decor the player already tracks stays as it is.
+---@return string|nil refused  the game's reason when it will not track it
+local function track(decorID)
+    local DECOR, refusal = Enum.ContentTrackingType.Decor, Enum.ContentTrackingError
+    if ourTrack and ourTrack ~= decorID and C_ContentTracking.IsTracking(DECOR, ourTrack) then
+        C_ContentTracking.StopTracking(DECOR, ourTrack, Enum.ContentTrackingStopType.Manual)
+        -- the game may keep guiding to content it no longer tracks
+        local kind, id = C_SuperTrack.GetSuperTrackedContent()
+        if kind == DECOR and id == ourTrack then C_SuperTrack.ClearSuperTrackedContent() end
     end
-    if InCombatLockdown() then return L.IN_COMBAT end
-    if not C_Map.CanSetUserWaypointOnMap(mapID)
-        or not C_Map.SetUserWaypoint(UiMapPoint.CreateFromCoordinates(mapID, x, y)) then
-        return L.NO_PIN_HERE:format(vendor.name, vendor.zone)
+    ourTrack = nil
+    if C_ContentTracking.IsTracking(DECOR, decorID) then return end
+    local refused = C_ContentTracking.StartTracking(DECOR, decorID)
+    if not refused then
+        ourTrack = decorID
+    elseif refused == refusal.MaxTracked then
+        return CONTENT_TRACKING_MAXTRACKED_ERROR_TEXT
+    elseif refused ~= refusal.AlreadyTracked then
+        return CONTENT_TRACKING_UNTRACKABLE_ERROR_TEXT
     end
-    C_SuperTrack.SetSuperTrackedUserWaypoint(true)
-    return L.PIN_SET:format(vendor.name, vendor.zone)
 end
 
----Points the player at a vendor, using one decor it sells.
+-- The game's own navigation: a pin on the map and an arrow on screen, also across continents.
+local function guide(vendor, decorID)
+    C_SuperTrack.SetSuperTrackedContent(Enum.ContentTrackingType.Decor, decorID)
+    return L.GUIDE_SET:format(vendor.name, vendor.zone)
+end
+
+local function toTomTom(vendor, mapID, x, y)
+    if lastTomTom and TomTom.RemoveWaypoint then TomTom:RemoveWaypoint(lastTomTom) end
+    lastTomTom = TomTom:AddWaypoint(mapID, x, y, {
+        title = vendor.name, from = L.TITLE,
+        persistent = false, minimap = true, world = true, crazy = true,
+    })
+    return L.WAYPOINT_SET:format(vendor.name, vendor.zone)
+end
+
+---Points the player at a vendor, through one decor it sells.
 function Waypoint.Go(vendor, decorID, tries, click)
-    if not tries then clicks = clicks + 1; click = clicks end
+    if not tries then
+        clicks = clicks + 1
+        click = clicks
+        local refused = track(decorID)
+        if refused then
+            ns.Print(L.NOT_SENT:format(refused))
+            return
+        end
+        if not (TomTom and TomTom.AddWaypoint) then
+            ns.Print(guide(vendor, decorID))
+            return
+        end
+    end
     if click ~= clicks then return end   -- a newer click took over
     tries = tries or 0
     local state, mapID, x, y = Waypoint.Position(decorID)
@@ -63,10 +99,8 @@ function Waypoint.Go(vendor, decorID, tries, click)
         return
     end
     if state ~= "ok" then
-        -- no exact spot: show at least the vendor's map
-        if mapID and not InCombatLockdown() then OpenWorldMap(mapID) end
-        ns.Print(L.NO_POSITION:format(vendor.name, vendor.zone))
+        ns.Print(guide(vendor, decorID))   -- TomTom needs a spot; the game finds the way without one
         return
     end
-    ns.Print(place(vendor, mapID, x, y))
+    ns.Print(toTomTom(vendor, mapID, x, y))
 end

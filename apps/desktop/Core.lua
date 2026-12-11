@@ -7,7 +7,7 @@ local _, ns = ...
 local L = ns.L
 
 local RETRY = 2     -- seconds before searching again while vendor data still arrives
-local RESCANS = 3   -- such searches per opening
+local RESCANS = 3   -- such searches after each opening or "Search again"
 
 local vendors, stats      -- result of the last finished search
 local timer               -- the next search while vendor data still arrives
@@ -53,6 +53,7 @@ local function search()
         -- outlasts the retries in game, wait for the event that reports the data instead
         if stats.loading > 0 and rescans < RESCANS then
             rescans = rescans + 1
+            if timer then timer:Cancel() end   -- one search can answer twice; keep one waiting search
             timer = C_Timer.NewTimer(RETRY, search)
         end
     end)

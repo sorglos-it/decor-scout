@@ -1,32 +1,53 @@
 -- housing-vendors / tests/test_Waypoint.lua
--- From a vendor to a TomTom waypoint, or to the game's own map pin.
+-- From a vendor to a TomTom waypoint, or to the game's own navigation.
 local _, ns = ...
 local W = ns.Waypoint
 local RESULT = Enum.ContentTrackingResult
 
-local answers = { map = { RESULT.Success, 2339 }, spot = { RESULT.Success, { x = 0.5, y = 0.25 } } }
-mapAsked = 0
+Enum.ContentTrackingError = { Untrackable = 0, MaxTracked = 1, AlreadyTracked = 2 }
+Enum.ContentTrackingStopType = { Invalidated = 0, Collected = 1, Manual = 2 }
+CONTENT_TRACKING_MAXTRACKED_ERROR_TEXT = "The tracking limit has been reached"
+CONTENT_TRACKING_UNTRACKABLE_ERROR_TEXT = "This item can't be tracked"
+
+local SPOTS = { [1] = { x = 0.5, y = 0.25 }, [2] = { x = 0.4, y = 0.6 } }
+local answers = { map = { RESULT.Success, 2339 }, listed = RESULT.Success }
+tracked, started, stopped, guided, mapAsked = {}, {}, {}, nil, 0
 C_ContentTracking = {
+    IsTracking = function(kind, id) return tracked[id] == true end,
+    StartTracking = function(kind, id)
+        eq(kind, Enum.ContentTrackingType.Decor, "kind")
+        if answers.refuse then return answers.refuse end
+        tracked[id] = true
+        started[#started + 1] = id
+    end,
+    StopTracking = function(kind, id, how)
+        eq(how, Enum.ContentTrackingStopType.Manual, "how")
+        tracked[id] = nil
+        stopped[#stopped + 1] = id
+    end,
     GetBestMapForTrackable = function(kind, id, ignoreWaypoint)
         ok(ignoreWaypoint, "asks for the vendor's own map")
         mapAsked = mapAsked + 1
         return answers.map[1], answers.map[2]
     end,
-    GetNextWaypointForTrackable = function(kind, id, mapID)
+    -- as in the game, only tracked decor is on the map
+    GetTrackablesOnMap = function(kind, mapID)
         eq(mapID, 2339, "map")
-        return answers.spot[1], answers.spot[2]
+        local list = {}
+        for id, spot in pairs(SPOTS) do
+            if tracked[id] then list[#list + 1] = { trackableID = id, x = spot.x, y = spot.y } end
+        end
+        return answers.listed, list
     end,
 }
-pin, superTracked, openedMap = nil, nil, nil
-C_Map = {
-    CanSetUserWaypointOnMap = function() return true end,
-    SetUserWaypoint = function(point) if pinRefused then return false end; pin = point; return true end,
+C_SuperTrack = {
+    SetSuperTrackedContent = function(kind, id) guided = id end,
+    GetSuperTrackedContent = function() if guided then return Enum.ContentTrackingType.Decor, guided end end,
+    ClearSuperTrackedContent = function() guided = nil end,
 }
-UiMapPoint = { CreateFromCoordinates = function(mapID, x, y) return { mapID = mapID, x = x, y = y } end }
-C_SuperTrack = { SetSuperTrackedUserWaypoint = function(on) superTracked = on end }
-OpenWorldMap = function(mapID) openedMap = mapID end
 
 local vendor = { name = "Jorid", zone = "Dornogal" }
+local PREFIX = "|cff1786c5Housing Vendors:|r "
 
 local function withTomTom()
     TomTom = { added = {}, removed = {} }
@@ -37,56 +58,125 @@ local function withTomTom()
     function TomTom:RemoveWaypoint(uid) self.removed[#self.removed + 1] = uid end
 end
 
-test("a known spot becomes a TomTom waypoint that replaces the previous one", function()
+test("a click tracks the decor and gives its vendor's spot to TomTom", function()
+    withTomTom()
+    W.Go(vendor, 1)
+    eq(started[1], 1, "tracked")
+    local waypoint = TomTom.added[1]
+    eq(waypoint.mapID, 2339, "map")
+    eq(waypoint.x, 0.5, "x")
+    eq(waypoint.y, 0.25, "y")
+    eq(waypoint.options.title, "Jorid", "title")
+    eq(guided, nil, "the game's navigation stays out of the way")
+    eq(printed[1], PREFIX .. "Waypoint set: Jorid (Dornogal).", "message")
+end)
+
+test("the next waypoint replaces the previous one", function()
     withTomTom()
     W.Go(vendor, 1)
     W.Go(vendor, 1)
     eq(#TomTom.added, 2, "added")
-    local last = TomTom.added[2]
-    eq(last.mapID, 2339, "map")
-    eq(last.x, 0.5, "x")
-    eq(last.y, 0.25, "y")
-    eq(last.options.title, "Jorid", "title")
     eq(TomTom.removed[1], 1, "previous removed")
-    eq(printed[2], "|cff1786c5Housing Vendors:|r Waypoint set: Jorid (Dornogal).", "message")
+    eq(#started, 1, "tracked once")
 end)
 
-test("without TomTom the game's own map pin is set", function()
+test("without TomTom the game's own navigation leads the way", function()
     W.Go(vendor, 1)
-    eq(pin.mapID, 2339, "map")
-    eq(pin.x, 0.5, "x")
-    ok(superTracked, "pin tracked")
-    ok(printed[1]:find("Map pin set", 1, true), "message")
+    eq(guided, 1, "guided")
+    eq(tracked[1], true, "tracked")
+    eq(mapAsked, 0, "no spot needed")
+    eq(printed[1], PREFIX .. "The game shows the way to Jorid (Dornogal).", "message")
 end)
 
-test("during combat the game's pin is left alone", function()
-    InCombatLockdown = function() return true end
-    W.Go(vendor, 1)
-    eq(pin, nil, "pin")
-    ok(printed[1]:find("Not possible during combat.", 1, true), "message")
-end)
-
-test("a pending answer is asked again, then given up", function()
+test("a pending map is asked again, then the game's navigation takes over", function()
+    withTomTom()
     answers.map = { RESULT.DataPending }
     W.Go(vendor, 1)
     runTimers()
     eq(mapAsked, 7, "first try and six more")
-    eq(openedMap, nil, "no map to open")
-    ok(printed[1]:find("The exact spot of Jorid is unknown", 1, true), "message")
+    eq(#TomTom.added, 0, "no TomTom waypoint")
+    eq(guided, 1, "guided")
 end)
 
-test("without a spot the vendor's map opens", function()
-    answers.spot = { RESULT.Failure }
+test("a pending list is asked again until the spot arrives", function()
+    withTomTom()
+    answers.listed = RESULT.DataPending
+    local spot = SPOTS[1]
+    SPOTS[1] = nil
     W.Go(vendor, 1)
-    eq(openedMap, 2339, "map opened")
-    eq(pin, nil, "no pin")
+    eq(#TomTom.added, 0, "not yet")
+    SPOTS[1] = spot
+    runTimers()
+    eq(#TomTom.added, 1, "placed once the spot arrived")
+    eq(guided, nil, "no guidance needed")
 end)
 
-test("a pin the game refuses is reported, not tracked", function()
-    pinRefused = true
+test("no spot on the vendor's map hands over to the game's navigation", function()
+    withTomTom()
+    answers.listed = RESULT.Failure
+    SPOTS[1] = nil
     W.Go(vendor, 1)
-    eq(superTracked, nil, "not tracked")
-    ok(printed[1]:find("This map takes no pin.", 1, true), "message")
+    eq(mapAsked, 1, "not asked again")
+    eq(#TomTom.added, 0, "no TomTom waypoint")
+    eq(guided, 1, "guided")
+end)
+
+test("the spot is the clicked decor's, not that of other tracked decor", function()
+    withTomTom()
+    tracked[1] = true
+    W.Go(vendor, 2)
+    eq(TomTom.added[1].x, 0.4, "x of the clicked decor")
+    eq(TomTom.added[1].y, 0.6, "y of the clicked decor")
+end)
+
+test("the next click lets go of the decor tracked for the last one, never of the player's own", function()
+    tracked[5] = true
+    W.Go(vendor, 5)
+    eq(#started, 0, "already tracked")
+    W.Go(vendor, 1)
+    eq(#stopped, 0, "the player's decor stays")
+    W.Go(vendor, 2)
+    eq(stopped[1], 1, "the add-on's decor is let go")
+    eq(tracked[5], true, "still the player's")
+    eq(guided, 2, "guided to the newest")
+end)
+
+test("a decor the player stopped tracking is not stopped again", function()
+    W.Go(vendor, 1)
+    tracked[1] = nil
+    W.Go(vendor, 2)
+    eq(#stopped, 0, "nothing to let go")
+end)
+
+test("letting go also ends the game's guidance to it", function()
+    W.Go(vendor, 1)
+    eq(guided, 1, "guided without TomTom")
+    withTomTom()
+    W.Go(vendor, 2)
+    eq(stopped[1], 1, "let go")
+    eq(guided, nil, "no guidance to a decor that is no longer tracked")
+    eq(TomTom.added[1].x, 0.4, "TomTom to the new vendor")
+end)
+
+test("a decor the game will not track sends nowhere and says why", function()
+    withTomTom()
+    answers.refuse = Enum.ContentTrackingError.MaxTracked
+    W.Go(vendor, 1)
+    answers.refuse = Enum.ContentTrackingError.Untrackable
+    W.Go(vendor, 2)
+    eq(#TomTom.added, 0, "no waypoint")
+    eq(guided, nil, "no guidance")
+    eq(printed[1], PREFIX .. "No waypoint. The tracking limit has been reached", "limit")
+    eq(printed[2], PREFIX .. "No waypoint. This item can't be tracked", "untrackable")
+end)
+
+test("a decor the game reports as already tracked still gets the way and stays tracked", function()
+    answers.refuse = Enum.ContentTrackingError.AlreadyTracked
+    W.Go(vendor, 1)
+    eq(guided, 1, "guided")
+    answers.refuse = nil
+    W.Go(vendor, 2)
+    eq(#stopped, 0, "not the add-on's to let go")
 end)
 
 test("the retry of an older click does not move the waypoint of a newer one", function()
@@ -98,4 +188,6 @@ test("the retry of an older click does not move the waypoint of a newer one", fu
     runTimers()
     eq(#TomTom.added, 1, "only the newer click placed one")
     eq(TomTom.added[1].options.title, "Jorid", "newer vendor")
+    eq(guided, nil, "the older click guides nowhere")
+    eq(#printed, 1, "one message")
 end)

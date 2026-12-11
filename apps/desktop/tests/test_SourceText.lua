@@ -112,3 +112,20 @@ test("no source text reads as not found", function()
     ok(not offer.found, "not found")
     eq(#offer.costs, 0, "costs")
 end)
+
+test("without a zone a line that is only an icon does not pick another vendor's block", function()
+    local text = source(block(line("Vendor: ", "Jorid"), line("Cost: ", "750" .. CRYSTAL)),
+        block(line("Vendor: ", "Other Vendor"), "|T5931153:0|t", line("Cost: ", "500" .. GOLD)))
+    local offer = ST.Offer(text, "Renamed Vendor", "")
+    ok(not offer.found, "no block picked")
+end)
+
+test("the zone picks the block, and lines before the zone are no need", function()
+    local text = source(block(line("Achievement: ", "Home - Sweet Home"), line("Vendor: ", "Jorid"),
+        line("Zone: ", "Dornogal"), line("Cost: ", "5" .. CRYSTAL)),
+        block(line("Vendor: ", "Other Vendor"), line("Cost: ", "500" .. GOLD)))
+    local offer = ST.Offer(text, "Renamed Vendor", "Dornogal")
+    ok(offer.found, "found")
+    eq(offer.costs[1].amount, 5, "amount")
+    eq(#offer.factions, 0, "the achievement is no reputation need")
+end)

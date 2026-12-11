@@ -2,9 +2,9 @@
 
 ## What you need
 
-- World of Warcraft **Retail**, patch 12 (interface numbers 120000 to 120107 are declared).
+- World of Warcraft **Retail**, patch 12.0.5 or later (interface numbers 120005 to 120107 are declared).
 - Optional: the add-on **TomTom**. With it you get an arrow to the vendor. Without it the game's own
-  map pin is set instead.
+  navigation shows the way.
 
 ## Install with the script
 

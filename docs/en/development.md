@@ -11,7 +11,7 @@
 | `apps/desktop/classes/SourceText.lua` | reads price and needs from the catalog's source text |
 | `apps/desktop/classes/Requirements.lua` | currency, item and reputation checks, list order |
 | `apps/desktop/classes/Scanner.lua` | catalog search, vendor lookup, grouping by vendor |
-| `apps/desktop/classes/Waypoint.lua` | map position, TomTom waypoint or the game's map pin |
+| `apps/desktop/classes/Waypoint.lua` | tracks one decor of the vendor; TomTom waypoint or the game's own navigation |
 | `apps/desktop/views/VendorList.lua` | the window, the rows and the tooltip |
 | `apps/desktop/lang/` | texts in English, German, French, Italian and Spanish |
 | `apps/desktop/tests/` | offline tests; not copied into the game |
@@ -68,7 +68,8 @@ equal; the tests check it.
 | searching only while the window is open | no load on the game when nobody looks |
 | no live updates while the window is open, no saved window position | not asked for; opening the window or **Search again** shows the current state |
 | missing vendor data is retried on a timer (2 seconds, 3 times) | works without knowing which game event reports the data; untested in game |
-| TomTom optional | the game's own map pin works without it |
+| TomTom optional | the game's own navigation works without it |
+| a click tracks one decor of the vendor | the game gives a vendor's spot only for tracked content; Blizzard's own map pins and track button work that way |
 | the vendor lookup tries two numbers | the game does not document which one it expects; the decor's text decides. Drop the other once `/hv debug` shows the answer in game |
 
 ## Debugging in the game
