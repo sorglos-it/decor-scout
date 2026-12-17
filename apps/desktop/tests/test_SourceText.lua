@@ -145,6 +145,15 @@ test("a reputation line it cannot split, such as a Paragon need, cannot be check
     eq(offer.unchecked[1], "Faction: Highmountain Tauren (Paragon)", "as written")
 end)
 
+test("a faction line before the vendor line or in a part without a price is not read", function()
+    local paragon = line("Faction: ", "Highmountain Tauren (Paragon)")
+    local own = { line("Vendor: ", "Jorid"), line("Zone: ", "Dornogal"), line("Cost: ", "5" .. CRYSTAL) }
+    local before = ST.Offer(source(block(paragon, unpack(own))), "Jorid", "Dornogal")
+    eq(#before.unchecked, 0, "before the vendor line")
+    local apart = ST.Offer(source(block(paragon), block(unpack(own))), "Jorid", "Dornogal")
+    eq(#apart.unchecked, 0, "in a part without a price")
+end)
+
 test("no source text reads as not found", function()
     local offer = ST.Offer(nil, "Jorid", "Dornogal")
     ok(not offer.found, "not found")

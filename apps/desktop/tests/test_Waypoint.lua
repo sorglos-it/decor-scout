@@ -236,6 +236,47 @@ test("a click that sends nowhere leaves decor the player tracks alone", function
     eq(guided, 2, "the player's guidance stays")
 end)
 
+test("a click that sends nowhere ends the guidance the add-on set to decor the player tracks", function()
+    withTomTom()
+    tracked[1] = true   -- as the catalog's track button leaves it
+    W.Go(vendor, 1)
+    eq(guided, 1, "guided")
+    W.Stop()
+    eq(guided, nil, "the add-on's guidance is gone")
+    eq(tracked[1], true, "the player's decor stays tracked")
+    eq(#stopped, 0, "not the add-on's to let go")
+    eq(TomTom.removed[1], 1, "TomTom's waypoint is gone")
+end)
+
+test("a refused click ends the guidance the add-on set to decor the player tracks", function()
+    tracked[1] = true
+    W.Go(vendor, 1)
+    answers.refuse = Enum.ContentTrackingError.MaxTracked
+    W.Go(vendor, 2)
+    eq(guided, nil, "no guidance left")
+    eq(tracked[1], true, "the player's decor stays tracked")
+end)
+
+test("a click that sends nowhere ends the guidance to decor the player stopped tracking", function()
+    W.Go(vendor, 1)
+    tracked[1] = nil   -- the game may keep guiding there
+    W.Stop()
+    eq(guided, nil, "no guidance left")
+    eq(#stopped, 0, "nothing to let go")
+end)
+
+test("guidance the player sets stays theirs, before a click or after the add-on let go", function()
+    tracked[2], guided = true, 2
+    W.Go(vendor, 2)
+    W.Stop()
+    eq(guided, 2, "set before the click")
+    W.Go(vendor, 1)
+    W.Stop()
+    guided = 1   -- the player follows decor 1 now
+    W.Stop()
+    eq(guided, 1, "set after the add-on let go")
+end)
+
 test("a later click whose spot is a stop on the way takes TomTom off the previous vendor", function()
     withTomTom()
     W.Go({ name = "Old", zone = "Dornogal" }, 1)

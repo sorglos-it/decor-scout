@@ -113,7 +113,7 @@ local function readNeed(lines, i, offer, factions)
     if label then
         if has(label, CATEGORY) then return end   -- belongs to the achievement above it
         if has(label, LOOT_JOURNAL_LEGENDARIES_SOURCE_QUEST) or has(label, LANDING_PAGE_RENOWN_LABEL)
-            or has(label, L.BUILDING_LABEL) then   -- the game has no string that is exactly this word
+            or has(label, L.BUILDING_LABEL) then   -- no game string is this word in every language
             offer.unchecked[#offer.unchecked + 1] = plain(lines[i])
             return
         end

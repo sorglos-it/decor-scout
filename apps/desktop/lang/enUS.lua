@@ -25,6 +25,7 @@ ns.AddTexts({
     REASON_ACHIEVEMENT = "Needs achievement: %s",
     EVENT_VENDOR     = "Vendor only there during its event",
     BUILDING_LABEL   = "Building",   -- the label of a garrison building line in the catalog's texts
+    ARTICLES         = "the",   -- words a catalog text may put before a faction name the reputation list writes without
     RENOWN           = "Renown %d",
     UNKNOWN_ITEM     = "Item %d",
     UNKNOWN_CURRENCY = "Currency %d",

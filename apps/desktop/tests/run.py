@@ -23,6 +23,14 @@ TESTS = pathlib.Path(__file__).resolve().parent
 APP = TESTS.parent
 ADDON = "housing-vendors"
 LOCALES = ["enUS", "deDE", "frFR", "itIT", "esES"]
+# The garrison building line as the game writes it in each language (12.1.7, decor 284602).
+BUILDING_LINES = {
+    "enUS": "|cFFFFD200Building: |rEnchanter's Study",
+    "deDE": "|cFFFFD200Geb\u00e4ude: |rVerzauberungsatelier",
+    "frFR": "|cFFFFD200B\u00e2timent\u00a0: |rcabinet d\u2019enchanteur",
+    "itIT": "|cFFFFD200Edificio: |rStudio d'Incantamento",
+    "esES": "|cFFFFD200Edificio: |rEstudio de Encantamiento",
+}
 # printf specifiers; "%%" is removed before matching
 SPEC = re.compile(r"%[-+ #0]*\d*(?:\.\d+)?[sdifgxXqc]")
 
@@ -66,6 +74,16 @@ def texts(lang_file, client_locale):
     return dict(ns.L.items())
 
 
+def building_lines(files):
+    """In each client language, its garrison building line is a need that cannot be checked."""
+    for locale, line in BUILDING_LINES.items():
+        _, run, ns = new_state(locale)
+        for name in files:
+            run(read(APP / name), name, ns)
+        offer = ns.SourceText.Offer(line + "|n|cFFFFD200Cost: |r3|Hitem:119293|h|T1:0|t|h", "", "")
+        check(len(offer.unchecked) == 1, f"{locale}: its building line is not read as a need ({len(offer.unchecked)})")
+
+
 def static_checks(toc, files):
     for name in files:
         check((APP / name).is_file(), f"TOC lists a missing file: {name}")
@@ -89,6 +107,7 @@ def static_checks(toc, files):
             check(want == got, f"{locale}.{key}: placeholders {got} instead of {want}")
         check(not texts(f"lang/{locale}.lua", "enUS"), f"{locale}: loads in an English client")
     check(texts("lang/esES.lua", "esMX"), "esES: does not load in a Mexican Spanish client")
+    building_lines(files)
 
     used = set()
     for name in files:

@@ -31,17 +31,19 @@ the decor needs; gold is not checked.
 - Only vendors are listed. Decor from quests, achievements, drops or professions is counted, not shown.
 - Decor whose price or need the add-on cannot check does not count: a vendor gets a waypoint only for
   decor there that passes every check. This holds for decor that needs a quest or a garrison building, for
-  an achievement the achievement window does not show in the category the text names, and for Timewalking
+  an achievement the add-on cannot find or finds several times with only some done, and for Timewalking
   vendors: an add-on cannot see quests by name or which Timewalking runs. Holiday vendors (Feast of Winter Veil,
   Brewfest, Hallow's End) count only while the game's calendar shows their holiday.
 - Whether a vendor stands there right now (phases, spawns) is known only to the game server.
 - Some vendors stand in a class hall that only one class can enter; the add-on does not know which.
+- Where the other faction has an achievement of the same name in the same category, the add-on checks your
+  faction's. Five decor at Horde vendors in Zuldazar may therefore count for an Alliance character.
 - A click on a vendor you can buy from turns on the game's own navigation; TomTom adds its arrow. Where
   the game knows no route, its objective tracker says so. A click that sets no waypoint takes the add-on's
   previous one away.
 - To show the way, the add-on tracks one decor of the vendor, as the catalog's track button does. It shows
-  in the game's objective tracker until you click another vendor or the decor reaches your House Chest;
-  after `/reload` or logout, until you stop tracking it.
+  in the game's objective tracker until another click of the add-on lets go of it or the decor reaches
+  your House Chest; after `/reload` or logout, until you stop tracking it.
 
 Full documentation: [docs/index.md](docs/index.md)
 

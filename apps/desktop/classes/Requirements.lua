@@ -19,12 +19,18 @@ ns.Requirements = Requirements
 local LAST_FACTION_ID = 5000
 
 local factionByName, reactionByLabel
--- read once: [folded name] = { {id, name, category = folded title}, ... } and [folded title] = true
+-- read once: [folded name] = { {id, name, category = folded title, words = its words}, ... } and [folded title] = true
 local achievementsByName, categoryTitles
 
 -- A faction name in any letter case and with plain spaces: some texts write a name unlike the list.
 local function factionKey(name)
     return (name:gsub("\194\160", " "):lower())
+end
+
+-- The key without a leading article: some texts write `The Golden Lotus` where the list has `Golden Lotus`.
+local function withoutArticle(key)
+    local first, rest = key:match("^(%S+) (.+)$")
+    if first and (" " .. L.ARTICLES .. " "):find(" " .. first .. " ", 1, true) then return rest end
 end
 
 -- The source text names a faction, the API wants its id. The game gives a few names to two factions.
@@ -62,6 +68,13 @@ local function fold(text)
     return (text:gsub("\226\128.", ""):gsub("\194.", ""):lower():gsub("[%s%p%c]", ""))
 end
 
+-- A title by its words, each folded as above and set between spaces (" the war within "), so that
+-- one title holds another only as whole words: `Berufe` does not hold `Ruf`.
+local function words(text)
+    local plain = text:gsub("\226\128.", " "):gsub("\194.", " "):lower():gsub("[%s%p%c]+", " ")
+    return " " .. plain:match("^ *(.-) *$") .. " "
+end
+
 -- The source text names an achievement and its category; the API wants ids. The index holds the
 -- rows Blizzard's achievement window shows and every step of their series: the window shows a
 -- series as one row, any step can be a need, and a series may branch. Each achievement keeps the
@@ -73,8 +86,8 @@ local function achievementIndex()
     for _, categoryID in ipairs(categories) do
         local title = GetCategoryInfo(categoryID)
         if title then
-            titles[categoryID] = fold(title)
-            known[titles[categoryID]] = true
+            titles[categoryID] = { folded = fold(title), words = words(title) }
+            known[titles[categoryID].folded] = true
         end
     end
     -- from id along step, up to an achievement already indexed: each is read once, so links that loop end
@@ -85,7 +98,8 @@ local function achievementIndex()
             if name then
                 local key = fold(name)
                 byName[key] = byName[key] or {}
-                table.insert(byName[key], { id = id, name = name, category = titles[GetAchievementCategory(id)] })
+                local title = titles[GetAchievementCategory(id)] or {}
+                table.insert(byName[key], { id = id, name = name, category = title.folded, words = title.words })
                 found = true
             end
             id = step(id)
@@ -180,8 +194,9 @@ function Requirements.Faction(need)
         return side == need.name and "ok" or "low", side
     end
     -- a name the game gives two factions counts only when both answer alike
+    local index, key = factionIndex(), factionKey(need.name)
     local state, current
-    for _, id in ipairs(factionIndex()[factionKey(need.name)] or {}) do
+    for _, id in ipairs(index[key] or index[withoutArticle(key) or key] or {}) do
         local answer, now = standing(id, need)
         if state and answer ~= state then return "unknown" end
         state, current = answer, now
@@ -198,14 +213,15 @@ function Requirements.Achievement(need)
     local category = need.category and fold(need.category)
     if category then
         -- The text's category picks; texts write some titles their own way, so next a title that
-        -- holds it or that it holds. A title the window knows, with no namesake near it, may stand for
-        -- an achievement the window leaves out (the other faction's, hidden ones): then no namesake
-        -- elsewhere decides. A title the window does not know is the text's own: every namesake counts.
-        local same, near = {}, {}
+        -- holds its words or whose words it holds. A title the window knows, with no namesake near it,
+        -- may stand for an achievement the window leaves out (the other faction's, hidden ones): then
+        -- no namesake elsewhere decides. A title the window does not know is the text's own: every
+        -- namesake counts.
+        local said, same, near = words(need.category), {}, {}
         for _, found in ipairs(named) do
-            local title = found.category
-            if title == category then same[#same + 1] = found end
-            if title and (title:find(category, 1, true) or category:find(title, 1, true)) then near[#near + 1] = found end
+            if found.category == category then same[#same + 1] = found end
+            local title = found.words
+            if title and (title:find(said, 1, true) or said:find(title, 1, true)) then near[#near + 1] = found end
         end
         if same[1] then named = same
         elseif near[1] then named = near

@@ -18,9 +18,10 @@ ns.Waypoint = Waypoint
 local TRIES, DELAY = 6, 0.5   -- a pending spot is asked for up to 3 seconds
 
 local lastTomTom   -- our previous TomTom waypoint, replaced by the next one
--- shortcut: forgotten at /reload and logout, so that decor stays tracked until the player lets go
--- of it; keep it per character if players find leftovers in their objective tracker.
+-- shortcut: both forgotten at /reload and logout, so that decor stays tracked, and the game may keep
+-- leading to it, until the player lets go of it; keep them per character if players find leftovers.
 local ourTrack     -- the decor tracked for the last click; let go on the next one
+local ourGuide     -- the decor the game's navigation leads to for the last click; ended on the next one
 local clicks = 0   -- counts clicks, so the retry of an older click cannot move a newer waypoint
 
 ---@return string state  "ok", "pending" or "none"
@@ -44,16 +45,16 @@ function Waypoint.Position(decorID)
     return "none", mapID
 end
 
--- Lets go of the decor tracked for the previous click, and of the game's guidance to it.
+-- Lets go of the decor tracked for the previous click, and of the game's guidance the add-on set.
 local function letGo()
     local DECOR = Enum.ContentTrackingType.Decor
     if ourTrack and C_ContentTracking.IsTracking(DECOR, ourTrack) then
         C_ContentTracking.StopTracking(DECOR, ourTrack, Enum.ContentTrackingStopType.Manual)
-        -- the game may keep guiding to content it no longer tracks
-        local kind, id = C_SuperTrack.GetSuperTrackedContent()
-        if kind == DECOR and id == ourTrack then C_SuperTrack.ClearSuperTrackedContent() end
     end
-    ourTrack = nil
+    -- also to decor the player tracks or stopped tracking: the game may keep guiding to it
+    local kind, id = C_SuperTrack.GetSuperTrackedContent()
+    if ourGuide and kind == DECOR and id == ourGuide then C_SuperTrack.ClearSuperTrackedContent() end
+    ourTrack, ourGuide = nil, nil
 end
 
 ---Tracks the decor and lets go of the one tracked for the previous click.
@@ -101,7 +102,10 @@ function Waypoint.Go(vendor, decorID, tries, click)
             return
         end
         -- the game's own navigation: a pin on the map and an arrow on screen, also through portals
-        C_SuperTrack.SetSuperTrackedContent(Enum.ContentTrackingType.Decor, decorID)
+        local DECOR = Enum.ContentTrackingType.Decor
+        local kind, id = C_SuperTrack.GetSuperTrackedContent()
+        if kind ~= DECOR or id ~= decorID then ourGuide = decorID end   -- guidance the player set stays theirs
+        C_SuperTrack.SetSuperTrackedContent(DECOR, decorID)
         if not (TomTom and TomTom.AddWaypoint) then
             ns.Print(L.GUIDE_SET:format(vendor.name, vendor.zone))
             return

@@ -26,6 +26,7 @@ ns.AddTexts({
     REASON_ACHIEVEMENT = "Requiert le haut fait : %s",
     EVENT_VENDOR     = "Marchand présent seulement pendant son événement",
     BUILDING_LABEL   = "Bâtiment",
+    ARTICLES         = "le la les",
     RENOWN           = "Renom %d",
     UNKNOWN_ITEM     = "Objet %d",
     UNKNOWN_CURRENCY = "Monnaie %d",

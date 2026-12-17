@@ -46,9 +46,9 @@ price. Within that part:
 Quests and the other lines count from the vendor's part and from the parts without a price, which speak
 for the decor as a whole. An achievement counts from every part: it belongs to the decor, and often only
 the first of several vendors names it. Labels are recognised by the game's own words for achievement,
-category, quest, renown and faction, so they read alike in every language. The game has no word that is
-exactly the garrison building label, so the add-on's language files hold it; in a client language the
-add-on does not translate, such a line is not read.
+category, quest, renown and faction, so they read alike in every language. No word of the game is the
+garrison building label in every language, so the add-on's language files hold it; in a client language
+the add-on does not translate, such a line is not read.
 
 If no part fits, the price stays unread, and the decor gets no waypoint.
 
@@ -62,7 +62,7 @@ If no part fits, the price stays unread, and the decor gets no waypoint.
 | standing (`Honored`) | your standing with that faction |
 | friendship rank | your rank with that person: by number, or by name when it is your current rank or you have the top rank |
 | Alliance or Horde | your faction |
-| achievement | your account's achievements: found by its name, compared by letters and digits only, in the category the text names; failing that, in a category whose title holds the text's or that the text's holds. When the achievement window lists the text's category and neither has the achievement, it cannot be checked; when the window does not list it, or the text names none, every achievement of that name counts. Among those, one written exactly so comes first. Every step of a series counts |
+| achievement | your account's achievements: found by its name, compared by letters and digits only, in the category the text names; failing that, in a category whose title holds the words of the text's, or whose words the text's holds. When the achievement window lists the text's category and neither has the achievement, it cannot be checked; when the window does not list it, or the text names none, every achievement of that name counts. Among those, one written exactly so comes first. Every step of a series counts |
 | holiday vendor | the game's calendar: today must list the holiday, and now must lie between its start and its end |
 | quest, renown rank, garrison building, holiday line, Timewalking vendor | cannot be checked |
 
@@ -73,7 +73,9 @@ Timewalking vendor, or a calendar that has not loaded or is locked) or a price i
 missing: the add-on sends you nowhere it could not check. A vendor row is grey when no decor there can be
 bought.
 
-Faction names are compared without letter case, with a no-break space read as a space. A name that stands
+Faction names are compared without letter case, with a no-break space read as a space. A name the list
+does not know is tried once more without a leading article, as some texts write `The Golden Lotus` or
+`Les Souffrenuit` where the list writes `Golden Lotus` or `Souffrenuit`. A name that stands
 for several factions in the reputation list, such as `Bilgewater Cartel`, must give the same answer for
 each; otherwise it cannot be checked. The achievements are read once and read again after you earn one.
 
@@ -91,8 +93,9 @@ where the game knows a route; where it knows none, its objective tracker says so
 With TomTom, the add-on asks for the vendor's map and the spot of that decor on it, and gives both to
 TomTom. If the answer is still on its way, it asks again up to 6 times, every half second. A spot on the
 way, such as a portal, is not given to TomTom. A click on another vendor you can buy from lets go of the decor
-the add-on tracked for the last one, and of its TomTom waypoint; a click on the same vendor keeps it. A click
-that sets no waypoint lets go of both as well. Decor you track yourself stays tracked.
+the add-on tracked for the last one, and of its TomTom waypoint; a click that leads to the same decor keeps it.
+A click that sets no waypoint lets go of both as well, and ends the game's navigation the add-on turned on.
+Decor you track yourself stays tracked; navigation you turned on yourself stays too.
 
 ## Known gaps
 
@@ -121,11 +124,17 @@ that sets no waypoint lets go of both as well. Decor you track yourself stays tr
   earned; for a new account that makes up to 9 in English, 16 in German, 11 in French, 10 in Spanish and 9
   in Italian. An achievement found several times, with only some of them done, cannot be checked either, for
   example a name that a Remix achievement shares.
+- An achievement the other faction has under the same name and in the same category: the achievement
+  window shows only your faction's, so the add-on checks that one. In the game's data (12.1.7) five decor at
+  Horde vendors in Zuldazar need the Horde one; an Alliance character who has the Alliance one may be sent
+  there. The game is expected to pick a vendor of your own faction, but these decor have no other vendor.
+- A faction name the text writes in another form than the reputation list cannot be checked, for example
+  German `Der Goldene Lotus` against `Goldener Lotus` (1 decor). A leading article alone is understood.
 - A garrison building need cannot be checked: the add-on does not look into your garrison, so such decor
   gets no waypoint even when you have the building. In the game's data these are 2 decor.
 - The decor the add-on tracked is forgotten at `/reload` and logout: it stays in the objective tracker
-  until you stop tracking it. Buying it does not end the tracking either; the game ends it when the decor
-  reaches your House Chest.
+  until you stop tracking it, and a click that sets no waypoint does not end the game's navigation to it.
+  Buying it does not end the tracking either; the game ends it when the decor reaches your House Chest.
 - Currencies: only what the current character holds counts, not what other characters could transfer.
 - Items in the bank count as owned. You may have to fetch them before you buy.
 - That the game gives the vendor's spot once the decor is tracked follows Blizzard's own code; it is not
