@@ -81,13 +81,19 @@ local function dropTomTom()
     lastTomTom = nil
 end
 
+-- the vendor's name, and its zone when the game gave one
+local function place(vendor)
+    if vendor.zone == "" then return vendor.name end
+    return vendor.name .. " (" .. vendor.zone .. ")"
+end
+
 local function toTomTom(vendor, mapID, x, y)
     dropTomTom()
     lastTomTom = TomTom:AddWaypoint(mapID, x, y, {
         title = vendor.name, from = L.TITLE,
         persistent = false, minimap = true, world = true, crazy = true,
     })
-    return L.WAYPOINT_SET:format(vendor.name, vendor.zone)
+    return L.WAYPOINT_SET:format(place(vendor))
 end
 
 ---Points the player at a vendor, through one decor it sells.
@@ -107,7 +113,7 @@ function Waypoint.Go(vendor, decorID, tries, click)
         if kind ~= DECOR or id ~= decorID then ourGuide = decorID end   -- guidance the player set stays theirs
         C_SuperTrack.SetSuperTrackedContent(DECOR, decorID)
         if not (TomTom and TomTom.AddWaypoint) then
-            ns.Print(L.GUIDE_SET:format(vendor.name, vendor.zone))
+            ns.Print(L.GUIDE_SET:format(place(vendor)))
             return
         end
     end
@@ -120,7 +126,7 @@ function Waypoint.Go(vendor, decorID, tries, click)
     end
     if state ~= "ok" then
         dropTomTom()
-        ns.Print(L.GUIDE_SET:format(vendor.name, vendor.zone))   -- TomTom needs a spot; the game leads without one
+        ns.Print(L.GUIDE_SET:format(place(vendor)))   -- TomTom needs a spot; the game leads without one
         return
     end
     ns.Print(toTomTom(vendor, mapID, x, y))

@@ -14,7 +14,7 @@
 | `apps/desktop/classes/Waypoint.lua` | tracks one decor of the vendor; turns the game's own navigation to it, plus a TomTom waypoint when TomTom is installed |
 | `apps/desktop/views/VendorList.lua` | the window, the rows and the tooltip |
 | `apps/desktop/lang/` | texts in English, German, French, Italian and Spanish |
-| `apps/desktop/tests/` | offline tests; not copied into the game |
+| `apps/desktop/tests/` | offline tests and `mutate.py`, which plants faults; not copied into the game |
 | `tools/install.ps1` | copies the add-on into the game |
 
 ## Tests
@@ -42,14 +42,16 @@ python apps\desktop\tests\run.py
 - in each client language, the language file's building word turns that language's garrison building line
   into a need that cannot be checked,
 - in English, French and Spanish, the faction names the game's texts write with an article the reputation
-  list leaves out are found without it.
+  list leaves out are found without it,
+- the function the TOC names for the add-on button next to the minimap exists.
 
 Then it runs every case in `tests/test_*.lua`, each in a fresh Lua state with `wow-stub.lua` (a small stand-in
 for the game), the add-on files in TOC order and the test file. Lua runs with the C locale, as in the game:
 bytes above 127 are no letters, spaces or punctuation (Windows would change them in `lower()` and `%s`). Of the window, only what a click does is tested offline.
 
-Each check was made to fail once on purpose: faults were planted in a copy of the code, one at a time,
-and the tests caught every one.
+Faults were planted in a copy of the code, one at a time, and the tests caught every one. `tests/mutate.py`
+holds them. Run it from a local copy of `apps/desktop`: `python tests/mutate.py <that copy> <empty work folder>`.
+It plants each fault in a fresh copy under the work folder and runs the tests there.
 
 ## Texts and languages
 
@@ -83,7 +85,7 @@ equal; the tests check it.
 | the achievements are read again after you earn one | a click right after earning it must see it |
 | faction names are compared without letter case and no-break spaces; a name the list does not know is tried once more without a leading article from the language files; a name the reputation list holds twice must give the same answer for both | French texts write some names in lower case (`concordat de Valdrakken`); German texts write a no-break space where the list writes a space (`Schwarzmeer AG`), and the French list writes some names with one. Some texts put an article before a name the list writes without one (`The Golden Lotus`, `Les Souffrenuit`, `Los Defensores del Honor`): 15 offers in 12.1.7. `Bilgewater Cartel` stands twice in the list |
 | a click that sets no waypoint takes the add-on's last one away | no arrow may lead where the chat says no |
-| the add-on ends the game's navigation it turned on, also when it led to decor you track; it remembers the decor of its last click, not who turned the navigation to it on last | a click may lead to decor you track already; its arrow must still end with the next click that says no. Telling who turned it on last would need the game's guidance events, untested in game, and a mistake there would leave the add-on's arrow on. Price: navigation or tracking you turn off and on again for that decor ends with the add-on's next click on another vendor |
+| the add-on ends the game's navigation it turned on, also when it led to decor you track; it remembers what it turned on at its last click, not who turned it on last | a click may lead to decor you track already; its arrow must still end with the next click that says no. Telling who turned it on last would need the game's guidance events, untested in game, and a mistake there would leave the add-on's arrow on. Price: tracking or navigation the add-on turned on, which you turn off and on again, ends with its next click that leads to other decor or sets no waypoint |
 | a garrison building line gives no waypoint; its word is in the language files | the vendor stands only in that building, and the add-on does not look into the garrison; no string of the game is the label's word in every language |
 | with a holiday price, the text's holiday line is left to the calendar | Brewfest texts say `Can only be acquired during Brewfest`, just what the calendar checks; the line alone would block the decor all year |
 | an achievement counts for every vendor of its decor | it belongs to the decor; in 10 texts only the first of several vendors names it |
@@ -91,7 +93,7 @@ equal; the tests check it.
 | holiday vendors are known by their price and checked against the calendar | only holiday vendors take Enchanted Snowflakes, Brewfest Prize Tokens and Tricky Treats. The holiday is matched by its id and its calendar icons, which its regional copies share. Price: the calendar loads on request, so the first search after login may show them as not checkable |
 | Timewalking vendors are known by the Timewarped Badge | only they take it; the add-on has no vendor list of its own |
 | a click tracks one decor of the vendor | Blizzard's own map pins, tracker and track button ask for a vendor's spot only for tracked content; not tested whether the game answers for untracked decor |
-| the vendor lookup tries two numbers | the game does not document which one it expects; the decor's text decides. Drop the other once `/hv debug` shows the answer in game |
+| the vendor lookup tries two numbers; when the decor's text names neither vendor, only the answer to the tracking's number counts | the game does not document which one it expects; the decor's text decides. The decor's own number may belong to another collectable, whose vendor the list would show. Drop the other once `/hv debug` shows the answer in game |
 
 ## Debugging in the game
 

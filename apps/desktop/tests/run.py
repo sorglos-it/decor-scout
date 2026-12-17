@@ -5,7 +5,8 @@
 First the static checks: TOC against the files on disk, TOC version
 against VERSION, the five language files against each other and
 against the texts the code uses; in each client language its garrison
-building line, and the faction names its texts write with an article.
+building line, and the faction names its texts write with an article;
+the function the TOC names for the add-on button next to the minimap.
 Then every case of every tests/test_*.lua, each in a fresh Lua state:
 wow-stub.lua, the add-on files in TOC order, then the test file.
 """
@@ -111,6 +112,16 @@ def article_names(files):
             check(state == "ok", f"{locale}: {said} is not found as {written} ({state})")
 
 
+def compartment(toc, files):
+    """The function the TOC names for the add-on button next to the minimap exists once loaded."""
+    found = re.search(r"^## AddonCompartmentFunc: *(\S+) *$", toc, re.M)
+    lua, run, ns = new_state()
+    for name in files:
+        run(read(APP / name), name, ns)
+    kind = lua.eval("function(name) return type(_G[name]) end")(found.group(1)) if found else None
+    check(kind == "function", f"TOC AddonCompartmentFunc {found and found.group(1)}: {kind}, not a function")
+
+
 def static_checks(toc, files):
     for name in files:
         check((APP / name).is_file(), f"TOC lists a missing file: {name}")
@@ -136,6 +147,7 @@ def static_checks(toc, files):
     check(texts("lang/esES.lua", "esMX"), "esES: does not load in a Mexican Spanish client")
     building_lines(files)
     article_names(files)
+    compartment(toc, files)
 
     used = set()
     for name in files:

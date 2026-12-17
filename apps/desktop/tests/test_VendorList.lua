@@ -31,3 +31,13 @@ test("a click sends to a decor that can be bought", function()
     eq(sent, 7, "sent")
     eq(stops, 0, "nothing taken away first")
 end)
+
+test("a click sends to the decor that can be bought, though another one there cannot", function()
+    have = 100
+    local v = vendor()
+    v.items[2] = { decorID = 8, name = "Table", costs = { { kind = "currency", id = 3316, amount = 10 } },
+                   factions = {}, achievements = {}, unchecked = {}, found = true }
+    ns.VendorList.OnClick(v)
+    eq(stops, 0, "not refused")
+    eq(sent, 8, "the decor that can be bought")
+end)

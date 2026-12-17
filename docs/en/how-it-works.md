@@ -95,14 +95,19 @@ TomTom. If the answer is still on its way, it asks again up to 6 times, every ha
 way, such as a portal, is not given to TomTom. A click on another vendor you can buy from lets go of the decor
 the add-on tracked for the last one, and of its TomTom waypoint; a click that leads to the same decor keeps it.
 A click that sets no waypoint lets go of both as well, and ends the game's navigation the add-on turned on;
-navigation you turned on yourself stays. Decor you tracked yourself stays tracked. One exception: for the
-decor of its last click, the add-on cannot tell your tracking and navigation from its own. If you turn
-either off and on again for that decor, the add-on's next click on another vendor ends it.
+navigation you turned on yourself stays. Decor you tracked yourself stays tracked. One exception: the
+add-on remembers what it turned on at its last click, not who turned it on last. If you turn that tracking
+or navigation off and on again, the add-on's next click that leads to other decor, or sets no waypoint,
+ends it.
 
 ## Known gaps
 
-- The game does not document which number its vendor lookup expects. The add-on tries two and keeps the
-  answer whose vendor name appears in the decor's text. `/hv debug` shows which one worked.
+- The game does not document which number its vendor lookup expects. The add-on tries two, the number the
+  game's tracking gives and the decor's own, and keeps the answer whose vendor name appears in the decor's
+  text. If the text names neither vendor (for example `Draenor World Vendors`), it keeps the tracking's
+  answer, and `/hv debug` counts it as unconfirmed. The decor's own number alone is not trusted, as another
+  collectable may have the same number: without the tracking's answer, such decor counts as still
+  loading. `/hv debug` shows which way worked.
 - Quests: the text names a quest but gives no number, so the add-on cannot see whether you did it. Decor
   with a quest line gets no waypoint, also when you did the quest or when the quest is only another way to
   get the decor. In the game's data this is about 340 decor; for about 135 of them no purchase condition

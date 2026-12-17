@@ -139,6 +139,12 @@ test("too few items block", function()
     eq(v.items[1].reason, "Not enough Spare Part: 4 of 5", "reason")
 end)
 
+test("exactly the price is enough", function()
+    local v = vendor("V", { item("Chair", { crystals(900) }), item("Table", { { kind = "item", id = 169610, amount = 4 } }) })
+    R.Evaluate(v)
+    eq(v.buyable, 2, "buyable")
+end)
+
 test("a decor sold for gold only is never blocked", function()
     local v = vendor("V", { item("Chair") })
     R.Evaluate(v)
@@ -154,6 +160,10 @@ test("renown below the need blocks, at the need passes", function()
     local v = vendor("V", { item("Chair", nil, { need("Council of Dornogal", "Renown 10") }) })
     R.Evaluate(v)
     eq(v.items[1].reason, "Needs Council of Dornogal: Renown 10", "reason")
+end)
+
+test("a renown need of a faction the game gives no renown or friendship for cannot be checked", function()
+    eq((R.Faction(need("Valdrakken Accord", "Renown 20"))), "unknown", "renown")
 end)
 
 test("a standing name is compared with the player's standing", function()
@@ -184,9 +194,13 @@ test("a name the game gives two factions counts only when both answer alike", fu
     eq((R.Faction(need("Bilgewater Cartel", "Revered"))), "low", "neither revered")
 end)
 
-test("the other side's vendor is blocked", function()
+test("the other side's vendor is blocked, in the client's language too", function()
     eq((R.Faction(need("Alliance", "Friendly"))), "ok", "own side")
     eq((R.Faction(need("Horde", "Friendly"))), "low", "other side")
+    FACTION_ALLIANCE = "Allianz"
+    UnitFactionGroup = function() return "Alliance", "Allianz" end   -- the tag first, then the name in the client's language
+    eq((R.Faction(need("Allianz", "Freundlich"))), "ok", "own side in German")
+    eq((R.Faction(need("Horde", "Freundlich"))), "low", "other side in German")
 end)
 
 test("a need that cannot be checked blocks and says so", function()
@@ -421,6 +435,9 @@ end)
 test("today is counted from the month the calendar shows", function()
     local asked
     C_Calendar.GetNumDayEvents = function(offset, day) asked = offset .. "/" .. day; return #calendarDay end
+    C_Calendar.GetDayEvent = function(offset, day, index)   -- only the day it was asked about
+        if offset .. "/" .. day == asked then return calendarDay[index] end
+    end
     calendarDay = { holiday(141) }
     C_Calendar.GetMonthInfo = function() return { year = 2026, month = 10 } end
     eq(R.Holiday(winterVeil()), "ok", "found")

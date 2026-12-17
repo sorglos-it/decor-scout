@@ -27,8 +27,9 @@ function Scanner.IsAvailable()
 end
 
 -- shortcut: the API names its argument only "collectableEntryID", so both IDs at hand are
--- tried and the answer whose vendor the decor's own source text names wins. Once /hv debug
--- shows in game which one answers, drop the other.
+-- tried and the answer whose vendor the decor's own source text names wins. When the text names
+-- neither, only the target's answer stands: the decor's own number may be another collectable's.
+-- Once /hv debug shows in game which one answers, drop the other.
 ---@return table|nil seller  VendorTrackingInfo
 ---@return string|nil how    "byTarget", "byDecor" or "unconfirmed"
 function Scanner.Seller(targetID, decorID, sourceText)
@@ -38,7 +39,7 @@ function Scanner.Seller(targetID, decorID, sourceText)
         local name = seller and seller.creatureName
         if name and name ~= "" then
             if (sourceText or ""):find(name, 1, true) then return seller, try[2] end
-            unconfirmed = unconfirmed or seller
+            if try[2] == "byTarget" then unconfirmed = seller end
         end
     end
     if unconfirmed then return unconfirmed, "unconfirmed" end

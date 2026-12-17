@@ -12,7 +12,8 @@ C_ContentTracking = {
         eq(kind, Enum.ContentTrackingType.Decor, "tracking type")
         return not untrackable[id]
     end,
-    GetCurrentTrackingTarget = function(_, id)
+    GetCurrentTrackingTarget = function(kind, id)
+        eq(kind, Enum.ContentTrackingType.Decor, "tracking type")
         local target = targets[id]
         if target then return target[1], target[2] end
     end,
@@ -55,11 +56,22 @@ test("the vendor the source text names is taken", function()
     eq(seller.creatureName, "Jorid", "first answer")
     eq(how, "unconfirmed", "how")
     eq(S.Seller(nil, 3, "x"), nil, "no answer")
+    eq(S.Seller(3, 2, "no names here"), nil, "only the decor's own number answers, unconfirmed")
 end)
 
-test("owned decor is left out", function()
+test("a vendor only the decor's own number names, and its text does not, is still loading", function()
+    targets[11] = { VENDOR, 900011 }   -- the vendor data of the game's target has not arrived yet
+    sellers[11] = { creatureName = "Arms Trader", zoneName = "Tanaris" }   -- another collectable has number 11 too
+    local vendors, stats = add(decor(11))
+    eq(#vendors, 0, "vendors")
+    eq(stats.loading, 1, "loading")
+end)
+
+test("owned decor is left out: stored, placed or still to redeem", function()
     atJorid(1)
-    local vendors, stats = add(decor(1, 1))
+    local placed, redeemable = decor(1), decor(1)
+    placed.totalNumPlaced, redeemable.remainingRedeemable = 1, 1
+    local vendors, stats = add(decor(1, 1), placed, redeemable)
     eq(#vendors, 0, "vendors")
     eq(stats.missing, 0, "missing")
 end)
@@ -110,17 +122,45 @@ test("a holiday price gives the decor a holiday need", function()
     ok(add(entry)[1].items[1].holiday.ids[141], "Winter Veil")
 end)
 
+test("the vendor's zone picks its block when no line is the vendor's name", function()
+    atJorid(12)
+    local entry = decor(12)
+    entry.sourceText = "|cFFFFD200Vendor: |rJorid the Wise|n|cFFFFD200Zone: |rDornogal|n|cFFFFD200Cost: |r10|Hcurrency:3316|h|T1:0|t|h"
+        .. "|n|n|cFFFFD200Vendor: |rKara|n|cFFFFD200Zone: |rElsewhere|n|cFFFFD200Cost: |r20|Hcurrency:3316|h|T1:0|t|h"
+    local item = add(entry)[1].items[1]
+    ok(item.found, "price found")
+    eq(item.costs[1].amount, 10, "the price in Dornogal")
+end)
+
+-- the setters the game's searcher has (12.1.7); each keeps the value it was given
+local SETTERS = { "SetAllowedIndoors", "SetAllowedOutdoors", "SetAutoUpdateOnParamChanges", "SetBaseVariantOnly",
+    "SetCollected", "SetCustomizableOnly", "SetEditorModeContext", "SetFilterTagStatus", "SetFilteredCategoryID",
+    "SetFilteredSubcategoryID", "SetFirstAcquisitionBonusOnly", "SetSearchText", "SetSortType", "SetStoredOnly",
+    "SetUncollected" }
+local made   -- the searcher the scanner made
 local function searcher(results, answers)
     C_HousingCatalog.GetAllFilterTagGroups = function() return { { groupID = 1 }, { groupID = 2 } } end
     C_HousingCatalog.CreateCatalogSearcher = function()
-        -- every setter the scanner calls is accepted
-        local s = setmetatable({}, { __index = function() return function() end end })
+        local s = { set = {}, groups = {} }
+        for _, name in ipairs(SETTERS) do s[name] = function(self, value) self.set[name] = value end end
+        function s:SetAllInFilterTagGroup(group, on) self.groups[group] = on end
         function s:SetResultsUpdatedCallback(fn) self.callback = fn end
         function s:GetCatalogSearchResults() return results end
         function s:RunSearch() if answers then self.callback() end end
+        made = s
         return s
     end
 end
+
+test("the catalog is asked for every decor not collected yet, in every tag group", function()
+    searcher({}, true)
+    S.Start(function() end, function() end)
+    eq(made.set.SetUncollected, true, "not collected")
+    eq(made.set.SetCollected, false, "collected")
+    eq(made.set.SetStoredOnly, false, "not only stored")
+    eq(made.groups[1], true, "tag group 1")
+    eq(made.groups[2], true, "tag group 2")
+end)
 
 test("a large catalog is walked across frames and reported once", function()
     local results = {}
@@ -143,21 +183,35 @@ test("no answer from the catalog ends the search empty", function()
     searcher({}, false)
     local reports, found = 0, "unset"
     S.Start(function() end, function(v) reports, found = reports + 1, v end)
+    eq(timers[1].seconds, 10, "the catalog may take 10 seconds")
     runTimers()
     eq(reports, 1, "reports")
     eq(found, nil, "vendors")
 end)
 
-test("a stopped search reports nothing", function()
+test("a catalog answer that comes after the window closed is not walked", function()
     atJorid(1)
-    searcher({ decor(1) }, true)
+    searcher({ decor(1) }, false)
     local reports = 0
     S.Start(function() end, function() reports = reports + 1 end)
     S.Stop()
+    made.callback()   -- the catalog answers late
     runTimers()
-    -- the first slice runs at once; what matters is that nothing waits to report later
-    ok(reports <= 1, "at most the slice that already ran")
-    eq(#timers, 0, "nothing waiting")
+    eq(reports, 0, "reports")
+end)
+
+test("closing the window ends a walk across frames", function()
+    local results = {}
+    for id = 1, 250 do
+        atJorid(id)
+        results[id] = decor(id)
+    end
+    searcher(results, true)
+    local reports = 0
+    S.Start(function() end, function() reports = reports + 1 end)
+    S.Stop()   -- the first slice has run
+    runTimers()
+    eq(reports, 0, "reports")
 end)
 
 test("one unreadable entry does not end the search", function()

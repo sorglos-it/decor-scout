@@ -2,15 +2,15 @@
 -- When the add-on searches, when it searches again by itself, and the slash command.
 local _, ns = ...
 
-searches, toggled, finish = 0, 0, nil
+searches, toggled, finish, progress, empty, trackingOn = 0, 0, nil, nil, nil, true
 local statuses = {}
 ns.Scanner.IsAvailable = function() return true end
-ns.Scanner.Start = function(_, onDone) searches = searches + 1; finish = onDone end
+ns.Scanner.Start = function(onProgress, onDone) searches = searches + 1; progress, finish = onProgress, onDone end
 ns.Scanner.Stop = function() end
 ns.VendorList.SetStatus = function(text) statuses[#statuses + 1] = text end
-ns.VendorList.SetVendors = function() end
+ns.VendorList.SetVendors = function(_, text) empty = text end
 ns.VendorList.Toggle = function() toggled = toggled + 1 end
-C_ContentTracking = { GetCollectableSourceTrackingEnabled = function() return true end }
+C_ContentTracking = { GetCollectableSourceTrackingEnabled = function() return trackingOn end }
 GetCategoryList = function() return {} end   -- no achievements: every achievement need is unchecked
 
 local function counts(loading)
@@ -28,6 +28,7 @@ end)
 test("while vendor data still loads it searches again, three times at most", function()
     ns.OnShow()
     finish({}, counts(5))
+    eq(timers[1].seconds, 2, "two seconds later")
     for _ = 1, 5 do
         runTimers()
         finish({}, counts(5))
@@ -77,6 +78,24 @@ test("the status line counts vendors, decor and what still loads", function()
     eq(statuses[#statuses], "Vendors: 1, missing decor: 3, still loading: 2.", "status")
 end)
 
+test("the status line shows the search's progress, and no loading part when nothing loads", function()
+    ns.OnShow()
+    progress(100, 250)
+    eq(statuses[#statuses], "Searching the catalog... 40%", "progress")
+    finish({ { name = "Jorid", zone = "Dornogal", items = {} } }, counts(0))
+    eq(statuses[#statuses], "Vendors: 1, missing decor: 3.", "status")
+end)
+
+test("an empty list says why: nothing missing, or collection tracking off", function()
+    ns.OnShow()
+    finish({}, counts(0))
+    eq(empty, ns.L.EMPTY, "tracking on")
+    trackingOn = false
+    ns.Rescan()
+    finish({}, counts(0))
+    eq(empty, ns.L.EMPTY_TRACKING, "tracking off")
+end)
+
 test("no answer from the catalog is shown", function()
     ns.OnShow()
     finish(nil, nil)
@@ -84,6 +103,8 @@ test("no answer from the catalog is shown", function()
 end)
 
 test("/hv opens, /hv debug reports, anything else explains", function()
+    eq(SLASH_HOUSINGVENDORS1, "/hv", "slash command")
+    eq(SLASH_HOUSINGVENDORS2, "/housingvendors", "long slash command")
     SlashCmdList.HOUSINGVENDORS("")
     eq(toggled, 1, "toggled")
     SlashCmdList.HOUSINGVENDORS("  DEBUG ")
@@ -110,4 +131,9 @@ test("/hv debug counts every need it could not check", function()
         holiday = { ids = {}, icons = {} }, found = true } } } }, counts(0))
     SlashCmdList.HOUSINGVENDORS("debug")
     ok(printed[1]:find("unchecked needs 3.", 1, true), printed[1])
+end)
+
+test("the add-on button next to the minimap opens the list", function()
+    HousingVendors_OnCompartmentClick("housing-vendors", "LeftButton")
+    eq(toggled, 1, "toggled")
 end)

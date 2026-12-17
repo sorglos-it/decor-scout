@@ -13,7 +13,10 @@ local SPOTS = { [1] = { x = 0.5, y = 0.25 }, [2] = { x = 0.4, y = 0.6 } }
 local answers = { map = { RESULT.Success, 2339 }, listed = RESULT.Success }
 tracked, started, stopped, guided, mapAsked = {}, {}, {}, nil, 0
 C_ContentTracking = {
-    IsTracking = function(kind, id) return tracked[id] == true end,
+    IsTracking = function(kind, id)
+        eq(kind, Enum.ContentTrackingType.Decor, "kind")
+        return tracked[id] == true
+    end,
     StartTracking = function(kind, id)
         eq(kind, Enum.ContentTrackingType.Decor, "kind")
         if answers.refuse then return answers.refuse end
@@ -21,17 +24,20 @@ C_ContentTracking = {
         started[#started + 1] = id
     end,
     StopTracking = function(kind, id, how)
+        eq(kind, Enum.ContentTrackingType.Decor, "kind")
         eq(how, Enum.ContentTrackingStopType.Manual, "how")
         tracked[id] = nil
         stopped[#stopped + 1] = id
     end,
     GetBestMapForTrackable = function(kind, id, ignoreWaypoint)
+        eq(kind, Enum.ContentTrackingType.Decor, "kind")
         ok(ignoreWaypoint, "asks for the vendor's own map")
         mapAsked = mapAsked + 1
         return answers.map[1], answers.map[2]
     end,
     -- as in the game, only tracked decor is on the map
     GetTrackablesOnMap = function(kind, mapID)
+        eq(kind, Enum.ContentTrackingType.Decor, "kind")
         eq(mapID, 2339, "map")
         local list = {}
         for id, spot in pairs(SPOTS) do
@@ -95,6 +101,7 @@ test("a pending map is asked again, then the game's navigation takes over", func
     withTomTom()
     answers.map = { RESULT.DataPending }
     W.Go(vendor, 1)
+    eq(timers[1].seconds, 0.5, "asked again after half a second")
     runTimers()
     eq(mapAsked, 7, "first try and six more")
     eq(#TomTom.added, 0, "no TomTom waypoint")
@@ -354,4 +361,21 @@ test("decor the player tracks again after the add-on let go of it stays tracked"
     W.Go(vendor, 2)
     eq(tracked[1], true, "the player's decor stays tracked")
     eq(#stopped, 1, "only the add-on's own decor was let go")
+end)
+
+test("a refused click leaves guidance the player set alone", function()
+    W.Go(vendor, 1)
+    tracked[2], guided = true, 2   -- the player tracks and follows decor 2 now
+    answers.refuse = Enum.ContentTrackingError.MaxTracked
+    W.Go(vendor, 3)
+    eq(guided, 2, "the player's guidance stays")
+end)
+
+test("a vendor whose zone the game did not give is named without brackets", function()
+    local nowhere = { name = "Jorid", zone = "" }
+    W.Go(nowhere, 1)
+    eq(printed[1], PREFIX .. "The game shows the way to Jorid.", "the game's navigation")
+    withTomTom()
+    W.Go(nowhere, 2)
+    eq(printed[2], PREFIX .. "Waypoint set: Jorid.", "TomTom")
 end)

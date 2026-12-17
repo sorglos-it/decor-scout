@@ -60,5 +60,6 @@ Two lines, and a third after an error. The numbers below are made up; they only 
    come from elsewhere or are still loading, how many entries failed, the number of vendors, how many prices
    and needs could not be checked, whether the game's collection tracking is on and whether TomTom is loaded.
 2. `Vendor lookup: 320 by target, 320 by decor, 0 unconfirmed.` Which way of asking for the vendor worked.
-   Please report these numbers: they decide which way the next version keeps.
+   Unconfirmed: the decor's text names neither answer's vendor, so the add-on took the one the game's
+   tracking named. Please report these numbers: they decide which way the next version keeps.
 3. Only after an error: `First error: ...` with the text of the first error.
