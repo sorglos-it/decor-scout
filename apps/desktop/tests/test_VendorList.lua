@@ -10,7 +10,7 @@ ns.Waypoint.Go = function(_, decorID) sent = decorID end
 local function vendor()
     return { name = "Jorid", zone = "Dornogal", items = {
         { decorID = 7, name = "Chair", costs = { { kind = "currency", id = 3316, amount = 750 } },
-          factions = {}, found = true },
+          factions = {}, achievements = {}, unchecked = {}, found = true },
     } }
 end
 

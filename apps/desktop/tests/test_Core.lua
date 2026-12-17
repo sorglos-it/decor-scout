@@ -11,16 +11,18 @@ ns.VendorList.SetStatus = function(text) statuses[#statuses + 1] = text end
 ns.VendorList.SetVendors = function() end
 ns.VendorList.Toggle = function() toggled = toggled + 1 end
 C_ContentTracking = { GetCollectableSourceTrackingEnabled = function() return true end }
+GetCategoryList = function() return {} end   -- no achievements: every achievement need is unchecked
 
 local function counts(loading)
     return { entries = 10, missing = 5, atVendor = 3, other = 1, loading = loading or 0, failed = 0,
              byTarget = 3, byDecor = 0, unconfirmed = 0 }
 end
 
-test("opening searches once", function()
+test("opening searches once and asks for the calendar", function()
     ns.OnShow()
     runTimers()
     eq(searches, 1, "searches")
+    eq(calendarOpened, 1, "calendar asked for, for the holiday vendors")
 end)
 
 test("while vendor data still loads it searches again, three times at most", function()
@@ -99,4 +101,13 @@ test("a search that answers twice leaves one waiting search, and closing drops i
     ns.OnHide()
     runTimers()
     eq(searches, 1, "nothing searched after closing")
+end)
+
+test("/hv debug counts every need it could not check", function()
+    ns.OnShow()
+    finish({ { name = "Jorid", zone = "", items = { { decorID = 1, name = "Chair", costs = {}, factions = {},
+        achievements = { { name = "Explorer" } }, unchecked = { "Quest: A Quest" },
+        holiday = { ids = {}, icons = {} }, found = true } } } }, counts(0))
+    SlashCmdList.HOUSINGVENDORS("debug")
+    ok(printed[1]:find("unchecked needs 3.", 1, true), printed[1])
 end)

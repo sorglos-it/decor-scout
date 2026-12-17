@@ -39,8 +39,8 @@ local function priceText(item)
     return table.concat(parts, "  ")
 end
 
-local function needText(need)
-    local text = L.REASON_FACTION:format(need.name, need.standing)
+-- One need under a decor: green when met, red when not, gray when it cannot be checked.
+local function needText(text, need)
     if need.state == "unknown" then
         return paint(GRAY_FONT_COLOR, text .. " (" .. L.TIP_UNSURE .. ")")
     end
@@ -63,7 +63,14 @@ local function showTooltip(row)
         local r, g, b = (item.reason and DISABLED_FONT_COLOR or HIGHLIGHT_FONT_COLOR):GetRGB()
         GameTooltip:AddDoubleLine(item.name or "", priceText(item), r, g, b, 1, 1, 1)
         for _, need in ipairs(item.factions) do
-            GameTooltip:AddLine("   " .. needText(need))
+            GameTooltip:AddLine("   " .. needText(L.REASON_FACTION:format(need.name, need.standing), need))
+        end
+        for _, need in ipairs(item.achievements) do
+            GameTooltip:AddLine("   " .. needText(L.REASON_ACHIEVEMENT:format(need.name), need))
+        end
+        if item.holiday then GameTooltip:AddLine("   " .. needText(L.EVENT_VENDOR, item.holiday)) end
+        for _, text in ipairs(item.unchecked) do
+            GameTooltip:AddLine("   " .. needText(text, { state = "unknown" }))
         end
     end
     GameTooltip:AddLine(" ")

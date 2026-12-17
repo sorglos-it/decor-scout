@@ -22,6 +22,8 @@ ns.AddTexts({
     TIP_STANDING     = "%s (you: %s)",
     REASON_COST      = "Not enough %s: %s of %s",
     REASON_FACTION   = "Needs %s: %s",
+    REASON_ACHIEVEMENT = "Needs achievement: %s",
+    EVENT_VENDOR     = "Vendor only there during its event",
     RENOWN           = "Renown %d",
     UNKNOWN_ITEM     = "Item %d",
     UNKNOWN_CURRENCY = "Currency %d",

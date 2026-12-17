@@ -6,7 +6,8 @@
 
 A World of Warcraft add-on for player housing. It lists the vendors that still sell decor you do not own
 and sets a TomTom waypoint to the one you click. Before it sends you there, it checks that you have enough
-of the special currencies and items the decor costs and the reputation the vendor asks for; gold is not checked.
+of the special currencies and items the decor costs, the reputation the vendor asks for and the achievements
+the decor needs; gold is not checked.
 
 | Folder | Purpose | Language | Start | Build |
 | --- | --- | --- | --- | --- |
@@ -27,11 +28,15 @@ of the special currencies and items the decor costs and the reputation the vendo
 
 - Not tested in the game yet; only the offline tests have run.
 - Only vendors are listed. Decor from quests, achievements, drops or professions is counted, not shown.
-- Decor whose price or reputation need the add-on cannot read does not count: a vendor gets a waypoint
-  only for decor there that passes every check.
-- TomTom is optional: without it the game's own navigation shows the way.
+- Decor whose price or need the add-on cannot check does not count: a vendor gets a waypoint only for
+  decor there that passes every check. This holds for decor that needs a quest and for Timewalking vendors:
+  an add-on cannot see quests by name or which Timewalking runs. Holiday vendors (Feast of Winter Veil,
+  Brewfest, Hallow's End) count only while the game's calendar shows their holiday.
+- Whether a vendor stands there right now (phases, spawns) is known only to the game server.
+- Some vendors stand in a class hall that only one class can enter; the add-on does not know which.
+- The game's own navigation always shows the way; TomTom adds its arrow.
 - To show the way, the add-on tracks one decor of the vendor, as the catalog's track button does. It shows
-  in the game's objective tracker until you buy it or click another vendor.
+  in the game's objective tracker until you click another vendor or the decor reaches your House Chest.
 
 Full documentation: [docs/index.md](docs/index.md)
 

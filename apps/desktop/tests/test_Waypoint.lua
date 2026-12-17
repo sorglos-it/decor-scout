@@ -35,7 +35,7 @@ C_ContentTracking = {
         eq(mapID, 2339, "map")
         local list = {}
         for id, spot in pairs(SPOTS) do
-            if tracked[id] then list[#list + 1] = { trackableID = id, x = spot.x, y = spot.y } end
+            if tracked[id] then list[#list + 1] = { trackableID = id, x = spot.x, y = spot.y, waypointText = spot.via } end
         end
         return answers.listed, list
     end,
@@ -67,7 +67,7 @@ test("a click tracks the decor and gives its vendor's spot to TomTom", function(
     eq(waypoint.x, 0.5, "x")
     eq(waypoint.y, 0.25, "y")
     eq(waypoint.options.title, "Jorid", "title")
-    eq(guided, nil, "the game's navigation stays out of the way")
+    eq(guided, 1, "the game's navigation leads too, also where TomTom's arrow cannot")
     eq(printed[1], PREFIX .. "Waypoint set: Jorid (Dornogal).", "message")
 end)
 
@@ -108,7 +108,6 @@ test("a pending list is asked again until the spot arrives", function()
     SPOTS[1] = spot
     runTimers()
     eq(#TomTom.added, 1, "placed once the spot arrived")
-    eq(guided, nil, "no guidance needed")
 end)
 
 test("no spot on the vendor's map hands over to the game's navigation", function()
@@ -150,12 +149,28 @@ end)
 
 test("letting go also ends the game's guidance to it", function()
     W.Go(vendor, 1)
-    eq(guided, 1, "guided without TomTom")
-    withTomTom()
+    eq(guided, 1, "guided")
+    answers.refuse = Enum.ContentTrackingError.MaxTracked
     W.Go(vendor, 2)
     eq(stopped[1], 1, "let go")
     eq(guided, nil, "no guidance to a decor that is no longer tracked")
-    eq(TomTom.added[1].x, 0.4, "TomTom to the new vendor")
+end)
+
+test("clicking the same vendor twice keeps its decor ours, so the next vendor lets go of it", function()
+    W.Go(vendor, 1)
+    W.Go(vendor, 1)
+    eq(#started, 1, "tracked once")
+    W.Go(vendor, 2)
+    eq(stopped[1], 1, "the add-on's decor is let go")
+end)
+
+test("a stop on the way, such as a portal, is no spot for TomTom", function()
+    withTomTom()
+    SPOTS[1].via = "Portal to Dornogal"
+    W.Go(vendor, 1)
+    eq(#TomTom.added, 0, "no TomTom waypoint at the portal")
+    eq(guided, 1, "guided")
+    eq(printed[1], PREFIX .. "The game shows the way to Jorid (Dornogal).", "message")
 end)
 
 test("a decor the game will not track sends nowhere and says why", function()
@@ -188,6 +203,6 @@ test("the retry of an older click does not move the waypoint of a newer one", fu
     runTimers()
     eq(#TomTom.added, 1, "only the newer click placed one")
     eq(TomTom.added[1].options.title, "Jorid", "newer vendor")
-    eq(guided, nil, "the older click guides nowhere")
+    eq(guided, 2, "the game leads to the newer vendor")
     eq(#printed, 1, "one message")
 end)

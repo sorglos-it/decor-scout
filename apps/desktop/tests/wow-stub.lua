@@ -33,12 +33,27 @@ printed = {}
 print = function(text) printed[#printed + 1] = text end
 strtrim = function(s) return (s:gsub("^%s+", ""):gsub("%s+$", "")) end
 InCombatLockdown = function() return false end
+-- the game's words the source text labels contain (enUS)
+LOOT_JOURNAL_LEGENDARIES_SOURCE_ACHIEVEMENT, LOOT_JOURNAL_LEGENDARIES_SOURCE_QUEST = "Achievement", "Quest"
+CATEGORY, LANDING_PAGE_RENOWN_LABEL, BLIZZARD_STORE = "Category", "Renown", "Shop"
 
 Enum = {
     HousingCatalogEntryType = { Decor = 1 },
     ContentTrackingType = { Appearance = 0, Mount = 1, Achievement = 2, Decor = 3 },
     ContentTrackingTargetType = { JournalEncounter = 0, Vendor = 1, Achievement = 2, Profession = 3, Quest = 4 },
     ContentTrackingResult = { Success = 0, DataPending = 1, Failure = 2 },
+}
+
+-- The calendar lists `calendarDay` for today, 17 Dec 2026 at noon; nothing listed = not loaded yet.
+calendarDay, calendarOpened = {}, 0
+C_DateAndTime = {
+    GetCurrentCalendarTime = function() return { year = 2026, month = 12, monthDay = 17, hour = 12, minute = 0 } end,
+}
+C_Calendar = {
+    OpenCalendar = function() calendarOpened = calendarOpened + 1 end,
+    GetMonthInfo = function() return { year = 2026, month = 12 } end,
+    GetNumDayEvents = function() return #calendarDay end,
+    GetDayEvent = function(_, _, index) return calendarDay[index] end,
 }
 
 -- Timers wait until a test runs them, so a test controls time.

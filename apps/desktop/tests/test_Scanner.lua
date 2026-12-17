@@ -99,6 +99,15 @@ test("each decor carries the price read from its source text", function()
     eq(item.costs[1].amount, 10, "amount")
     eq(item.icon, 109, "icon")
     eq(item.decorID, 9, "decor")
+    ok(item.factions and item.achievements and item.unchecked, "every list of needs")
+    eq(item.holiday, nil, "no holiday price, no holiday need")
+end)
+
+test("a holiday price gives the decor a holiday need", function()
+    atJorid(10)
+    local entry = decor(10)
+    entry.sourceText = "|cFFFFD200Vendor: |rJorid|n|cFFFFD200Cost: |r5|Hitem:264162|h|T1:0|t|h"
+    ok(add(entry)[1].items[1].holiday.ids[141], "Winter Veil")
 end)
 
 local function searcher(results, answers)

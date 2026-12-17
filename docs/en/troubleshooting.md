@@ -25,11 +25,17 @@ together with a description.
 
 | Message | Meaning | What to do |
 | --- | --- | --- |
-| `Waypoint set: Jorid (Dornogal).` | TomTom shows the way | follow the arrow |
+| `Waypoint set: Jorid (Dornogal).` | TomTom and the game's own navigation show the way | follow either arrow |
 | `The game shows the way to Jorid (Dornogal).` | TomTom is not installed, or the game gave no spot for TomTom; the game's own navigation leads | follow the game's arrow. If TomTom is installed and this comes for every vendor, please report it |
 | `No waypoint. Not enough Resonance Crystals: 300 of 750` | you clicked a vendor where you cannot buy anything yet | collect more of that currency or item |
 | `No waypoint. Needs Council of Dornogal: Renown 10` | your reputation is too low | raise it first |
 | `No waypoint. Needs Farmer Fung: Friendly (cannot be checked)` | the add-on cannot compare this reputation need, so it sends you nowhere | check it in your reputation window and go there yourself |
+| `No waypoint. Needs achievement: Explorer` | your account does not have this achievement | earn it first |
+| `No waypoint. Needs achievement: Explorer (cannot be checked)` | the add-on did not find this achievement by its name | look it up in the achievement window and go there yourself |
+| `No waypoint. Quest: Revamping the Recoil (cannot be checked)` | the decor needs a quest, and the add-on cannot see quests | if you did the quest, go there yourself |
+| `No waypoint. Available to purchase just before Hallow's End (cannot be checked)` | the game's text sells this decor shortly before a holiday; the calendar does not say how long before | go there shortly before the holiday |
+| `No waypoint. Vendor only there during its event` | a holiday vendor, and the game's calendar shows that its holiday does not run now | go there while the holiday runs |
+| `No waypoint. Vendor only there during its event (cannot be checked)` | a Timewalking vendor (Timewarped Badges), or a holiday vendor while the calendar has not loaded or is locked in a dungeon or raid | Timewalking: go there while its Timewalking runs. Holiday: click **Search again** outside an instance |
 | `No waypoint. Price could not be read.` | the add-on did not find the price, so it cannot check it | look at the price in the catalog and go there yourself |
 | `No waypoint. The tracking limit has been reached` | the game tracks too many things at once | stop tracking something in the objective tracker (Shift-click it) and click again |
 | `No waypoint. This item can't be tracked` | the game will not track this decor | look for the vendor yourself |
@@ -40,7 +46,7 @@ together with a description.
 | Mark | Meaning |
 | --- | --- |
 | `Price could not be read.` | the add-on did not find the price for this vendor in the decor's text, so it sends you nowhere for this decor |
-| `(cannot be checked)` | a reputation need the add-on cannot compare, so it sends you nowhere for this decor |
+| `(cannot be checked)` | a need the add-on cannot compare (reputation, an achievement it cannot find, a quest, a holiday line, a Timewalking vendor, a calendar it cannot read), so it sends you nowhere for this decor |
 | red `300/750` | you have 300 of the 750 needed |
 | `Item 12345` or `Currency 3008` instead of a name | the game has not sent the name yet. Hover the row again; the red reason in the list follows after **Search again** |
 

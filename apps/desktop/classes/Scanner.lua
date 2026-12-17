@@ -90,9 +90,12 @@ function Scanner.Add(entry, groups, vendors, stats)
         name     = info.name,
         icon     = info.iconTexture,
         atlas    = info.iconAtlas,
-        costs    = offer.costs,
-        factions = offer.factions,
-        found    = offer.found,
+        costs        = offer.costs,
+        factions     = offer.factions,
+        achievements = offer.achievements,
+        unchecked    = offer.unchecked,
+        holiday      = offer.holiday,
+        found        = offer.found,
     }
     stats.atVendor = stats.atVendor + 1
 end

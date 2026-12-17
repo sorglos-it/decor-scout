@@ -91,13 +91,14 @@ test("a single priced block is used even without a match", function()
     eq(offer.costs[1].amount, 10, "amount")
 end)
 
-test("lines before the vendor line are no need", function()
-    local text = source(block(line("Achievement: ", "Home - Sweet Home"), line("Vendor: ", "Jorid"),
+test("a line before the vendor line is no reputation need", function()
+    local text = source(block(line("Treasure: ", "Home - Sweet Home"), line("Vendor: ", "Jorid"),
         line("Zone: ", "Dornogal"), line("Faction: ", "Valdrakken Accord - Honored"), line("Cost: ", "5" .. CRYSTAL)))
     local offer = ST.Offer(text, "Jorid", "Dornogal")
     eq(#offer.factions, 1, "needs")
     eq(offer.factions[1].name, "Valdrakken Accord", "faction")
     eq(offer.factions[1].standing, "Honored", "standing")
+    eq(#offer.achievements + #offer.unchecked, 0, "nothing else")
 end)
 
 test("a faction name may hold the separator itself", function()
@@ -120,12 +121,115 @@ test("without a zone a line that is only an icon does not pick another vendor's 
     ok(not offer.found, "no block picked")
 end)
 
-test("the zone picks the block, and lines before the zone are no need", function()
-    local text = source(block(line("Achievement: ", "Home - Sweet Home"), line("Vendor: ", "Jorid"),
+test("the zone picks the block, and lines before the zone are no reputation need", function()
+    local text = source(block(line("Achievement: ", "Home - Sweet Home"), line("Treasure: ", "Old - Chest"), line("Vendor: ", "Jorid"),
         line("Zone: ", "Dornogal"), line("Cost: ", "5" .. CRYSTAL)),
         block(line("Vendor: ", "Other Vendor"), line("Cost: ", "500" .. GOLD)))
     local offer = ST.Offer(text, "Renamed Vendor", "Dornogal")
     ok(offer.found, "found")
     eq(offer.costs[1].amount, 5, "amount")
     eq(#offer.factions, 0, "the achievement is no reputation need")
+    eq(offer.achievements[1].name, "Home - Sweet Home", "but an achievement need")
+    eq(offer.achievements[1].category, nil, "without a category line")
+end)
+
+test("an achievement and the category below it make one need", function()
+    local text = source(block(line("Achievement: ", "Home Sweet Home"), line("Category: ", "Housing"),
+        line("Vendor: ", "Jorid"), line("Zone: ", "Dornogal"), line("Cost: ", "5" .. CRYSTAL)))
+    local offer = ST.Offer(text, "Jorid", "Dornogal")
+    eq(#offer.achievements, 1, "needs")
+    eq(offer.achievements[1].name, "Home Sweet Home", "name")
+    eq(offer.achievements[1].category, "Housing", "category")
+    eq(#offer.unchecked + #offer.factions, 0, "the category line is no need of its own")
+end)
+
+test("after the vendor line, an achievement and its category with a dash are no reputation", function()
+    local text = source(block(line("Vendor: ", "Jorid"), line("Achievement: ", "Home - Sweet Home"),
+        line("Category: ", "Legion - Class Hall"), line("Cost: ", "5" .. CRYSTAL)),
+        block(line("Treasure: ", "Old - Chest")))
+    local offer = ST.Offer(text, "Jorid", "")
+    eq(#offer.factions, 0, "no reputation need")
+    eq(offer.achievements[1].name, "Home - Sweet Home", "achievement")
+    eq(offer.achievements[1].category, "Legion - Class Hall", "category")
+end)
+
+test("an achievement counts from every block, another vendor's other lines do not", function()
+    local text = source(block(line("Required Achievement: ", "Explorer"), line("Category: ", "Exploration")),
+        block(line("Vendor: ", "Jorid"), line("Cost: ", "5" .. CRYSTAL)),
+        block(line("Achievement: ", "Deephaul"), line("Category: ", "Khaz Algar"), line("Vendor: ", "Other Vendor"),
+              line("Renown: ", "Ritual Sites Rank 3"), line("Faction: ", "Brann - Friendly"), line("Cost: ", "500" .. GOLD)))
+    local offer = ST.Offer(text, "Jorid", "")
+    eq(#offer.achievements, 2, "needs")
+    eq(offer.achievements[1].name, "Explorer", "from the block without a price")
+    eq(offer.achievements[1].category, "Exploration", "its category")
+    eq(offer.achievements[2].name, "Deephaul", "from the other vendor's block: it belongs to the decor")
+    eq(offer.achievements[2].category, "Khaz Algar", "its category")
+    eq(#offer.unchecked + #offer.factions, 0, "the other vendor's renown and reputation are not this vendor's")
+end)
+
+test("trimming keeps a name that ends in an accented letter whole", function()
+    local text = source(block(line("Achievement: ", "Voil\195\160 "), line("Vendor: ", "Jorid"), line("Cost: ", "5" .. CRYSTAL)))
+    eq(ST.Offer(text, "Jorid", "").achievements[1].name, "Voil\195\160", "both bytes of the last letter stay")
+end)
+
+test("quest and renown lines are needs that cannot be checked, kept as written", function()
+    local text = source(block(line("Quest: ", "Decor Treasure Hunt")),
+        block(line("Vendor: ", "Jorid"), line("Renown: ", "Ritual Sites Rank 3"), line("Cost: ", "5" .. CRYSTAL)))
+    local offer = ST.Offer(text, "Jorid", "")
+    eq(#offer.unchecked, 2, "notices")
+    eq(offer.unchecked[1], "Renown: Ritual Sites Rank 3", "vendor block first")
+    eq(offer.unchecked[2], "Quest: Decor Treasure Hunt", "then the blocks without a price")
+end)
+
+test("a holiday line cannot be checked, the shop line is no need", function()
+    local text = source(block("|cFF20FF20Available to purchase just before Hallow's End|r"),
+        block(line("Vendor: ", "Jorid"), line("Cost: ", "5" .. GOLD)), block("|cFFFFD200Shop|r"), "")
+    local offer = ST.Offer(text, "Jorid", "")
+    eq(#offer.unchecked, 1, "notices")
+    eq(offer.unchecked[1], "Available to purchase just before Hallow's End", "as written")
+end)
+
+test("labels are recognised by the game's own words, in any language", function()
+    LOOT_JOURNAL_LEGENDARIES_SOURCE_ACHIEVEMENT, CATEGORY = "Erfolg", "Kategorie"
+    LOOT_JOURNAL_LEGENDARIES_SOURCE_QUEST = "Quest"
+    local text = source(block(line("Benötigter Erfolg: ", "Entdecker"), line("Kategorie: ", "Erkundung")),
+        block(line("Weltquest: ", "Ein Auftrag")),
+        block(line("Händler: ", "Jorid"), line("Kosten: ", "5" .. CRYSTAL)))
+    local offer = ST.Offer(text, "Jorid", "")
+    eq(offer.achievements[1].name, "Entdecker", "achievement")
+    eq(offer.achievements[1].category, "Erkundung", "category")
+    eq(offer.unchecked[1], "Weltquest: Ein Auftrag", "quest")
+end)
+
+test("blocks joined with |n |n stay two blocks", function()
+    local text = block(line("Vendor: ", "Jorid"), line("Cost: ", "5" .. CRYSTAL)) .. "|n |n"
+        .. block(line("Vendor: ", "Other Vendor"), line("Cost: ", "7" .. CRYSTAL))
+    local offer = ST.Offer(text, "Jorid", "")
+    eq(#offer.costs, 1, "only this vendor's price")
+    eq(offer.costs[1].amount, 5, "amount")
+end)
+
+local function sold(price) return ST.Offer(source(block(line("Vendor: ", "Jorid"), line("Cost: ", price))), "Jorid", "") end
+
+test("a price in Timewarped Badges means a Timewalking vendor, which cannot be checked", function()
+    local offer = sold("500|Hcurrency:1166|h|T1:0|t|h")
+    eq(offer.unchecked[1], "Vendor only there during its event", "unchecked")
+    eq(#offer.costs, 1, "the price is still read")
+    eq(offer.holiday, nil, "no holiday to look up")
+    eq(#sold("5|Hitem:1166|h|T1:0|t|h").unchecked, 0, "item 1166 is no badge")
+    eq(#ST.Offer(TWO_VENDORS, "Jorid", "Dornogal").unchecked, 0, "other prices are no event")
+end)
+
+test("a price only a holiday vendor takes names its holiday for the calendar", function()
+    for price, ids in pairs({ ["5|Hitem:264162|h|T3:0|t|h"] = { 141, 235482 }, ["20|Hitem:37829|h|T4:0|t|h"] = { 372, 235440 },
+                              ["40|Hitem:33226|h|T2:0|t|h"] = { 1405, 235462 } }) do
+        local offer = sold(price)
+        ok(offer.holiday and offer.holiday.ids[ids[1]] and offer.holiday.icons[ids[2]], price)
+        eq(#offer.unchecked, 0, "no line that cannot be checked")
+        eq(#offer.costs, 1, "the price is still read")
+    end
+    local tricky = "40|Hitem:33226|h|T2:0|t|h"
+    ok(sold(tricky).holiday ~= sold(tricky).holiday, "each offer has a holiday need of its own")
+    eq(sold("40|Hcurrency:33226|h|T2:0|t|h").holiday, nil, "currency 33226 is no Tricky Treat")
+    eq(ST.Offer(TWO_VENDORS, "Jorid", "Dornogal").holiday, nil, "other prices name no holiday")
 end)

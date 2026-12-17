@@ -40,6 +40,7 @@ local function search()
         return
     end
     ns.VendorList.SetStatus(L.SEARCHING:format(0))
+    C_Calendar.OpenCalendar()   -- holiday vendors are checked against the calendar, which loads on request
     ns.Scanner.Start(function(done, total)
         ns.VendorList.SetStatus(L.SEARCHING:format(math.floor(done * 100 / total)))
     end, function(found, counts)
@@ -78,9 +79,12 @@ local function debugLines()
     for _, vendor in ipairs(list) do
         for _, item in ipairs(vendor.items) do
             if not item.found then unread = unread + 1 end
-            for _, need in ipairs(item.factions) do
-                if need.state == "unknown" then unsure = unsure + 1 end
+            for _, needs in ipairs({ item.factions, item.achievements, { item.holiday } }) do
+                for _, need in ipairs(needs) do
+                    if need.state == "unknown" then unsure = unsure + 1 end
+                end
             end
+            unsure = unsure + #item.unchecked
         end
     end
     local tracking = ns.Scanner.IsAvailable() and C_ContentTracking.GetCollectableSourceTrackingEnabled()
