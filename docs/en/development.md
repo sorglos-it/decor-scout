@@ -11,7 +11,7 @@
 | `apps/desktop/classes/SourceText.lua` | reads price and needs from the catalog's source text |
 | `apps/desktop/classes/Requirements.lua` | currency, item, reputation and achievement checks, list order |
 | `apps/desktop/classes/Scanner.lua` | catalog search, vendor lookup, grouping by vendor |
-| `apps/desktop/classes/Waypoint.lua` | tracks one decor of the vendor; TomTom waypoint or the game's own navigation |
+| `apps/desktop/classes/Waypoint.lua` | tracks one decor of the vendor; turns the game's own navigation to it, plus a TomTom waypoint when TomTom is installed |
 | `apps/desktop/views/VendorList.lua` | the window, the rows and the tooltip |
 | `apps/desktop/lang/` | texts in English, German, French, Italian and Spanish |
 | `apps/desktop/tests/` | offline tests; not copied into the game |
@@ -41,7 +41,8 @@ python apps\desktop\tests\run.py
 - every text the code uses exists in English, and every English text is used.
 
 Then it runs every case in `tests/test_*.lua`, each in a fresh Lua state with `wow-stub.lua` (a small stand-in
-for the game), the add-on files in TOC order and the test file. Of the window, only what a click does is tested offline.
+for the game), the add-on files in TOC order and the test file. Lua runs with the C locale, as in the game:
+bytes above 127 are no letters, spaces or punctuation (Windows would change them in `lower()` and `%s`). Of the window, only what a click does is tested offline.
 
 Each check was made to fail once on purpose: faults were planted in a copy of the code, one at a time,
 and the tests caught every one.
@@ -64,15 +65,22 @@ equal; the tests check it.
 | no vendor database in the add-on | the game knows the vendors, in every language and always current |
 | gold is not checked | wish of the user; gold is rarely the limit |
 | a need or price that cannot be checked gives no waypoint | the user asked for a check before being sent; when in doubt, the safer side |
-| a click checks again | currencies, items and reputation may change after the search |
+| a click checks again | currencies, items, reputation, achievements and holidays may change after the search |
 | searching only while the window is open | no load on the game when nobody looks |
 | no live updates while the window is open, no saved window position | not asked for; opening the window or **Search again** shows the current state |
 | missing vendor data is retried on a timer (2 seconds, 3 times) | works without knowing which game event reports the data; untested in game |
-| TomTom optional, the game's navigation turned on with every click | the game's own navigation works without TomTom and leads across continents, where TomTom's arrow cannot |
+| TomTom optional, the game's navigation turned on with every click that sets a waypoint | the game's own navigation works without TomTom and leads across continents, where TomTom's arrow cannot |
 | a spot with a waypoint text is not given to TomTom | it is a stop on the way, such as a portal |
 | labels are compared with the game's own words, in any letter case | the same in every language; German compounds such as `Weltquest` count too |
-| achievements are found by name, in their category first, then in every category | the text gives no achievement number; some texts name the category differently than the achievement list |
+| achievements are found by name in the category the text names, then in a category whose title holds it or that it holds; a category the window lists without such an achievement blocks, one it does not list lets every achievement of that name count | the text gives no achievement number. The window leaves out the other faction's achievements and hidden ones, so a namesake in another category must not decide: Spanish `¡A la mar!` stands in Battle for Azeroth for one faction and in the garrison for the other. Some texts write a category their own way (`The War Within` for `War Within`, `Dungeons von Legion`). Checked against the 12.1.7 data in five languages, for both factions: no achievement matched wrongly |
 | achievement names are compared by letters and digits only | French texts write a dash where the achievement list writes a colon. Lower case alone missed 62 of 242 French names; letters and digits miss 1 to 8 of 254 offers per language |
+| achievements are read from the rows the achievement window shows, plus every step of each series | the window shows a series as one row, any step of it can be a need, and the index past those rows is not documented |
+| among the achievements the category leaves, one written exactly so comes first; letters and digits only when none is | Italian has two achievements whose names differ only in letter case |
+| the achievements are read again after you earn one | a click right after earning it must see it |
+| faction names are compared without letter case and no-break spaces; a name the reputation list holds twice must give the same answer for both | French texts write a no-break space where the list writes a space; `Bilgewater Cartel` stands twice in the list |
+| a click that sets no waypoint takes the add-on's last one away | no arrow may lead where the chat says no |
+| a garrison building line gives no waypoint; its word is in the language files | the vendor stands only in that building, and the add-on does not look into the garrison; the game has no string that is exactly the label's word |
+| with a holiday price, the text's holiday line is left to the calendar | Brewfest texts say `Can only be acquired during Brewfest`, just what the calendar checks; the line alone would block the decor all year |
 | an achievement counts for every vendor of its decor | it belongs to the decor; in 10 texts only the first of several vendors names it |
 | quest, renown rank and holiday lines and Timewalking vendors give no waypoint | an add-on cannot see a quest by its name, how long "just before" a holiday is, or which Timewalking runs; the safer side. Price: decor whose quest is done, or only another source, gets no waypoint |
 | holiday vendors are known by their price and checked against the calendar | only holiday vendors take Enchanted Snowflakes, Brewfest Prize Tokens and Tricky Treats. The holiday is matched by its id and its calendar icons, which its regional copies share. Price: the calendar loads on request, so the first search after login may show them as not checkable |

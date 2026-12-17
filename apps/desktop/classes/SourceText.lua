@@ -10,9 +10,12 @@
 --   label with the game's word for achievement             -> an achievement need;
 --                                                            the next line names its category
 --   label with the game's word for quest or renown          -> a need that cannot be checked
+--   label with the word for a garrison building (lang/)     -> the same
 --   coloured line without a value, other than the shop     -> a notice such as a holiday,
---                                                            which cannot be checked
+--                                                            which cannot be checked unless a
+--                                                            holiday price lets the calendar decide
 --   value "<faction> - <standing>" after the vendor line   -> a reputation need
+--   label with the game's word for faction, other value    -> a need that cannot be checked
 -- Needs come from the vendor's own block and from the blocks without a
 -- price, which speak for the decor as a whole. An achievement belongs to
 -- the decor too: often only the first of several vendors names it.
@@ -77,9 +80,11 @@ local function isPrice(value)
     return value:lower():find("moneyframe", 1, true) ~= nil
 end
 
--- "<faction> - <standing>": the last " - " splits, so a faction name may hold one.
+-- "<faction> - <standing>": the last " - " splits, so a faction name may hold one. French texts
+-- may write an en dash, some texts a no-break space, one Spanish text no space before the dash.
 local function requirement(value)
-    local name, standing = plain(value):match("^(.+) %- (.+)$")
+    local readable = plain(value):gsub("\194\160", " "):gsub(" \226\128\147 ", " - ")
+    local name, standing = readable:match("^(.*%S) ?%- (.+)$")
     if name then return { name = name, standing = standing } end
 end
 
@@ -108,14 +113,22 @@ local function readNeed(lines, i, offer, factions)
     if label then
         if has(label, CATEGORY) then return end   -- belongs to the achievement above it
         if has(label, LOOT_JOURNAL_LEGENDARIES_SOURCE_QUEST) or has(label, LANDING_PAGE_RENOWN_LABEL)
-            or (plain(value) == "" and label ~= "" and label ~= BLIZZARD_STORE) then
+            or has(label, L.BUILDING_LABEL) then   -- the game has no string that is exactly this word
             offer.unchecked[#offer.unchecked + 1] = plain(lines[i])
+            return
+        end
+        if plain(value) == "" and label ~= "" and label ~= BLIZZARD_STORE then
+            offer.notices[#offer.notices + 1] = plain(lines[i])
             return
         end
     end
     if factions then
         local need = requirement(value)
-        if need then offer.factions[#offer.factions + 1] = need end
+        if need then
+            offer.factions[#offer.factions + 1] = need
+        elseif label and has(label, FACTION) then   -- such as a Paragon need: one it cannot read blocks
+            offer.unchecked[#offer.unchecked + 1] = plain(lines[i])
+        end
     end
 end
 
@@ -174,6 +187,7 @@ function SourceText.Offer(text, vendorName, zoneName)
     local pick = named or zoned or (#priced == 1 and { lines = priced[1], from = 1 }) or nil
     local offer = { found = pick ~= nil, costs = {}, factions = {}, achievements = {}, unchecked = {} }
     if not pick then return offer end
+    offer.notices = {}
     for i, line in ipairs(pick.lines) do
         local _, value = parts(line)
         if i >= pick.from and isPrice(value) then
@@ -203,5 +217,12 @@ function SourceText.Offer(text, vendorName, zoneName)
             offer.holiday = { ids = holiday.ids, icons = holiday.icons }   -- a table of its own: it gets a state
         end
     end
+    -- A notice such as "Can only be acquired during Brewfest" cannot be checked, unless a holiday
+    -- price lets the calendar decide. shortcut: every notice of such a decor is dropped, as all live
+    -- ones name its holiday; read the holiday from the notice if one ever says something else.
+    if not offer.holiday then
+        for _, notice in ipairs(offer.notices) do offer.unchecked[#offer.unchecked + 1] = notice end
+    end
+    offer.notices = nil
     return offer
 end

@@ -28,11 +28,15 @@ price. Within that part:
 - **price:** currencies and items with their amount. Gold is skipped.
   Thousands separators of every language are understood (`1.500`, `1,500`, `1 500`).
 - **reputation:** lines of the form `faction - standing` after the vendor line, for example
-  `Council of Dornogal - Renown 10`.
+  `Council of Dornogal - Renown 10`. The en dash of French texts counts as well, and so does a dash
+  without a space before it, as one Spanish text writes it.
 - **achievement:** a line whose label holds the game's word for achievement; the line below it names the
   achievement's category.
-- **cannot be checked:** a quest line, a renown rank line such as `Ritual Sites Rank 3`, and a coloured line
-  without a value such as `Available to purchase just before Hallow's End`. The shop line is no need.
+- **cannot be checked:** a quest line, a renown rank line such as `Ritual Sites Rank 3`, a garrison building
+  line such as `Building: Enchanter's Study`, a faction line after the vendor line that is not of the form
+  `faction - standing`, such as a Paragon line, and a coloured line without a value such as
+  `Available to purchase just before Hallow's End`. The shop line is no need.
+  With a holiday price, such a line (`Can only be acquired during Brewfest`) is left to the calendar.
 - **holiday vendor:** a price in Enchanted Snowflakes (Feast of Winter Veil), Brewfest Prize Tokens
   (Brewfest) or Tricky Treats (Hallow's End). Only holiday vendors take these, and they stand there only
   while their holiday runs.
@@ -42,7 +46,9 @@ price. Within that part:
 Quests and the other lines count from the vendor's part and from the parts without a price, which speak
 for the decor as a whole. An achievement counts from every part: it belongs to the decor, and often only
 the first of several vendors names it. Labels are recognised by the game's own words for achievement,
-category, quest and renown, so they read alike in every language.
+category, quest, renown and faction, so they read alike in every language. The game has no word that is
+exactly the garrison building label, so the add-on's language files hold it; in a client language the
+add-on does not translate, such a line is not read.
 
 If no part fits, the price stays unread, and the decor gets no waypoint.
 
@@ -56,25 +62,37 @@ If no part fits, the price stays unread, and the decor gets no waypoint.
 | standing (`Honored`) | your standing with that faction |
 | friendship rank | your rank with that person: by number, or by name when it is your current rank or you have the top rank |
 | Alliance or Horde | your faction |
-| achievement | your account's achievements: found by its name, compared by letters and digits only, in its category first and in every category when the category is named differently |
+| achievement | your account's achievements: found by its name, compared by letters and digits only, in the category the text names; failing that, in a category whose title holds the text's or that the text's holds. When the achievement window lists the text's category and neither has the achievement, it cannot be checked; when the window does not list it, or the text names none, every achievement of that name counts. Among those, one written exactly so comes first. Every step of a series counts |
 | holiday vendor | the game's calendar: today must list the holiday, and now must lie between its start and its end |
-| quest, renown rank, holiday line, Timewalking vendor | cannot be checked |
+| quest, renown rank, garrison building, holiday line, Timewalking vendor | cannot be checked |
 
 A decor can be bought when nothing above is missing. A need the add-on cannot compare (an unknown faction
-name, a friendship rank given by name, an achievement it cannot find, a quest, a holiday line, a Timewalking
-vendor, or a calendar that has not loaded or is locked) or a price it cannot read counts as missing: the add-on sends you nowhere it could not check. A vendor row is grey when no decor there can be bought. When you click a vendor,
-the check runs again with your current currencies, items and reputation.
+name, a faction line it cannot read, a friendship rank given by name, an achievement it cannot find or finds
+several times with only some done, a quest, a renown rank line, a garrison building, a holiday line, a
+Timewalking vendor, or a calendar that has not loaded or is locked) or a price it cannot read counts as
+missing: the add-on sends you nowhere it could not check. A vendor row is grey when no decor there can be
+bought.
+
+Faction names are compared without letter case, with a no-break space read as a space. A name that stands
+for several factions in the reputation list, such as `Bilgewater Cartel`, must give the same answer for
+each; otherwise it cannot be checked. The achievements are read once and read again after you earn one.
+
+When you click a vendor, the check runs again with your current currencies, items, reputation,
+achievements and holidays. If nothing there can be bought then, the add-on sets no waypoint and takes its
+previous one away, so no arrow leads where the chat says no.
 
 ## 5. Set the waypoint
 
 Blizzard's own map pins and objective tracker ask for a vendor's spot only while the decor is tracked.
 So a click tracks one decor you can buy there, as the catalog's own track button does; it then shows in the
 game's objective tracker.
-The click also turns the game's own navigation to it, which leads across continents and through portals.
+The click also turns the game's own navigation to it, which leads across continents and through portals
+where the game knows a route; where it knows none, its objective tracker says so.
 With TomTom, the add-on asks for the vendor's map and the spot of that decor on it, and gives both to
 TomTom. If the answer is still on its way, it asks again up to 6 times, every half second. A spot on the
-way, such as a portal, is not given to TomTom. The next click lets go of the decor the add-on tracked for
-the last one; decor you track yourself stays tracked.
+way, such as a portal, is not given to TomTom. A click on another vendor you can buy from lets go of the decor
+the add-on tracked for the last one, and of its TomTom waypoint; a click on the same vendor keeps it. A click
+that sets no waypoint lets go of both as well. Decor you track yourself stays tracked.
 
 ## Known gaps
 
@@ -83,7 +101,8 @@ the last one; decor you track yourself stays tracked.
 - Quests: the text names a quest but gives no number, so the add-on cannot see whether you did it. Decor
   with a quest line gets no waypoint, also when you did the quest or when the quest is only another way to
   get the decor. In the game's data this is about 340 decor; for about 135 of them no purchase condition
-  names the quest.
+  names the quest. Most of those (99) name `Decor Treasure Hunt` at the vendors of the starter
+  neighbourhoods. If you can buy such decor there without the hunt, please report it.
 - Timewalking vendors: the add-on cannot see which expansion's Timewalking runs, so their decor gets no
   waypoint.
 - Holiday vendors are checked against the game's calendar. It loads when the window opens, so right after
@@ -92,12 +111,18 @@ the last one; decor you track yourself stays tracked.
   Hallow's End` cannot be checked: the calendar does not say how long before. A new holiday currency is
   not known.
 - Whether a vendor stands there right now (phases, quest lines, spawns) is known only to the game server.
+- When several vendors sell a decor, the game picks the one it leads to when you click. That is the vendor
+  the list shows, unless the game changed its choice since the search; the price there may then differ.
 - Class halls: some vendors stand in a hall that only one class can enter. The text does not say which
   class, so the add-on may send you to a hall your character cannot enter.
 - An achievement the add-on cannot find by its name cannot be checked. In the game's data (12.1.7) this is
   1 of 254 vendor offers with an achievement in English, 8 in German, 3 in French, 2 in Spanish and 1 in
-  Italian.
-- A garrison building need and a Paragon need are not read.
+  Italian. The achievement window leaves out the other faction's achievements and those hidden until
+  earned; for a new account that makes up to 9 in English, 16 in German, 11 in French, 10 in Spanish and 9
+  in Italian. An achievement found several times, with only some of them done, cannot be checked either, for
+  example a name that a Remix achievement shares.
+- A garrison building need cannot be checked: the add-on does not look into your garrison, so such decor
+  gets no waypoint even when you have the building. In the game's data these are 2 decor.
 - The decor the add-on tracked is forgotten at `/reload` and logout: it stays in the objective tracker
   until you stop tracking it. Buying it does not end the tracking either; the game ends it when the decor
   reaches your House Chest.

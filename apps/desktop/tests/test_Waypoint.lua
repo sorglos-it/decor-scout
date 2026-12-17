@@ -158,8 +158,10 @@ end)
 
 test("clicking the same vendor twice keeps its decor ours, so the next vendor lets go of it", function()
     W.Go(vendor, 1)
+    guided = nil   -- the player turned the game's guidance elsewhere
     W.Go(vendor, 1)
     eq(#started, 1, "tracked once")
+    eq(guided, 1, "the second click guides again")
     W.Go(vendor, 2)
     eq(stopped[1], 1, "the add-on's decor is let go")
 end)
@@ -205,4 +207,65 @@ test("the retry of an older click does not move the waypoint of a newer one", fu
     eq(TomTom.added[1].options.title, "Jorid", "newer vendor")
     eq(guided, 2, "the game leads to the newer vendor")
     eq(#printed, 1, "one message")
+end)
+
+test("a click that sends nowhere takes the waypoint, decor and guidance of the last one away", function()
+    withTomTom()
+    W.Go(vendor, 1)
+    W.Stop()
+    eq(TomTom.removed[1], 1, "TomTom's waypoint is gone")
+    eq(stopped[1], 1, "the add-on's decor is let go")
+    eq(guided, nil, "no guidance left")
+end)
+
+test("a click that sends nowhere stops the retry of an earlier click", function()
+    withTomTom()
+    answers.map = { RESULT.DataPending }
+    W.Go(vendor, 1)
+    W.Stop()
+    answers.map = { RESULT.Success, 2339 }
+    runTimers()
+    eq(#TomTom.added, 0, "no waypoint arrives late")
+    eq(#printed, 0, "nothing said")
+end)
+
+test("a click that sends nowhere leaves decor the player tracks alone", function()
+    tracked[2], guided = true, 2
+    W.Stop()
+    eq(#stopped, 0, "not the add-on's to let go")
+    eq(guided, 2, "the player's guidance stays")
+end)
+
+test("a later click whose spot is a stop on the way takes TomTom off the previous vendor", function()
+    withTomTom()
+    W.Go({ name = "Old", zone = "Dornogal" }, 1)
+    SPOTS[2].via = "Portal to Dornogal"
+    W.Go(vendor, 2)
+    eq(guided, 2, "the game leads to the new vendor")
+    eq(printed[2], PREFIX .. "The game shows the way to Jorid (Dornogal).", "message")
+    eq(TomTom.removed[1], 1, "TomTom's waypoint to Old is gone")
+end)
+
+test("a later click whose spot never arrives takes TomTom off the previous vendor", function()
+    withTomTom()
+    W.Go({ name = "Old", zone = "Dornogal" }, 1)
+    answers.map = { RESULT.DataPending }
+    W.Go(vendor, 2)
+    runTimers()
+    eq(guided, 2, "the game leads to the new vendor")
+    eq(TomTom.removed[1], 1, "TomTom's waypoint to Old is gone")
+end)
+
+test("a refused click takes TomTom off the previous vendor too, and only once", function()
+    withTomTom()
+    W.Go({ name = "Old", zone = "Dornogal" }, 1)
+    answers.refuse = Enum.ContentTrackingError.Untrackable
+    W.Go(vendor, 2)
+    eq(guided, nil, "the old guidance ended")
+    eq(printed[2], PREFIX .. "No waypoint. This item can't be tracked", "message")
+    eq(TomTom.removed[1], 1, "TomTom's waypoint to Old is gone")
+    answers.refuse = nil
+    W.Go(vendor, 1)
+    eq(#TomTom.removed, 1, "nothing is removed twice")
+    eq(#TomTom.added, 2, "the next click sets a new one")
 end)

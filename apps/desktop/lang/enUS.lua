@@ -24,6 +24,7 @@ ns.AddTexts({
     REASON_FACTION   = "Needs %s: %s",
     REASON_ACHIEVEMENT = "Needs achievement: %s",
     EVENT_VENDOR     = "Vendor only there during its event",
+    BUILDING_LABEL   = "Building",   -- the label of a garrison building line in the catalog's texts
     RENOWN           = "Renown %d",
     UNKNOWN_ITEM     = "Item %d",
     UNKNOWN_CURRENCY = "Currency %d",

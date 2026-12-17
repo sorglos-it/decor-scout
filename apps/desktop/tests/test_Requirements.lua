@@ -29,6 +29,9 @@ local factions = {
     [2510] = { factionID = 2510, name = "Valdrakken Accord", reaction = 7 },
     [2590] = { factionID = 2590, name = "Council of Dornogal", reaction = 5 },
     [2640] = { factionID = 2640, name = "Brann", reaction = 4 },
+    [1133] = { factionID = 1133, name = "Bilgewater Cartel", reaction = 8 },
+    [2673] = { factionID = 2673, name = "Bilgewater Cartel", reaction = 6 },
+    [1376] = { factionID = 1376, name = "Op\195\169ration\194\160Bouclier", reaction = 6 },
 }
 C_Reputation = { GetFactionDataByID = function(id) return factions[id] end }
 C_MajorFactions = {
@@ -53,20 +56,53 @@ local function tokens(amount) return { kind = "currency", id = 3100, amount = am
 local function need(name, standing) return { name = name, standing = standing } end
 local function deed(name, category) return { name = name, category = category } end
 
--- achievements: two categories share a title, one name stands twice, another in two categories
-local titles = { "General", "Housing", "Housing" }
-local inCategory = { { 10, 11 }, { 20, 21, 22, 23 }, { 30, 31 } }
+-- achievements: two categories share a title, one name stands twice, another in two categories,
+-- two names differ only in letter case; row 41 shows the series 40-41-42, 50 and 51 link in a loop.
+-- Row 61 leads on to 62, filed under Midnight; 63, a row of its own, branches off 61 as well.
+-- Set Sail stands only in Garrison, yet Battle for Azeroth is a title of the list too.
+local titles = { "General", "Housing", "Housing", "Garrison", "Battle for Azeroth", "Midnight", "War Within",
+                 "Outland", "Draenor", "The War Within" }
+local inCategory = { { 10, 11, 41, 50, 61 }, { 20, 21, 22, 23, 24 }, { 30, 31, 32 }, { 80 }, { 85 }, { 63 }, { 90, 92 },
+                     { 95 }, { 96 }, { 91 } }
 local achievements = {
     [10] = { "Level 10", true }, [11] = { "Cook", false },
     [20] = { "Home Sweet Home", true }, [21] = { "Decorator", false }, [22] = { "Cook", true },
-    [23] = { "Traque\194\160: la cime", true },
-    [30] = { "Twin", true }, [31] = { "Twin", false },
+    [23] = { "Traque\194\160: la cime", true }, [24] = { "Anima della Festa", true },
+    [30] = { "Twin", true }, [31] = { "Twin", false }, [32] = { "Anima della festa", false },
+    [40] = { "Entering Battle", true }, [41] = { "Progressing in Battle", true }, [42] = { "Mastering Battle", false },
+    [50] = { "Loop", true }, [51] = { "Loop Back", false },
+    [61] = { "Buddy VI", true }, [62] = { "Buddy VII", false }, [63] = { "Buddy VII: Valeera", true },
+    [70] = { "Drum Circle", true },
+    [80] = { "Set Sail", true }, [85] = { "Tidesage", false },
+    [90] = { "Delve In", true }, [91] = { "Delve In", false }, [92] = { "Deep Dive", true },
+    [95] = { "Valley's End", false }, [96] = { "Valley\226\128\153s End", true },
 }
+local categoryOf = { [40] = 1, [42] = 1, [51] = 1, [62] = 6, [70] = 1 }
+for category, ids in ipairs(inCategory) do
+    for _, id in ipairs(ids) do categoryOf[id] = category end
+end
+local before = { [41] = 40, [42] = 41, [50] = 51, [51] = 50, [62] = 61, [63] = 61 }
+local after = { [40] = 41, [41] = 42, [50] = 51, [51] = 50, [61] = 62 }
+-- a walk that never ends fails the case instead of hanging the run
+local steps = 0
+local function step(links, id)
+    steps = steps + 1
+    ok(steps < 1000, "the walk along a series never ends")
+    return links[id]
+end
+GetPreviousAchievement = function(id) return step(before, id) end
+GetNextAchievement = function(id) return step(after, id) end
+GetAchievementCategory = function(id) return categoryOf[id] end
 categoryLists = 0
-GetCategoryList = function() categoryLists = categoryLists + 1; return { 1, 2, 3 } end
+GetCategoryList = function()
+    categoryLists = categoryLists + 1
+    local list = {}
+    for id in ipairs(titles) do list[id] = id end
+    return list
+end
 GetCategoryInfo = function(id) return titles[id], -1, 0 end
 GetCategoryNumAchievements = function(id, all)
-    ok(all, "counts every achievement, also those the list hides")
+    ok(not all, "counts the rows the list shows, as Blizzard's window does")
     return #inCategory[id], 0, 0
 end
 GetAchievementInfo = function(a, b)
@@ -122,6 +158,18 @@ end)
 test("a standing name is compared with the player's standing", function()
     eq((R.Faction(need("Valdrakken Accord", "Honored"))), "ok", "revered meets honored")
     eq((R.Faction(need("Council of Dornogal", "Honored"))), "low", "friendly misses honored")
+end)
+
+test("faction names compare in any letter case and with plain spaces", function()
+    eq((R.Faction(need("valdrakken accord", "Honored"))), "ok", "letter case")
+    eq((R.Faction(need("Op\195\169ration Bouclier", "Honored"))), "ok", "a no-break space in the game's name")
+end)
+
+test("a name the game gives two factions counts only when both answer alike", function()
+    eq((R.Faction(need("Bilgewater Cartel", "Honored"))), "ok", "both honored or more")
+    eq((R.Faction(need("Bilgewater Cartel", "Revered"))), "unknown", "one revered, the other not")
+    factions[1133].reaction = 5
+    eq((R.Faction(need("Bilgewater Cartel", "Revered"))), "low", "neither revered")
 end)
 
 test("the other side's vendor is blocked", function()
@@ -196,11 +244,30 @@ test("the category picks among names that stand in several categories", function
     eq(R.Achievement(deed("Cook", "General")), "low", "the other one")
 end)
 
-test("a category named differently, or not at all, searches every category", function()
-    eq(R.Achievement(deed("Decorator", "Nowhere")), "low", "unknown category")
-    eq(R.Achievement(deed("Decorator", "General")), "low", "wrong category")
+test("the text's category picks first, then a title that holds it or that it holds", function()
+    eq(R.Achievement(deed("Delve In", "War Within")), "ok", "its own category, though another title holds it")
+    eq(R.Achievement(deed("Delve In", "The War Within")), "low", "the other one, in The War Within")
+    eq(R.Achievement(deed("Deep Dive", "The War Within")), "ok", "a title the list knows, written longer in the text")
+    eq(R.Achievement(deed("Deep Dive", "Within")), "ok", "a title that holds the text's")
+    eq(R.Achievement(deed("Delve In", "The War")), "low", "a title that holds the text's, the namesake elsewhere left out")
+end)
+
+test("a category the list knows with no namesake near it lets no namesake elsewhere decide", function()
+    eq(R.Achievement(deed("Set Sail", "Battle for Azeroth")), "unknown", "the other faction's, not in the window")
+    eq(R.Achievement(deed("Set Sail", "Garrison")), "ok", "in its own category")
+    eq(R.Achievement(deed("Decorator", "General")), "unknown", "only in another category of the list")
+end)
+
+test("a category the list does not know, or none, lets every namesake count", function()
+    eq(R.Achievement(deed("Decorator", "Nowhere")), "low", "the text's own title, one achievement")
+    eq(R.Achievement(deed("Cook", "Nowhere")), "unknown", "the text's own title, two achievements, one done")
     eq(R.Achievement(deed("Decorator", nil)), "low", "no category")
-    eq(R.Achievement(deed("Cook", "Nowhere")), "unknown", "two achievements, one done")
+    eq(R.Achievement(deed("Cook", nil)), "unknown", "no category, two achievements, one done")
+end)
+
+test("the text's category comes before the exact spelling of the name", function()
+    eq(R.Achievement(deed("Valley\226\128\153s End", "Outland")), "low", "Outland's, though Draenor's is spelled so")
+    eq(R.Achievement(deed("Valley\226\128\153s End", "Draenor")), "ok", "Draenor's")
 end)
 
 test("a name that stands twice counts only when both agree", function()
@@ -209,6 +276,35 @@ test("a name that stands twice counts only when both agree", function()
     eq(R.Achievement(deed("Twin", "Housing")), "ok", "both done")
     achievements[30][2], achievements[31][2] = false, false
     eq(R.Achievement(deed("Twin", "Housing")), "low", "neither done")
+end)
+
+test("letter case tells apart two achievements whose names differ only in it", function()
+    eq(R.Achievement(deed("Anima della Festa", "Housing")), "ok", "the one written so, done")
+    eq(R.Achievement(deed("Anima della festa", "Housing")), "low", "the other one, not done")
+    eq(R.Achievement(deed("anima della FESTA", "Housing")), "unknown", "written as neither: both count, one done")
+    achievements[32][2] = true
+    eq(R.Achievement(deed("anima della FESTA", "Housing")), "ok", "written as neither: both count, both done")
+end)
+
+test("every step of a series is found, though the list shows it as one row", function()
+    eq(R.Achievement(deed("Entering Battle", "General")), "ok", "an earlier step, done")
+    eq(R.Achievement(deed("Progressing in Battle", "General")), "ok", "the row the list shows")
+    eq(R.Achievement(deed("Mastering Battle", "General")), "low", "a later step, not done yet")
+    eq(R.Achievement(deed("Loop Back", "General")), "low", "links that loop end the walk")
+end)
+
+test("a step a series branches off to is found from its own row, under its own category", function()
+    eq(R.Achievement(deed("Buddy VII: Valeera", "Midnight")), "ok", "a row the walk from 61 never reaches")
+    eq(R.Achievement(deed("Buddy VII", "Midnight")), "low", "the step after row 61, filed under Midnight")
+end)
+
+test("after an achievement is earned the window is read again, as hidden ones show only then", function()
+    eq(R.Achievement(deed("Drum Circle", "General")), "unknown", "hidden, not in the window yet")
+    table.insert(inCategory[1], 70)
+    eq(R.Achievement(deed("Drum Circle", "General")), "unknown", "the window is read once")
+    fire("ACHIEVEMENT_EARNED", 70)
+    eq(R.Achievement(deed("Drum Circle", "General")), "ok", "read again")
+    eq(categoryLists, 2, "category list read twice")
 end)
 
 test("the achievement list is read once, whether an achievement is done every time", function()

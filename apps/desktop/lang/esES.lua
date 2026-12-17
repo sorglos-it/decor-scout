@@ -26,6 +26,7 @@ ns.AddTexts({
     REASON_FACTION   = "Requiere %s: %s",
     REASON_ACHIEVEMENT = "Requiere el logro: %s",
     EVENT_VENDOR     = "Vendedor presente solo durante su evento",
+    BUILDING_LABEL   = "Edificio",
     RENOWN           = "Renombre %d",
     UNKNOWN_ITEM     = "Objeto %d",
     UNKNOWN_CURRENCY = "Moneda %d",

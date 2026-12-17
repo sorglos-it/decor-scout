@@ -5,7 +5,8 @@
 [![Donate](https://img.shields.io/badge/Donate-PayPal-blue)](https://www.paypal.com/donate/?hosted_button_id=6CDEVZGJWTNQQ)
 
 A World of Warcraft add-on for player housing. It lists the vendors that still sell decor you do not own
-and sets a TomTom waypoint to the one you click. Before it sends you there, it checks that you have enough
+and shows you the way to the one you click: the game's own navigation, with TomTom also its arrow.
+Before it sends you there, it checks that you have enough
 of the special currencies and items the decor costs, the reputation the vendor asks for and the achievements
 the decor needs; gold is not checked.
 
@@ -29,14 +30,18 @@ the decor needs; gold is not checked.
 - Not tested in the game yet; only the offline tests have run.
 - Only vendors are listed. Decor from quests, achievements, drops or professions is counted, not shown.
 - Decor whose price or need the add-on cannot check does not count: a vendor gets a waypoint only for
-  decor there that passes every check. This holds for decor that needs a quest and for Timewalking vendors:
-  an add-on cannot see quests by name or which Timewalking runs. Holiday vendors (Feast of Winter Veil,
+  decor there that passes every check. This holds for decor that needs a quest or a garrison building, for
+  an achievement the achievement window does not show in the category the text names, and for Timewalking
+  vendors: an add-on cannot see quests by name or which Timewalking runs. Holiday vendors (Feast of Winter Veil,
   Brewfest, Hallow's End) count only while the game's calendar shows their holiday.
 - Whether a vendor stands there right now (phases, spawns) is known only to the game server.
 - Some vendors stand in a class hall that only one class can enter; the add-on does not know which.
-- The game's own navigation always shows the way; TomTom adds its arrow.
+- A click on a vendor you can buy from turns on the game's own navigation; TomTom adds its arrow. Where
+  the game knows no route, its objective tracker says so. A click that sets no waypoint takes the add-on's
+  previous one away.
 - To show the way, the add-on tracks one decor of the vendor, as the catalog's track button does. It shows
-  in the game's objective tracker until you click another vendor or the decor reaches your House Chest.
+  in the game's objective tracker until you click another vendor or the decor reaches your House Chest;
+  after `/reload` or logout, until you stop tracking it.
 
 Full documentation: [docs/index.md](docs/index.md)
 

@@ -8,11 +8,16 @@ against the texts the code uses. Then every case of every
 tests/test_*.lua, each in a fresh Lua state: wow-stub.lua, the add-on
 files in TOC order, then the test file.
 """
+import locale
 import pathlib
 import re
 import sys
 
 from lupa import lua51
+
+# The game's Lua leaves every byte above 127 alone in lower(), %s, %p and %c, as the C locale
+# does; Python starts in the system's locale, where Windows changes them (e.g. lower("\195")).
+locale.setlocale(locale.LC_ALL, "C")
 
 TESTS = pathlib.Path(__file__).resolve().parent
 APP = TESTS.parent

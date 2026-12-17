@@ -4,8 +4,9 @@ local _, ns = ...
 
 local have = 800
 C_CurrencyInfo = { GetCurrencyInfo = function() return { name = "Crystals", quantity = have, iconFileID = 1 } end }
-sent = nil
+sent, stops = nil, 0
 ns.Waypoint.Go = function(_, decorID) sent = decorID end
+ns.Waypoint.Stop = function() stops = stops + 1 end
 
 local function vendor()
     return { name = "Jorid", zone = "Dornogal", items = {
@@ -21,10 +22,12 @@ test("a click checks the price again before it sends", function()
     have = 50
     ns.VendorList.OnClick(v)
     eq(sent, nil, "not sent")
+    eq(stops, 1, "the waypoint of an earlier click is taken away")
     ok(printed[1]:find("No waypoint. Not enough Crystals: 50 of 750", 1, true), "reason")
 end)
 
 test("a click sends to a decor that can be bought", function()
     ns.VendorList.OnClick(vendor())
     eq(sent, 7, "sent")
+    eq(stops, 0, "nothing taken away first")
 end)

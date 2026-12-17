@@ -108,6 +108,43 @@ test("a faction name may hold the separator itself", function()
     eq(need.standing, "Revered", "standing")
 end)
 
+test("a French en dash, also after a no-break space, splits faction and standing", function()
+    local text = source(block(line("Vendeur : ", "Silvrath"),
+        line("Faction : ", "Concordat de Valdrakken \226\128\147 Renom 20"),
+        line("Faction : ", "D\195\169fense sha'tari\194\160\226\128\147 Amical"), line("Co\195\187t : ", "5" .. CRYSTAL)))
+    local factions = ST.Offer(text, "Silvrath", "").factions
+    eq(#factions, 2, "both needs")
+    eq(factions[1].name, "Concordat de Valdrakken", "faction")
+    eq(factions[1].standing, "Renom 20", "standing")
+    eq(factions[2].name, "D\195\169fense sha'tari", "faction before a no-break space")
+    eq(factions[2].standing, "Amical", "its standing")
+end)
+
+test("a no-break space inside a faction name reads as a plain space", function()
+    local text = source(block(line("Verk\195\164uferin: ", "Harti"), line("Fraktion: ", "Schwarzmeer\194\160AG - Respektvoll"),
+        line("Kosten: ", "5" .. CRYSTAL)))
+    local need = ST.Offer(text, "Harti", "").factions[1]
+    eq(need.name, "Schwarzmeer AG", "faction")
+    eq(need.standing, "Respektvoll", "standing")
+end)
+
+test("a hyphen right after the faction name splits as well", function()
+    local text = source(block(line("Vendor: ", "Gina"), line("Faction: ", "Tina Mudclaw- Friendly"),
+        line("Cost: ", "5" .. CRYSTAL)))
+    local need = ST.Offer(text, "Gina", "").factions[1]
+    eq(need.name, "Tina Mudclaw", "faction")
+    eq(need.standing, "Friendly", "standing")
+end)
+
+test("a reputation line it cannot split, such as a Paragon need, cannot be checked", function()
+    local text = source(block(line("Vendor: ", "Jorid"), line("Zone: ", "Dornogal"),
+        line("Faction: ", "Highmountain Tauren (Paragon)"), line("Cost: ", "5" .. CRYSTAL)))
+    local offer = ST.Offer(text, "Jorid", "Dornogal")
+    eq(#offer.factions, 0, "no reputation need read")
+    eq(#offer.unchecked, 1, "only the faction line")
+    eq(offer.unchecked[1], "Faction: Highmountain Tauren (Paragon)", "as written")
+end)
+
 test("no source text reads as not found", function()
     local offer = ST.Offer(nil, "Jorid", "Dornogal")
     ok(not offer.found, "not found")
@@ -189,6 +226,16 @@ test("a holiday line cannot be checked, the shop line is no need", function()
     eq(offer.unchecked[1], "Available to purchase just before Hallow's End", "as written")
 end)
 
+test("with a holiday price the calendar decides, so the holiday's own line is no need", function()
+    local token = "20|Hitem:37829|h|T4:0|t|h"
+    local text = source(block("|cFFFFD200Can only be acquired during Brewfest|r"),
+        block(line("Vendor: ", "Fizz Alechux"), line("Zone: ", "Razorwind Shores"), line("Cost: ", token)),
+        block(line("Vendor: ", "Kay Stouthammer"), line("Zone: ", "Founder's Point"), line("Cost: ", token)))
+    local offer = ST.Offer(text, "Fizz Alechux", "Razorwind Shores")
+    ok(offer.holiday and offer.holiday.ids[372], "Brewfest")
+    eq(#offer.unchecked, 0, "the line says what the calendar checks")
+end)
+
 test("labels are recognised by the game's own words, in any language", function()
     LOOT_JOURNAL_LEGENDARIES_SOURCE_ACHIEVEMENT, CATEGORY = "Erfolg", "Kategorie"
     LOOT_JOURNAL_LEGENDARIES_SOURCE_QUEST = "Quest"
@@ -232,4 +279,12 @@ test("a price only a holiday vendor takes names its holiday for the calendar", f
     ok(sold(tricky).holiday ~= sold(tricky).holiday, "each offer has a holiday need of its own")
     eq(sold("40|Hcurrency:33226|h|T2:0|t|h").holiday, nil, "currency 33226 is no Tricky Treat")
     eq(ST.Offer(TWO_VENDORS, "Jorid", "Dornogal").holiday, nil, "other prices name no holiday")
+end)
+
+test("a garrison building line cannot be checked", function()
+    local offer = ST.Offer(block(line("Vendor: ", "Ayada the White"), line("Zone: ", "Lunarfall"),
+        line("Building: ", "Enchanter's Study"), line("Cost: ", "3|Hitem:119293|h|T1:0|t|h")), "Ayada the White", "Lunarfall")
+    eq(#offer.unchecked, 1, "the building line")
+    eq(offer.unchecked[1], "Building: Enchanter's Study", "as written")
+    eq(#offer.costs, 1, "the price")
 end)

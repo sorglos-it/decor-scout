@@ -31,8 +31,9 @@ together with a description.
 | `No waypoint. Needs Council of Dornogal: Renown 10` | your reputation is too low | raise it first |
 | `No waypoint. Needs Farmer Fung: Friendly (cannot be checked)` | the add-on cannot compare this reputation need, so it sends you nowhere | check it in your reputation window and go there yourself |
 | `No waypoint. Needs achievement: Explorer` | your account does not have this achievement | earn it first |
-| `No waypoint. Needs achievement: Explorer (cannot be checked)` | the add-on did not find this achievement by its name | look it up in the achievement window and go there yourself |
+| `No waypoint. Needs achievement: Explorer (cannot be checked)` | the add-on did not find this achievement by its name in the category the text names, for example because the achievement window does not show the other faction's achievements, or it found it several times with only some done | look it up in the achievement window and go there yourself |
 | `No waypoint. Quest: Revamping the Recoil (cannot be checked)` | the decor needs a quest, and the add-on cannot see quests | if you did the quest, go there yourself |
+| `No waypoint. Building: Enchanter's Study (cannot be checked)` | the vendor stands in a garrison building, and the add-on does not look into your garrison | if you have that building, go there yourself |
 | `No waypoint. Available to purchase just before Hallow's End (cannot be checked)` | the game's text sells this decor shortly before a holiday; the calendar does not say how long before | go there shortly before the holiday |
 | `No waypoint. Vendor only there during its event` | a holiday vendor, and the game's calendar shows that its holiday does not run now | go there while the holiday runs |
 | `No waypoint. Vendor only there during its event (cannot be checked)` | a Timewalking vendor (Timewarped Badges), or a holiday vendor while the calendar has not loaded or is locked in a dungeon or raid | Timewalking: go there while its Timewalking runs. Holiday: click **Search again** outside an instance |
@@ -46,7 +47,7 @@ together with a description.
 | Mark | Meaning |
 | --- | --- |
 | `Price could not be read.` | the add-on did not find the price for this vendor in the decor's text, so it sends you nowhere for this decor |
-| `(cannot be checked)` | a need the add-on cannot compare (reputation, an achievement it cannot find, a quest, a holiday line, a Timewalking vendor, a calendar it cannot read), so it sends you nowhere for this decor |
+| `(cannot be checked)` | a need the add-on cannot compare (reputation, an achievement it cannot find or finds several times, a quest, a renown rank line, a garrison building, a holiday line, a Timewalking vendor, a calendar it cannot read), so it sends you nowhere for this decor |
 | red `300/750` | you have 300 of the 750 needed |
 | `Item 12345` or `Currency 3008` instead of a name | the game has not sent the name yet. Hover the row again; the red reason in the list follows after **Search again** |
 

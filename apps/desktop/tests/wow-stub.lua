@@ -35,7 +35,7 @@ strtrim = function(s) return (s:gsub("^%s+", ""):gsub("%s+$", "")) end
 InCombatLockdown = function() return false end
 -- the game's words the source text labels contain (enUS)
 LOOT_JOURNAL_LEGENDARIES_SOURCE_ACHIEVEMENT, LOOT_JOURNAL_LEGENDARIES_SOURCE_QUEST = "Achievement", "Quest"
-CATEGORY, LANDING_PAGE_RENOWN_LABEL, BLIZZARD_STORE = "Category", "Renown", "Shop"
+CATEGORY, LANDING_PAGE_RENOWN_LABEL, BLIZZARD_STORE, FACTION = "Category", "Renown", "Shop", "Faction"
 
 Enum = {
     HousingCatalogEntryType = { Decor = 1 },
@@ -90,4 +90,11 @@ function CreateFrame()
     function frame:UnregisterAllEvents() self.events = {} end
     frames[#frames + 1] = frame
     return frame
+end
+
+---Sends a game event to every frame that registered it.
+function fire(event, ...)
+    for _, frame in ipairs(frames) do
+        if frame.events[event] and frame.scripts.OnEvent then frame.scripts.OnEvent(frame, event, ...) end
+    end
 end

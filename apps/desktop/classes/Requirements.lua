@@ -19,17 +19,24 @@ ns.Requirements = Requirements
 local LAST_FACTION_ID = 5000
 
 local factionByName, reactionByLabel
-local achievementsByName    -- [folded name] = { {id, category = folded title}, ... }, read once
+-- read once: [folded name] = { {id, name, category = folded title}, ... } and [folded title] = true
+local achievementsByName, categoryTitles
 
--- The source text names a faction, the API wants its id.
+-- A faction name in any letter case and with plain spaces: some texts write a name unlike the list.
+local function factionKey(name)
+    return (name:gsub("\194\160", " "):lower())
+end
+
+-- The source text names a faction, the API wants its id. The game gives a few names to two factions.
 local function factionIndex()
     if factionByName then return factionByName end
     factionByName = {}
     for id = 1, LAST_FACTION_ID do
         local data = C_Reputation.GetFactionDataByID(id)
-        if data and data.name and data.name ~= "" and not factionByName[data.name]
-            and (not data.isHeader or data.isHeaderWithRep) then
-            factionByName[data.name] = id
+        if data and data.name and data.name ~= "" and (not data.isHeader or data.isHeaderWithRep) then
+            local key = factionKey(data.name)
+            factionByName[key] = factionByName[key] or {}
+            table.insert(factionByName[key], id)
         end
     end
     return factionByName
@@ -55,26 +62,53 @@ local function fold(text)
     return (text:gsub("\226\128.", ""):gsub("\194.", ""):lower():gsub("[%s%p%c]", ""))
 end
 
--- The source text names an achievement and its category; the API wants ids.
--- One name may stand twice, once for each faction or in two categories.
+-- The source text names an achievement and its category; the API wants ids. The index holds the
+-- rows Blizzard's achievement window shows and every step of their series: the window shows a
+-- series as one row, any step can be a need, and a series may branch. Each achievement keeps the
+-- title of its own category. One name may stand twice, in two categories or for two achievements.
 local function achievementIndex()
-    if achievementsByName then return achievementsByName end
-    local byName, found = {}, false
-    for _, categoryID in ipairs(GetCategoryList() or {}) do
+    if achievementsByName then return achievementsByName, categoryTitles end
+    local byName, known, titles, seen, found = {}, {}, {}, {}, false
+    local categories = GetCategoryList() or {}
+    for _, categoryID in ipairs(categories) do
         local title = GetCategoryInfo(categoryID)
-        for i = 1, (GetCategoryNumAchievements(categoryID, true) or 0) do
-            local id, name = GetAchievementInfo(categoryID, i)
-            if id and name then
+        if title then
+            titles[categoryID] = fold(title)
+            known[titles[categoryID]] = true
+        end
+    end
+    -- from id along step, up to an achievement already indexed: each is read once, so links that loop end
+    local function walk(id, step)
+        while id and not seen[id] do
+            seen[id] = true
+            local _, name = GetAchievementInfo(id)
+            if name then
                 local key = fold(name)
                 byName[key] = byName[key] or {}
-                table.insert(byName[key], { id = id, category = title and fold(title) })
+                table.insert(byName[key], { id = id, name = name, category = titles[GetAchievementCategory(id)] })
                 found = true
+            end
+            id = step(id)
+        end
+    end
+    for _, categoryID in ipairs(categories) do
+        for i = 1, (GetCategoryNumAchievements(categoryID) or 0) do
+            local row = GetAchievementInfo(categoryID, i)
+            if row and not seen[row] then
+                walk(row, GetPreviousAchievement)                   -- the row and the steps before it
+                walk(GetNextAchievement(row), GetNextAchievement)   -- the steps after it
             end
         end
     end
-    if found then achievementsByName = byName end   -- an empty answer is asked again next time
-    return byName
+    if found then achievementsByName, categoryTitles = byName, known end   -- an empty answer is asked again
+    return byName, known
 end
+
+-- An achievement earned now may only now show in the window (hidden ones, Feats of Strength),
+-- so the next check reads the window again.
+local earned = CreateFrame("Frame")
+earned:RegisterEvent("ACHIEVEMENT_EARNED")
+earned:SetScript("OnEvent", function() achievementsByName = nil end)
 
 function Requirements.Number(n)
     return BreakUpLargeNumbers and BreakUpLargeNumbers(n) or tostring(n)
@@ -102,19 +136,8 @@ function Requirements.CostInfo(cost)
     return name or L.UNKNOWN_ITEM:format(cost.id), C_Item.GetItemIconByID(cost.id)
 end
 
----Compares one reputation need with the player.
----@param need table  { name = faction, standing = text as printed }
----@return string state  "ok", "low" or "unknown"
----@return string|nil current  the player's own standing as text
-function Requirements.Faction(need)
-    if need.name == FACTION_ALLIANCE or need.name == FACTION_HORDE then
-        local _, side = UnitFactionGroup("player")
-        return side == need.name and "ok" or "low", side
-    end
-
-    local id = factionIndex()[need.name]
-    if not id then return "unknown" end
-
+-- One faction against one reputation need: "ok", "low" or "unknown", and the player's standing.
+local function standing(id, need)
     local friend = C_GossipInfo.GetFriendshipReputation(id)
     local isFriend = friend and friend.friendshipFactionID and friend.friendshipFactionID > 0
     local level = tonumber(need.standing:match("%d+"))
@@ -147,18 +170,54 @@ function Requirements.Faction(need)
     return "unknown", isFriend and friend.reaction or nil
 end
 
+---Compares one reputation need with the player.
+---@param need table  { name = faction, standing = text as printed }
+---@return string state  "ok", "low" or "unknown"
+---@return string|nil current  the player's own standing as text
+function Requirements.Faction(need)
+    if need.name == FACTION_ALLIANCE or need.name == FACTION_HORDE then
+        local _, side = UnitFactionGroup("player")
+        return side == need.name and "ok" or "low", side
+    end
+    -- a name the game gives two factions counts only when both answer alike
+    local state, current
+    for _, id in ipairs(factionIndex()[factionKey(need.name)] or {}) do
+        local answer, now = standing(id, need)
+        if state and answer ~= state then return "unknown" end
+        state, current = answer, now
+    end
+    return state or "unknown", current
+end
+
 ---Compares one achievement need with the account.
 ---@param need table  { name = achievement, category = its category, both as printed }
 ---@return string state  "ok", "low" or "unknown"
 function Requirements.Achievement(need)
-    local named = achievementIndex()[fold(need.name)] or {}
-    local category, ids = need.category and fold(need.category), {}
+    local byName, titles = achievementIndex()
+    local named = byName[fold(need.name)] or {}
+    local category = need.category and fold(need.category)
+    if category then
+        -- The text's category picks; texts write some titles their own way, so next a title that
+        -- holds it or that it holds. A title the window knows, with no namesake near it, may stand for
+        -- an achievement the window leaves out (the other faction's, hidden ones): then no namesake
+        -- elsewhere decides. A title the window does not know is the text's own: every namesake counts.
+        local same, near = {}, {}
+        for _, found in ipairs(named) do
+            local title = found.category
+            if title == category then same[#same + 1] = found end
+            if title and (title:find(category, 1, true) or category:find(title, 1, true)) then near[#near + 1] = found end
+        end
+        if same[1] then named = same
+        elseif near[1] then named = near
+        elseif titles[category] then named = {}
+        end
+    end
+    local ids, exact = {}, {}
     for _, found in ipairs(named) do
-        if found.category == category then ids[#ids + 1] = found.id end
+        ids[#ids + 1] = found.id
+        if found.name == need.name then exact[#exact + 1] = found.id end   -- letter case may tell two apart
     end
-    if #ids == 0 then   -- some texts name the category differently than the achievement list
-        for _, found in ipairs(named) do ids[#ids + 1] = found.id end
-    end
+    if exact[1] then ids = exact end
     if #ids == 0 then return "unknown" end
     local done = 0
     for _, id in ipairs(ids) do

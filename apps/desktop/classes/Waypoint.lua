@@ -44,12 +44,9 @@ function Waypoint.Position(decorID)
     return "none", mapID
 end
 
----Tracks the decor and lets go of the one tracked for the previous click.
----A decor the player already tracks stays as it is.
----@return string|nil refused  the game's reason when it will not track it
-local function track(decorID)
-    local DECOR, refusal = Enum.ContentTrackingType.Decor, Enum.ContentTrackingError
-    if ourTrack == decorID and C_ContentTracking.IsTracking(DECOR, decorID) then return end
+-- Lets go of the decor tracked for the previous click, and of the game's guidance to it.
+local function letGo()
+    local DECOR = Enum.ContentTrackingType.Decor
     if ourTrack and C_ContentTracking.IsTracking(DECOR, ourTrack) then
         C_ContentTracking.StopTracking(DECOR, ourTrack, Enum.ContentTrackingStopType.Manual)
         -- the game may keep guiding to content it no longer tracks
@@ -57,6 +54,15 @@ local function track(decorID)
         if kind == DECOR and id == ourTrack then C_SuperTrack.ClearSuperTrackedContent() end
     end
     ourTrack = nil
+end
+
+---Tracks the decor and lets go of the one tracked for the previous click.
+---A decor the player already tracks stays as it is.
+---@return string|nil refused  the game's reason when it will not track it
+local function track(decorID)
+    local DECOR, refusal = Enum.ContentTrackingType.Decor, Enum.ContentTrackingError
+    if ourTrack == decorID and C_ContentTracking.IsTracking(DECOR, decorID) then return end
+    letGo()
     if C_ContentTracking.IsTracking(DECOR, decorID) then return end
     local refused = C_ContentTracking.StartTracking(DECOR, decorID)
     if not refused then
@@ -68,8 +74,14 @@ local function track(decorID)
     end
 end
 
+-- TomTom's arrow stays on its last waypoint: a click that sets none must take that one away.
+local function dropTomTom()
+    if lastTomTom and TomTom and TomTom.RemoveWaypoint then TomTom:RemoveWaypoint(lastTomTom) end
+    lastTomTom = nil
+end
+
 local function toTomTom(vendor, mapID, x, y)
-    if lastTomTom and TomTom.RemoveWaypoint then TomTom:RemoveWaypoint(lastTomTom) end
+    dropTomTom()
     lastTomTom = TomTom:AddWaypoint(mapID, x, y, {
         title = vendor.name, from = L.TITLE,
         persistent = false, minimap = true, world = true, crazy = true,
@@ -84,6 +96,7 @@ function Waypoint.Go(vendor, decorID, tries, click)
         click = clicks
         local refused = track(decorID)
         if refused then
+            dropTomTom()
             ns.Print(L.NOT_SENT:format(refused))
             return
         end
@@ -102,8 +115,16 @@ function Waypoint.Go(vendor, decorID, tries, click)
         return
     end
     if state ~= "ok" then
+        dropTomTom()
         ns.Print(L.GUIDE_SET:format(vendor.name, vendor.zone))   -- TomTom needs a spot; the game leads without one
         return
     end
     ns.Print(toTomTom(vendor, mapID, x, y))
+end
+
+---A click that sends nowhere: nothing of the previous click leads on, and its retry stops.
+function Waypoint.Stop()
+    clicks = clicks + 1
+    letGo()
+    dropTomTom()
 end
