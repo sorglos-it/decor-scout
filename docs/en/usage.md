@@ -55,7 +55,7 @@ that moment.
   previous one.
 - For this the add-on tracks one decor you can buy there, as the catalog's track button does. You see it
   in the game's objective tracker. A click on another vendor you can buy from lets go of it, a click that
-  leads to the same decor keeps it; decor you track yourself stays tracked.
+  leads to the same decor keeps it; decor you tracked yourself before the click stays tracked.
 - If you cannot buy anything there, you get no waypoint, and the add-on takes its previous one away. The
   chat says why, for example
   `No waypoint. Needs Council of Dornogal: Renown 10` or `No waypoint. Quest: Revamping the Recoil (cannot be checked)`.

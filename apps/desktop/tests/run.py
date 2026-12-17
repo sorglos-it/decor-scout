@@ -4,9 +4,10 @@
 
 First the static checks: TOC against the files on disk, TOC version
 against VERSION, the five language files against each other and
-against the texts the code uses. Then every case of every
-tests/test_*.lua, each in a fresh Lua state: wow-stub.lua, the add-on
-files in TOC order, then the test file.
+against the texts the code uses; in each client language its garrison
+building line, and the faction names its texts write with an article.
+Then every case of every tests/test_*.lua, each in a fresh Lua state:
+wow-stub.lua, the add-on files in TOC order, then the test file.
 """
 import locale
 import pathlib
@@ -30,6 +31,13 @@ BUILDING_LINES = {
     "frFR": "|cFFFFD200B\u00e2timent\u00a0: |rcabinet d\u2019enchanteur",
     "itIT": "|cFFFFD200Edificio: |rStudio d'Incantamento",
     "esES": "|cFFFFD200Edificio: |rEstudio de Encantamiento",
+}
+# Faction names the game's texts write with an article their reputation list leaves out (12.1.7):
+# as the text writes them, as the list does.
+ARTICLE_NAMES = {
+    "enUS": [("The Golden Lotus", "Golden Lotus")],
+    "frFR": [("Les Souffrenuit", "Souffrenuit"), ("le Lotus dor\u00e9", "Lotus dor\u00e9")],
+    "esES": [("El Loto Dorado", "Loto Dorado"), ("Los Defensores del Honor", "Defensores del Honor")],
 }
 # printf specifiers; "%%" is removed before matching
 SPEC = re.compile(r"%[-+ #0]*\d*(?:\.\d+)?[sdifgxXqc]")
@@ -84,6 +92,25 @@ def building_lines(files):
         check(len(offer.unchecked) == 1, f"{locale}: its building line is not read as a need ({len(offer.unchecked)})")
 
 
+def article_names(files):
+    """In each client language, a faction name its texts write with an article is found without it."""
+    for locale, names in ARTICLE_NAMES.items():
+        lua, run, ns = new_state(locale)
+        for name in files:
+            run(read(APP / name), name, ns)
+        lua.globals().listed = lua.table_from([written for _, written in names])
+        lua.execute(
+            'FACTION_STANDING_LABEL6 = "Honored"\n'
+            "C_GossipInfo = { GetFriendshipReputation = function() return { friendshipFactionID = 0 } end }\n"
+            "C_Reputation = { GetFactionDataByID = function(id)\n"
+            "    if listed[id] then return { factionID = id, name = listed[id], reaction = 8 } end\n"
+            "end }"
+        )
+        for said, written in names:
+            state = ns.Requirements.Faction(lua.table_from({"name": said, "standing": "Honored"}))[0]
+            check(state == "ok", f"{locale}: {said} is not found as {written} ({state})")
+
+
 def static_checks(toc, files):
     for name in files:
         check((APP / name).is_file(), f"TOC lists a missing file: {name}")
@@ -108,6 +135,7 @@ def static_checks(toc, files):
         check(not texts(f"lang/{locale}.lua", "enUS"), f"{locale}: loads in an English client")
     check(texts("lang/esES.lua", "esMX"), "esES: does not load in a Mexican Spanish client")
     building_lines(files)
+    article_names(files)
 
     used = set()
     for name in files:

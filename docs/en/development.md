@@ -38,7 +38,11 @@ python apps\desktop\tests\run.py
 - `## Version` in the TOC equals `VERSION`,
 - all five language files have the same keys and the same placeholders (`%d`, `%s`) in the same order,
 - every language file except English stays silent in an English client; Spanish also loads for `esMX`,
-- every text the code uses exists in English, and every English text is used.
+- every text the code uses exists in English, and every English text is used,
+- in each client language, the language file's building word turns that language's garrison building line
+  into a need that cannot be checked,
+- in English, French and Spanish, the faction names the game's texts write with an article the reputation
+  list leaves out are found without it.
 
 Then it runs every case in `tests/test_*.lua`, each in a fresh Lua state with `wow-stub.lua` (a small stand-in
 for the game), the add-on files in TOC order and the test file. Lua runs with the C locale, as in the game:
@@ -79,7 +83,7 @@ equal; the tests check it.
 | the achievements are read again after you earn one | a click right after earning it must see it |
 | faction names are compared without letter case and no-break spaces; a name the list does not know is tried once more without a leading article from the language files; a name the reputation list holds twice must give the same answer for both | French texts write some names in lower case (`concordat de Valdrakken`); German texts write a no-break space where the list writes a space (`Schwarzmeer AG`), and the French list writes some names with one. Some texts put an article before a name the list writes without one (`The Golden Lotus`, `Les Souffrenuit`, `Los Defensores del Honor`): 15 offers in 12.1.7. `Bilgewater Cartel` stands twice in the list |
 | a click that sets no waypoint takes the add-on's last one away | no arrow may lead where the chat says no |
-| the add-on ends only the game's navigation it turned on itself, also when it led to decor you track | a click may lead to decor you track already; its arrow must still end with the next click that says no, while navigation you turned on yourself stays |
+| the add-on ends the game's navigation it turned on, also when it led to decor you track; it remembers the decor of its last click, not who turned the navigation to it on last | a click may lead to decor you track already; its arrow must still end with the next click that says no. Telling who turned it on last would need the game's guidance events, untested in game, and a mistake there would leave the add-on's arrow on. Price: navigation or tracking you turn off and on again for that decor ends with the add-on's next click on another vendor |
 | a garrison building line gives no waypoint; its word is in the language files | the vendor stands only in that building, and the add-on does not look into the garrison; no string of the game is the label's word in every language |
 | with a holiday price, the text's holiday line is left to the calendar | Brewfest texts say `Can only be acquired during Brewfest`, just what the calendar checks; the line alone would block the decor all year |
 | an achievement counts for every vendor of its decor | it belongs to the decor; in 10 texts only the first of several vendors names it |

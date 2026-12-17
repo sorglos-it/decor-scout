@@ -167,9 +167,14 @@ test("faction names compare in any letter case and with plain spaces", function(
 end)
 
 test("a faction name with a leading article the list leaves out is found without it", function()
+    factions[923] = { factionID = 923, name = "The Wanderers", reaction = 4 }
+    factions[2713] = { factionID = 2713, name = "Wanderers", reaction = 8 }
     eq((R.Faction(need("The Valdrakken Accord", "Honored"))), "ok", "the article left out")
     eq((R.Faction(need("Old Valdrakken Accord", "Honored"))), "unknown", "another first word stays")
     eq((R.Faction(need("Thevaldrakken Accord", "Honored"))), "unknown", "only a whole word")
+    eq((R.Faction(need("He Valdrakken Accord", "Honored"))), "unknown", "the end of an article is none")
+    eq((R.Faction(need("Th Valdrakken Accord", "Honored"))), "unknown", "the start of an article is none")
+    eq((R.Faction(need("The Wanderers", "Honored"))), "low", "a name the list holds with its article first")
 end)
 
 test("a name the game gives two factions counts only when both answer alike", function()
@@ -239,6 +244,7 @@ end)
 test("names and categories match by their letters and digits, whatever the dashes and spaces", function()
     eq(R.Achievement(deed("Traque \226\128\147 la cime", "Housing")), "ok", "a dash in the text, a colon in the list")
     eq(R.Achievement(deed("Cook", "HOUSING.")), "ok", "the category in another case, with a full stop")
+    eq(R.Achievement(deed("Shipwright", "Battlefor Azeroth")), "ok", "the category with a space left out")
 end)
 
 test("an achievement that cannot be found cannot be checked", function()
@@ -282,6 +288,7 @@ test("a title holds another only as whole words, whatever stands between them", 
     eq(R.Achievement(deed("Delve In", "The War.")), "low", "a full stop after the words")
     eq(R.Achievement(deed("Delve In", "The\194\160War")), "low", "a no-break space between them")
     eq(R.Achievement(deed("Delve In", "The\226\128\147War")), "low", "a dash between them")
+    eq(R.Achievement(deed("Delve In", "The \226\128\147 War")), "low", "a dash with spaces around it")
 end)
 
 test("an empty category line names no category", function()

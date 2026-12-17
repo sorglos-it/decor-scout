@@ -40,10 +40,13 @@ C_ContentTracking = {
         return answers.listed, list
     end,
 }
+-- the game's navigation leads to guided, of the kind guidedKind (decor when not set)
 C_SuperTrack = {
-    SetSuperTrackedContent = function(kind, id) guided = id end,
-    GetSuperTrackedContent = function() if guided then return Enum.ContentTrackingType.Decor, guided end end,
-    ClearSuperTrackedContent = function() guided = nil end,
+    SetSuperTrackedContent = function(kind, id) guidedKind, guided = kind, id end,
+    GetSuperTrackedContent = function()
+        if guided then return guidedKind or Enum.ContentTrackingType.Decor, guided end
+    end,
+    ClearSuperTrackedContent = function() guidedKind, guided = nil, nil end,
 }
 
 local vendor = { name = "Jorid", zone = "Dornogal" }
@@ -272,6 +275,7 @@ test("guidance the player sets stays theirs, before a click or after the add-on 
     eq(guided, 2, "set before the click")
     W.Go(vendor, 1)
     W.Stop()
+    eq(guided, nil, "the add-on's guidance to decor 1 ends, though the player followed decor 2 before")
     guided = 1   -- the player follows decor 1 now
     W.Stop()
     eq(guided, 1, "set after the add-on let go")
@@ -309,4 +313,45 @@ test("a refused click takes TomTom off the previous vendor too, and only once", 
     W.Go(vendor, 1)
     eq(#TomTom.removed, 1, "nothing is removed twice")
     eq(#TomTom.added, 2, "the next click sets a new one")
+end)
+
+test("guidance the player moves to other decor after a click stays theirs", function()
+    tracked[2] = true
+    W.Go(vendor, 1)
+    guided = 2   -- the player follows decor 2 now
+    W.Stop()
+    eq(guided, 2, "the player's guidance stays")
+end)
+
+test("a second click on the same decor keeps the guidance the add-on's", function()
+    W.Go(vendor, 1)
+    W.Go(vendor, 1)
+    W.Stop()
+    eq(guided, nil, "the add-on's decor: no arrow after no")
+    tracked[2] = true
+    W.Go(vendor, 2)
+    W.Go(vendor, 2)
+    W.Stop()
+    eq(guided, nil, "decor the player tracks: no arrow after no")
+end)
+
+test("guidance to other content of the same number is no decor's", function()
+    local kinds = Enum.ContentTrackingType
+    guidedKind, guided = kinds.Appearance, 1   -- the player follows an appearance
+    W.Go(vendor, 1)
+    W.Stop()
+    eq(guided, nil, "the add-on's guidance to decor 1 ends")
+    W.Go(vendor, 1)
+    guidedKind, guided = kinds.Achievement, 1   -- the player follows an achievement now
+    W.Stop()
+    eq(guided, 1, "the player's achievement stays")
+end)
+
+test("decor the player tracks again after the add-on let go of it stays tracked", function()
+    W.Go(vendor, 1)
+    W.Stop()
+    tracked[1] = true   -- the player tracks decor 1 with the catalog's button
+    W.Go(vendor, 2)
+    eq(tracked[1], true, "the player's decor stays tracked")
+    eq(#stopped, 1, "only the add-on's own decor was let go")
 end)

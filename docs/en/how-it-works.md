@@ -94,8 +94,10 @@ With TomTom, the add-on asks for the vendor's map and the spot of that decor on 
 TomTom. If the answer is still on its way, it asks again up to 6 times, every half second. A spot on the
 way, such as a portal, is not given to TomTom. A click on another vendor you can buy from lets go of the decor
 the add-on tracked for the last one, and of its TomTom waypoint; a click that leads to the same decor keeps it.
-A click that sets no waypoint lets go of both as well, and ends the game's navigation the add-on turned on.
-Decor you track yourself stays tracked; navigation you turned on yourself stays too.
+A click that sets no waypoint lets go of both as well, and ends the game's navigation the add-on turned on;
+navigation you turned on yourself stays. Decor you tracked yourself stays tracked. One exception: for the
+decor of its last click, the add-on cannot tell your tracking and navigation from its own. If you turn
+either off and on again for that decor, the add-on's next click on another vendor ends it.
 
 ## Known gaps
 
@@ -129,7 +131,8 @@ Decor you track yourself stays tracked; navigation you turned on yourself stays 
   Horde vendors in Zuldazar need the Horde one; an Alliance character who has the Alliance one may be sent
   there. The game is expected to pick a vendor of your own faction, but these decor have no other vendor.
 - A faction name the text writes in another form than the reputation list cannot be checked, for example
-  German `Der Goldene Lotus` against `Goldener Lotus` (1 decor). A leading article alone is understood.
+  German `Der Goldene Lotus` against `Goldener Lotus` (1 decor). A leading article from the language file's
+  list, followed by a space (`The`, `Les`, `Los`), is understood; a shortened one such as French `l'` is not.
 - A garrison building need cannot be checked: the add-on does not look into your garrison, so such decor
   gets no waypoint even when you have the building. In the game's data these are 2 decor.
 - The decor the add-on tracked is forgotten at `/reload` and logout: it stays in the objective tracker
