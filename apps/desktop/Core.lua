@@ -54,9 +54,11 @@ local function search()
         -- shortcut: retries on a timer, not on the game's tracking events; if "still loading"
         -- outlasts the retries in game, wait for the event that reports the data instead
         if stats.loading > 0 and rescans < RESCANS then
-            rescans = rescans + 1
             if timer then timer:Cancel() end   -- one search can answer twice; keep one waiting search
-            timer = C_Timer.NewTimer(RETRY, search)
+            timer = C_Timer.NewTimer(RETRY, function()
+                rescans = rescans + 1   -- a try counts when it runs: a search that answers twice is one try
+                search()
+            end)
         end
     end)
 end

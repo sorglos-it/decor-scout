@@ -17,8 +17,9 @@ the decor needs; gold is not checked.
 
 ## Start in 3 steps
 
-1. Download the repository (**Code**, **Download ZIP**) and unpack it, or clone it. Open PowerShell in that
-   folder and copy the add-on into the game (change the path if your game is installed elsewhere):
+1. Download the repository (**Code**, **Download ZIP**) and unpack it, or clone it. Open PowerShell in the
+   folder that holds `tools` and `apps` (after Windows' **Extract All**, the inner `housing-vendors-main`)
+   and copy the add-on into the game (change the path if your game is installed elsewhere):
 
    ```powershell
    powershell -ExecutionPolicy Bypass -File .\tools\install.ps1 -AddOns "C:\Program Files (x86)\World of Warcraft\_retail_\Interface\AddOns"
@@ -34,17 +35,17 @@ the decor needs; gold is not checked.
 - Only vendors are listed. Decor from quests, achievements, drops or professions is counted, not shown.
   So is decor the game's collection tracking does not know, even when a vendor sells it: about 230 decor
   in 12.1.7, for example the books of Auditor Balwurz in Dornogal. So is decor the tracking points to a
-  test vendor without a place: up to 34 in 12.1.7, for example the decor Mumples sells in Revendreth.
+  vendor without a place: up to 83 in 12.1.7, for example the decor Mumples sells in Revendreth.
 - A decor item still in your bags counts as missing until you use it, as in the game's own catalog.
 - The add-on cannot see which faction a vendor serves; it relies on the game to name one of yours. Decor
   that only the other faction's vendors sell may count as still loading or elsewhere, or, if the game names
   such a vendor, lead you into the other faction's territory.
 - Decor whose price or need the add-on cannot check does not count: a vendor gets a waypoint only for
   decor there that passes every check. This holds, for example, for decor that needs a quest, a renown rank
-  or a garrison building, for an achievement the add-on cannot find or finds several times with only some
-  done, and for Timewalking vendors: an add-on cannot see quests by name or which Timewalking runs. Holiday
-  vendors (Feast of Winter Veil, Brewfest, Hallow's End) count only while the game's calendar shows their
-  holiday.
+  on a line of its own or a garrison building, for an achievement the add-on cannot find or finds several
+  times with only some done, and for Timewalking vendors: an add-on cannot see quests by name or which
+  Timewalking runs. Holiday vendors (Feast of Winter Veil, Brewfest, Hallow's End) count only while the
+  game's calendar shows their holiday.
 - The add-on knows only what the decor's catalog text names. Some vendors ask for more, for example an
   achievement the text leaves out; the add-on may then send you to a vendor where you cannot buy yet. A few
   texts name a higher price than the vendor asks, for example the Honor at Riica and Joruh; the add-on then

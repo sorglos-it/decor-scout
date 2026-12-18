@@ -23,6 +23,7 @@ C_Item = {
 FACTION_ALLIANCE, FACTION_HORDE = "Alliance", "Horde"
 UnitFactionGroup = function(unit) if unit == "player" then return "Alliance", "Alliance" end end
 FACTION_STANDING_LABEL5, FACTION_STANDING_LABEL6, FACTION_STANDING_LABEL7 = "Friendly", "Honored", "Revered"
+FACTION_STANDING_LABEL8 = "Exalted"
 
 local factions = {
     [1000] = { factionID = 1000, name = "Only A Header", isHeader = true },
@@ -182,6 +183,19 @@ test("a standing name is compared with the player's standing", function()
     eq((R.Faction(need("Council of Dornogal", "Honored"))), "low", "friendly misses honored")
 end)
 
+test("Exalted is compared like every other standing", function()
+    factions[72] = { factionID = 72, name = "Stormwind", reaction = 8 }
+    eq((R.Faction(need("Stormwind", "Exalted"))), "ok", "exalted reached")
+    eq((R.Faction(need("Valdrakken Accord", "Exalted"))), "low", "revered misses exalted")
+end)
+
+test("a met reputation need leaves the decor buyable", function()
+    local v = vendor("V", { item("Chair", nil, { need("Valdrakken Accord", "Honored") }) })
+    R.Evaluate(v)
+    eq(v.buyable, 1, "buyable")
+    eq(v.reason, nil, "no reason")
+end)
+
 test("faction names compare in any letter case and with plain spaces", function()
     eq((R.Faction(need("valdrakken accord", "Honored"))), "ok", "letter case")
     eq((R.Faction(need("Op\195\169ration Bouclier", "Honored"))), "ok", "a no-break space in the game's name")
@@ -296,6 +310,17 @@ test("the list starts with the vendors that have the most to buy", function()
     eq(list[2].name, "C", "second")
     eq(list[3].name, "A", "third")
     eq(c.items[1].name, "B Buyable", "buyable decor first, whatever its name")
+end)
+
+test("vendors with as much to buy go by name, then by zone; decor alike go by name", function()
+    local list = { { name = "Zed", zone = "Dornogal", items = {} }, { name = "Ann", zone = "Valdrakken", items = {} } }
+    R.EvaluateAll(list)
+    eq(list[1].name, "Ann", "by name before zone")
+    local v = vendor("V", { item("Zebra Rug"), item("Chair"), item("Lamp"), item("Bench") })
+    R.EvaluateAll({ v })
+    local names = {}
+    for i, decor in ipairs(v.items) do names[i] = decor.name end
+    eq(table.concat(names, ", "), "Bench, Chair, Lamp, Zebra Rug", "decor by name")
 end)
 
 test("the name of an item not yet cached is requested", function()
@@ -523,6 +548,11 @@ test("a holiday counts only between its start and its end", function()
     calendarDay = { holiday(141, nil, at(12, 17, 12)) }
     calendarDay[1].startTime.minute = 1
     eq(R.Holiday(winterVeil()), "low", "starts in a minute")
+    calendarDay = { holiday(141, nil, at(10, 18, 10), at(12, 31, 23)) }
+    eq(R.Holiday(winterVeil()), "ok", "began in an earlier month")
+    C_DateAndTime.GetCurrentCalendarTime = function() return { year = 2026, month = 12, monthDay = 17, hour = 11, minute = 30 } end
+    calendarDay = { holiday(141, nil, at(12, 17, 12)) }
+    eq(R.Holiday(winterVeil()), "low", "starts at noon; now it is half past eleven")
 end)
 
 test("today is counted from the month the calendar shows", function()

@@ -20,6 +20,7 @@ local function counts(loading)
     return { entries = 10, missing = 5, atVendor = 3, other = 1, loading = loading or 0, failed = 0,
              byTarget = 3, byDecor = 0, unconfirmed = 0 }
 end
+local PREFIX = "|cff1786c5Housing Vendors:|r "
 
 test("opening searches once and asks for the calendar", function()
     ns.OnShow()
@@ -159,10 +160,10 @@ test("the add-on button next to the minimap opens the list", function()
 end)
 
 test("/hv debug prints every count in its place", function()
-    local PREFIX = "|cff1786c5Housing Vendors:|r "
     ns.OnShow()
     finish({ { name = "Jorid", zone = "", items = { { decorID = 1, name = "Chair", costs = {}, factions = {},
-        achievements = {}, unchecked = {}, found = false } } } },
+        achievements = {}, unchecked = {}, found = false }, { decorID = 2, name = "Lamp", costs = {},
+        factions = {}, achievements = {}, unchecked = {}, found = true } } } },
         { entries = 10, missing = 9, atVendor = 8, other = 7, loading = 6, failed = 5,
           byTarget = 3, byDecor = 2, unconfirmed = 1 })
     SlashCmdList.HOUSINGVENDORS("debug")
@@ -212,4 +213,30 @@ test("the chat prefix takes the colon as the client's language writes it", funct
     HEADER_COLON = "\194\160:"   -- French: a no-break space before the colon
     ns.Print("Hello")
     eq(printed[1], "|cff1786c5Housing Vendors\194\160:|r Hello", "French")
+end)
+
+test("/hv debug before any search prints zeros", function()
+    SlashCmdList.HOUSINGVENDORS("debug")
+    eq(printed[1], PREFIX .. "Catalog 0, missing 0, at vendors 0, elsewhere 0, loading 0, unreadable 0. "
+        .. "Vendors 0, price unread 0, unchecked needs 0. Tracking yes, TomTom no.", "counts")
+    eq(printed[2], PREFIX .. "Vendor lookup: 0 by target, 0 by decor, 0 unconfirmed.", "lookups")
+end)
+
+test("a single decor still loading shows in the status line and is searched for again", function()
+    ns.OnShow()
+    finish({ { name = "Jorid", zone = "Dornogal", items = {} } }, counts(1))
+    eq(statuses[#statuses], "Vendors: 1, missing decor: 3, still loading: 1.", "status")
+    runTimers()
+    eq(searches, 2, "searched again")
+end)
+
+test("a search that answers twice uses up one try, not two", function()
+    ns.OnShow()
+    finish({}, counts(5))
+    finish({}, counts(5))
+    for _ = 1, 5 do
+        runTimers()
+        finish({}, counts(5))
+    end
+    eq(searches, 4, "first search and three more")
 end)

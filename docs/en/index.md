@@ -18,4 +18,4 @@ the text names; see the known gaps in [How it works](how-it-works.md).
 | [Development](development.md) | folders, tests, languages, version number, decisions |
 
 **Status:** version 0.0.1.0. Not tested in the game yet; only the offline tests have run.
-There are no settings, and the add-on stores nothing.
+There are no settings, and the add-on saves no files.

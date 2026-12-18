@@ -24,6 +24,8 @@ together with a description as an [issue](https://github.com/sorglos-it/housing-
 
 ## Messages in the chat
 
+Each line starts with `Housing Vendors:` in blue; the table leaves that out.
+
 | Message | Meaning | What to do |
 | --- | --- | --- |
 | `Waypoint set: Jorid (Dornogal).` | TomTom has the waypoint. The game's own navigation leads too where it knows a route; where it knows none, its objective tracker says `Route unavailable`. TomTom's arrow shows while you are on the vendor's continent and outside instances | follow TomTom's arrow, and the game's when it shows one |
@@ -55,7 +57,8 @@ together with a description as an [issue](https://github.com/sorglos-it/housing-
 
 ## What `/hv debug` prints
 
-Two lines, and a third after an error. The numbers below are made up; they only show the form.
+Two lines, and a third after an error, each after `Housing Vendors:` like every chat line of the add-on.
+The numbers below are made up; they only show the form.
 
 1. `Catalog 2088, missing 920, at vendors 640, elsewhere 250, loading 30, unreadable 0. Vendors 85, price unread 4, unchecked needs 2. Tracking yes, TomTom yes.`
    How many catalog entries came back, how many you are missing, how many of those are sold by vendors,

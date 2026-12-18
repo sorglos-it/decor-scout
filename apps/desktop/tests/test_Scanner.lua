@@ -60,6 +60,9 @@ test("the vendor the source text names is taken", function()
     eq(how, "unconfirmed", "how")
     eq(S.Seller(nil, 3, "x"), nil, "no answer")
     eq(S.Seller(3, 2, "no names here"), nil, "only the decor's own number answers, unconfirmed")
+    sellers[4] = { creatureName = "Pascal-K1N6" }   -- a hyphen in the name, as 12.1.7's English texts write it
+    seller, how = S.Seller(nil, 4, "|cFFFFD200Vendor: |rPascal-K1N6")
+    eq(how, "byDecor", "a name with a hyphen is found as written")
 end)
 
 test("a vendor only the decor's own number names, and its text does not, is still loading", function()
@@ -143,6 +146,7 @@ test("decor without a vendor is counted elsewhere", function()
     eq(#vendors, 0, "vendors")
     eq(stats.other, 2, "elsewhere")
     eq(stats.missing, 2, "missing")
+    eq(stats.loading, 0, "nothing loading")
 end)
 
 test("decor whose source is still loading is counted", function()
@@ -151,6 +155,7 @@ test("decor whose source is still loading is counted", function()
     eq(#vendors, 0, "vendors")
     eq(stats.loading, 2, "loading")
     eq(stats.missing, 2, "missing")
+    eq(stats.other, 0, "not elsewhere too")
 end)
 
 test("decor of one vendor is grouped; the same name in two zones is two vendors", function()
@@ -202,15 +207,25 @@ local SETTERS = { "SetAllowedIndoors", "SetAllowedOutdoors", "SetAutoUpdateOnPar
     "SetFilteredSubcategoryID", "SetFirstAcquisitionBonusOnly", "SetSearchText", "SetSortType", "SetStoredOnly",
     "SetUncollected" }
 local made   -- the searcher the scanner made
+-- answers: true = at once, "next frame" = on the next frame, false = never
 local function searcher(results, answers)
     C_HousingCatalog.GetAllFilterTagGroups = function() return { { groupID = 1 }, { groupID = 2 } } end
     C_HousingCatalog.CreateCatalogSearcher = function()
-        local s = { set = {}, groups = {} }
-        for _, name in ipairs(SETTERS) do s[name] = function(self, value) self.set[name] = value end end
-        function s:SetAllInFilterTagGroup(group, on) self.groups[group] = on end
+        local s = { set = {}, groups = {}, searched = 0 }
+        -- as the add-on expects of the game's searcher: while auto-update is not off, a change starts a search
+        local function changed(self)
+            if self.set.SetAutoUpdateOnParamChanges ~= false then self.searched = self.searched + 1 end
+        end
+        for _, name in ipairs(SETTERS) do
+            s[name] = function(self, value) self.set[name] = value; changed(self) end
+        end
+        function s:SetAllInFilterTagGroup(group, on) self.groups[group] = on; changed(self) end
         function s:SetResultsUpdatedCallback(fn) self.callback = fn end
         function s:GetCatalogSearchResults() return results end
-        function s:RunSearch() if answers then self.callback() end end
+        function s:RunSearch()
+            if answers == "next frame" then C_Timer.After(0, function() self.callback() end)
+            elseif answers then self.callback() end
+        end
         made = s
         return s
     end
@@ -230,6 +245,7 @@ test("the catalog is asked for every decor not collected yet, with every filter 
     eq(made.set.SetBaseVariantOnly, true, "each decor once, not each of its variants")
     eq(made.set.SetEditorModeContext, Enum.HouseEditorMode.BasicDecor, "the decor editor's catalog")
     eq(made.set.SetAutoUpdateOnParamChanges, false, "searches only when asked")
+    eq(made.searched, 0, "no setting started a search of its own")
     eq(made.groups[1], true, "tag group 1")
     eq(made.groups[2], true, "tag group 2")
 end)
@@ -251,6 +267,12 @@ test("a large catalog is walked across frames and reported once", function()
     eq(#found, 1, "vendors")
     eq(#found[1].items, 250, "decor")
     eq(counts.entries, 250, "entries")
+    eq(counts.missing, 250, "missing")
+    eq(counts.atVendor, 250, "at vendors")
+    eq(counts.byTarget, 250, "by target")
+    eq(counts.other, 0, "elsewhere")
+    eq(counts.loading, 0, "loading")
+    eq(counts.failed, 0, "unreadable")
 end)
 
 test("no answer from the catalog ends the search empty", function()
@@ -299,4 +321,53 @@ test("unreadable entries do not end the search, and the first error is kept", fu
     eq(counts.failed, 2, "failed")
     eq(counts.atVendor, 1, "at vendors")
     ok(counts.error:find("broken entry", 1, true), "the first error kept: " .. counts.error)
+end)
+
+test("a catalog entry the game gives no info for is skipped", function()
+    C_HousingCatalog.GetCatalogEntryInfo = function(entry) if entry ~= "gone" then return entry end end
+    local vendors, stats = add("gone")
+    eq(#vendors, 0, "vendors")
+    eq(stats.missing, 0, "missing")
+end)
+
+test("housing counts as there only with the catalog searcher and decor tracking", function()
+    C_HousingCatalog.CreateCatalogSearcher = function() end
+    eq(S.IsAvailable(), true, "all there")
+    C_HousingCatalog.CreateCatalogSearcher = nil
+    eq(S.IsAvailable(), false, "no catalog searcher")
+    C_HousingCatalog.CreateCatalogSearcher = function() end
+    Enum.ContentTrackingType.Decor = nil
+    eq(S.IsAvailable(), false, "no decor tracking")
+    Enum.ContentTrackingType = nil
+    eq(S.IsAvailable(), false, "no tracking types")
+    Enum.ContentTrackingType = { Decor = 3 }
+    C_ContentTracking = nil
+    eq(S.IsAvailable(), false, "no collection tracking")
+    C_ContentTracking, C_HousingCatalog = {}, nil
+    eq(S.IsAvailable(), false, "no housing catalog")
+end)
+
+test("Search again during a walk across frames: only the newest search reports", function()
+    local results = {}
+    for id = 1, 150 do
+        atJorid(id)
+        results[id] = decor(id)
+    end
+    searcher(results, "next frame")
+    local reports = {}
+    S.Start(function() end, function() reports[#reports + 1] = "first" end)
+    table.remove(timers, 1).fn()   -- the catalog answers; the walk does its first 100 entries
+    S.Start(function() end, function() reports[#reports + 1] = "second" end)
+    runTimers()
+    eq(table.concat(reports, " "), "second", "reports")
+end)
+
+test("searching again reuses the catalog searcher, as Blizzard's own catalog does", function()
+    searcher({}, true)
+    local count, create = 0, C_HousingCatalog.CreateCatalogSearcher
+    C_HousingCatalog.CreateCatalogSearcher = function() count = count + 1; return create() end
+    S.Start(function() end, function() end)
+    S.Stop()
+    S.Start(function() end, function() end)
+    eq(count, 1, "searchers made")
 end)

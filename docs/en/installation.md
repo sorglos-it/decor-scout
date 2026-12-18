@@ -9,7 +9,8 @@
 ## Install with the script
 
 Download the repository (**Code**, **Download ZIP**) and unpack it, or clone it. Run this in PowerShell
-from that folder. Change the path if your game is installed elsewhere.
+from the folder that holds `tools` and `apps`; after Windows' **Extract All** that is the inner
+`housing-vendors-main`. Change the path if your game is installed elsewhere.
 
 ```powershell
 powershell -ExecutionPolicy Bypass -File .\tools\install.ps1 -AddOns "C:\Program Files (x86)\World of Warcraft\_retail_\Interface\AddOns"
@@ -40,4 +41,6 @@ if the change does not show, quit the game and start it again.
 
 ## Remove
 
-Delete the folder `...\Interface\AddOns\housing-vendors`. The add-on stores nothing else.
+Delete the folder `...\Interface\AddOns\housing-vendors`; the add-on saves no files elsewhere. Decor it
+tracked stays tracked by the game until you stop tracking it: Shift-click it under **Collections** in the
+objective tracker.

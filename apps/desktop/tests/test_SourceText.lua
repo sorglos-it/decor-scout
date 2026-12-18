@@ -277,10 +277,15 @@ test("a price in Timewarped Badges means a Timewalking vendor, which cannot be c
 end)
 
 test("a price only a holiday vendor takes names its holiday for the calendar", function()
-    for price, ids in pairs({ ["5|Hitem:264162|h|T3:0|t|h"] = { 141, 235482 }, ["20|Hitem:37829|h|T4:0|t|h"] = { 372, 235440 },
-                              ["40|Hitem:33226|h|T2:0|t|h"] = { 1405, 235462 } }) do
+    -- each holiday by every id it has and by every icon of its regional copies
+    for price, holiday in pairs({
+        ["5|Hitem:264162|h|T3:0|t|h"] = { ids = { 141 }, icons = { 235482, 235484, 235485 } },
+        ["20|Hitem:37829|h|T4:0|t|h"] = { ids = { 372 }, icons = { 235440, 235441, 235442 } },
+        ["40|Hitem:33226|h|T2:0|t|h"] = { ids = { 324, 1405 }, icons = { 235460, 235461, 235462 } } }) do
         local offer = sold(price)
-        ok(offer.holiday and offer.holiday.ids[ids[1]] and offer.holiday.icons[ids[2]], price)
+        ok(offer.holiday, price)
+        for _, id in ipairs(holiday.ids) do ok(offer.holiday.ids[id], price .. ": holiday " .. id) end
+        for _, icon in ipairs(holiday.icons) do ok(offer.holiday.icons[icon], price .. ": icon " .. icon) end
         eq(#offer.unchecked, 0, "no line that cannot be checked")
         eq(#offer.costs, 1, "the price is still read")
     end
@@ -325,4 +330,22 @@ test("a part without a price is not the vendor's, though it names the vendor: th
     ok(offer.found, "found")
     eq(#offer.costs, 1, "the only price")
     eq(offer.costs[1].amount, 10, "amount")
+end)
+
+-- as the live French text of the Ceremonial Kyrian Standard (item 284548, 12.1.7): the second vendor's
+-- zone line is coloured but has no |r
+local KYRIAN = "|cFFFFD200Vendeuse\194\160: |radjudante Nikos|n|cFFFFD200R\195\169gion\194\160: |rBastion|n"
+    .. "|cFFFFD200Co\195\187t\194\160: |r200|Hcurrency:1813|h|TInterface\\ICONS\\Spell_AnimaBastion_Orb.BLP:0|t|h|n|n"
+    .. "|cFFFFD200Vendeur\194\160: |rconservateur Ilaros|n|cFFFFD200R\195\169gion\194\160: le Bastion|n"
+    .. "|cFFFFD200Co\195\187t\194\160: |r200|Hcurrency:1813|h|TInterface\\ICONS\\Spell_AnimaBastion_Orb.BLP:0|t|h"
+
+test("a coloured line without |r is read as a value, as one live French text writes it", function()
+    for _, name in ipairs({ "adjudante Nikos", "conservateur Ilaros" }) do
+        local offer = ST.Offer(KYRIAN, name, "Bastion")
+        ok(offer.found, name .. ": found")
+        eq(#offer.costs, 1, name .. ": one price part")
+        eq(offer.costs[1].id, 1813, name .. ": currency")
+        eq(offer.costs[1].amount, 200, name .. ": amount")
+        eq(#offer.factions + #offer.achievements + #offer.unchecked, 0, name .. ": no needs")
+    end
 end)

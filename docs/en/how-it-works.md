@@ -76,12 +76,13 @@ If no part fits, the price stays unread, and the decor gets no waypoint.
 | quest, renown rank, garrison building, holiday line, Timewalking vendor | cannot be checked |
 
 A decor can be bought when nothing above is missing. A need the add-on cannot compare (an unknown faction
-name, a faction line it cannot read, a friendship rank given by name, an achievement it cannot find or finds
-several times with only some done, a quest, a renown rank line, a garrison building, a holiday line, a
-Timewalking vendor, or a calendar that has not loaded, is locked or hides holidays) or a price it cannot
-read counts as missing: the add-on sends you nowhere it could not check. What the text does not name, it
-cannot see (see Known gaps). A vendor row is grey when no decor there passed every check; it then names the
-reason of the first decor its tooltip lists.
+name, a faction line it cannot read, a friendship rank given by name that is not your current rank while
+you are below the top rank, an achievement it cannot find or finds several times with only some done, a
+quest, a renown rank line, a garrison building, a holiday line, a Timewalking vendor, or a calendar that
+has not loaded, is locked or hides holidays) or a price it cannot read counts as missing: the add-on sends
+you nowhere it could not check. What the text does not name, it cannot see (see Known gaps). A vendor row
+is grey when no decor there passed every check; it then names the reason of the first decor its tooltip
+lists.
 
 Faction names are compared without letter case, with a no-break space read as a space. A name the list
 does not know is tried once more without a leading article, as some texts write `The Golden Lotus` or
@@ -117,14 +118,15 @@ ends it.
 - The game does not document which number its vendor lookup expects. The add-on tries two, the number the
   game's tracking gives and the decor's own, and keeps the answer whose vendor name appears in the decor's
   text. If the text names neither vendor (for example `Draenor World Vendors`), it keeps the tracking's
-  answer, and `/hv debug` counts it as unconfirmed. Such an answer without a zone counts as elsewhere: in
-  the game's data (12.1.7) the tracking lists a test vendor of no place (`Decor Z. Tauren`) for 34 decor, for
-  19 of them as their only vendor (the decor Mumples sells in Revendreth), and its waypoint would lead where
-  nobody stands. The other 15 are sold by Botanist Taania too; when the game answers with the test vendor,
-  they count as elsewhere unless the lookup by the decor's own number names her. The decor's own number
-  alone is not trusted, as another
-  collectable may have the same number: without the tracking's answer, such decor counts as still
-  loading. `/hv debug` shows which way worked.
+  answer, and `/hv debug` counts it as unconfirmed. Such an answer without a zone counts as elsewhere: the
+  game's data (12.1.7) lists five vendors of no place for 83 decor, and a waypoint there would lead where
+  nobody stands. For 19 of them the tracking names a test vendor (`Decor Z. Tauren`) as the only vendor,
+  for example for the decor Mumples sells in Revendreth. The other 64 are sold by a vendor with a place
+  too, for example Botanist Taania, Brother Dovetail or the Stolen Royal Vendorbot; when the game answers
+  with the vendor of no place, they count as elsewhere unless the lookup by the decor's own number names
+  the other one. The decor's own number alone is not trusted, as another collectable may have the same
+  number: without the tracking's answer, such decor counts as still loading. `/hv debug` shows which way
+  worked.
 - Quests: the text names a quest but gives no number, so the add-on cannot see whether you did it. Decor
   with a quest line gets no waypoint, also when you did the quest or when the quest is only another way to
   get the decor. In the game's data this is about 340 decor; for about 135 of them no purchase condition

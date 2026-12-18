@@ -413,3 +413,31 @@ test("a TomTom stand-in without AddWaypoint leaves the way to the game", functio
     eq(mapAsked, 0, "no spot needed")
     eq(printed[1], PREFIX .. "The game leads you to Jorid (Dornogal) if it knows the way.", "message")
 end)
+
+test("after a click that sends nowhere, the retry of the click before it stays stopped", function()
+    withTomTom()
+    answers.map = { RESULT.DataPending }
+    W.Go({ name = "Old", zone = "Dornogal" }, 1)
+    W.Stop()
+    answers.map = { RESULT.Success, 2339 }
+    W.Go(vendor, 2)
+    runTimers()
+    eq(#TomTom.added, 1, "only the newest click placed one")
+    eq(#TomTom.removed, 0, "the newest waypoint stays")
+    eq(#printed, 1, "one message")
+end)
+
+test("a click tracks its decor again when the player stopped tracking it", function()
+    W.Go(vendor, 1)
+    tracked[1] = nil   -- the player stopped tracking it
+    W.Go(vendor, 1)
+    eq(tracked[1], true, "tracked again")
+end)
+
+test("a click to decor the player tracks lets go of the decor the add-on tracked", function()
+    W.Go(vendor, 1)
+    tracked[5] = true   -- the player tracks decor 5
+    W.Go(vendor, 5)
+    eq(tracked[1], nil, "the add-on's decor is let go")
+    eq(tracked[5], true, "the player's stays")
+end)
