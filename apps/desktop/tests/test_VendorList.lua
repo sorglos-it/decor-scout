@@ -83,3 +83,13 @@ test("a click names in chat what its row names", function()
     ns.VendorList.OnClick(v)
     eq(printed[1], "|cff1786c5Housing Vendors:|r No waypoint. " .. row, "the chat names what the row names")
 end)
+
+test("a click names the reason as it stands at the click, not at the search", function()
+    have = 5
+    local v = vendor()
+    ns.Requirements.EvaluateAll({ v })
+    eq(v.reason, "Not enough Crystals: 5 of 750", "the reason at the search")
+    have = 600
+    ns.VendorList.OnClick(v)
+    eq(printed[1], "|cff1786c5Housing Vendors:|r No waypoint. Not enough Crystals: 600 of 750", "the reason at the click")
+end)

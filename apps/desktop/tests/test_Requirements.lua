@@ -16,7 +16,7 @@ C_Item = {
         return id == 169610 and 4 or 0
     end,
     GetItemNameByID = function(id) return id == 169610 and "Spare Part" or nil end,
-    GetItemIconByID = function() return 13 end,
+    GetItemIconByID = function(id) return id == 169610 and 13 or nil end,
     RequestLoadItemDataByID = function(id) requested = id end,
 }
 
@@ -37,14 +37,17 @@ local factions = {
 C_Reputation = { GetFactionDataByID = function(id) return factions[id] end }
 C_MajorFactions = {
     GetMajorFactionData = function(id) return id == 2590 and { factionID = id } or nil end,
-    GetCurrentRenownLevel = function() return 7 end,
+    GetCurrentRenownLevel = function(id) return id == 2590 and 7 or 0 end,
 }
 C_GossipInfo = {
     GetFriendshipReputation = function(id)
         if id == 2640 then return { friendshipFactionID = 2640, reaction = "Buddy" } end
         return { friendshipFactionID = 0 }
     end,
-    GetFriendshipReputationRanks = function() return { currentLevel = 3, maxLevel = 8 } end,
+    GetFriendshipReputationRanks = function(id)   -- a faction without friendship ranks answers 0 of 0
+        if id == 2640 then return { currentLevel = 3, maxLevel = 8 } end
+        return { currentLevel = 0, maxLevel = 0 }
+    end,
 }
 
 local function item(name, costs, needs, found, achievements, unchecked)
@@ -225,10 +228,18 @@ test("friendship ranks: the same name passes, another is unknown", function()
     eq((R.Faction(need("Brann", "Rank 4"))), "low", "rank number missed")
 end)
 
-test("at the top friendship rank every rank need is met", function()
-    C_GossipInfo.GetFriendshipReputationRanks = function() return { currentLevel = 8, maxLevel = 8 } end
+test("at the top friendship rank every rank need is met, and the tooltip names the player's own rank", function()
+    C_GossipInfo.GetFriendshipReputationRanks = function(id)
+        if id == 2640 then return { currentLevel = 8, maxLevel = 8 } end
+        return { currentLevel = 0, maxLevel = 0 }
+    end
     eq((R.Faction(need("Brann", "Best Friend"))), "ok", "named rank")
     eq((R.Faction(need("Brann", "Friendly"))), "ok", "standing name")
+    C_GossipInfo.GetFriendshipReputation = function(id)   -- at the top rank the player holds its name
+        if id == 2640 then return { friendshipFactionID = 2640, reaction = "Best Friend" } end
+        return { friendshipFactionID = 0 }
+    end
+    eq(select(2, R.Faction(need("Brann", "Buddy"))), "Best Friend", "the player's rank, not the one the text names")
 end)
 
 test("a friendship without ranks proves only the rank it names", function()

@@ -76,6 +76,22 @@ test("Search again allows three more tries", function()
     eq(searches, 6, "tries again")
 end)
 
+test("opening the window again allows three more tries", function()
+    ns.OnShow()
+    for _ = 1, 4 do
+        finish({}, counts(5))
+        runTimers()
+    end
+    eq(searches, 4, "tries used up")
+    ns.OnHide()
+    ns.OnShow()
+    for _ = 1, 4 do
+        finish({}, counts(5))
+        runTimers()
+    end
+    eq(searches, 8, "the second opening: one search and three more")
+end)
+
 test("the status line counts vendors, decor and what still loads", function()
     ns.OnShow()
     finish({ { name = "Jorid", zone = "Dornogal", items = {} } }, counts(2))

@@ -119,8 +119,9 @@ ends it.
 - Timewalking vendors: the add-on cannot see which expansion's Timewalking runs, so their decor gets no
   waypoint.
 - Holiday vendors are checked against the game's calendar. It loads when the window opens, so right after
-  login they may show as `cannot be checked` until you click **Search again**. In dungeons and raids the
-  calendar is locked, and they cannot be checked there. With the calendar's filter **Holidays** off, the
+  login they may show as `cannot be checked` until you click **Search again**. In dungeons, raids,
+  battlegrounds and arenas, and during boss fights, the calendar is locked, and they cannot be checked
+  there. With the calendar's filter **Holidays** off, the
   calendar lists no holiday, so they cannot be checked either: turn it on under **Filters** in the calendar.
   A line such as `Available to purchase just before Hallow's End` cannot be checked: the calendar does not
   say how long before. A new holiday currency is not known.

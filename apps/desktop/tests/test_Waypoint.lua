@@ -33,6 +33,7 @@ C_ContentTracking = {
         eq(kind, Enum.ContentTrackingType.Decor, "kind")
         ok(ignoreWaypoint, "asks for the vendor's own map")
         mapAsked = mapAsked + 1
+        if not tracked[id] then return RESULT.Failure end   -- only the decor the test tracks has a map
         return answers.map[1], answers.map[2]
     end,
     -- as in the game, only tracked decor is on the map; a spot that is no stop on the way has waypointText ""

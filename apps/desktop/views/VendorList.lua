@@ -134,7 +134,8 @@ local function create()
     frame:SetMovable(true)
     frame:EnableMouse(true)
     frame:RegisterForDrag("LeftButton")
-    frame:SetScript("OnDragStart", frame.StartMoving)
+    -- not frame.StartMoving itself: the drag's mouse button would land in its first argument
+    frame:SetScript("OnDragStart", function(self) self:StartMoving() end)
     frame:SetScript("OnDragStop", function(self)
         self:StopMovingOrSizing()
         self:SetUserPlaced(false)   -- otherwise the game stores the place for the next login

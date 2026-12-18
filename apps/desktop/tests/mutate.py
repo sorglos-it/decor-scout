@@ -378,6 +378,18 @@ MUTANTS = [
     ('classes/Waypoint.lua', 'if found ~= result.Success or not mapID then return "none" end', 'if not mapID then return "none" end'),
     ('Core.lua', '(HEADER_COLON or ":")', '":"'),
     ('housing-vendors.toc', '## Title-deDE: Dekorationshändler\n', ''),
+    # round 9: stand-ins that answer per id, and pins the ninth review found missing
+    ('classes/Requirements.lua', 'GetCurrentRenownLevel(id)', 'GetCurrentRenownLevel(0)'),
+    ('classes/Requirements.lua', 'GetFriendshipReputationRanks(id)\n            local current',
+     'GetFriendshipReputationRanks(0)\n            local current'),
+    ('classes/Requirements.lua', 'GetFriendshipReputationRanks(id)\n        local top',
+     'GetFriendshipReputationRanks(0)\n        local top'),
+    ('classes/Requirements.lua', 'C_Item.GetItemIconByID(cost.id)', 'C_Item.GetItemIconByID(0)'),
+    ('classes/Requirements.lua', 'then return "ok", friend.reaction end', 'then return "ok", need.standing end'),
+    ('classes/Requirements.lua', '    vendor.buyable, vendor.reason = 0, nil\n', '    vendor.buyable = 0\n'),
+    ('classes/Waypoint.lua', 'GetBestMapForTrackable(DECOR, decorID, ignoreWaypoint)',
+     'GetBestMapForTrackable(DECOR, 0, ignoreWaypoint)'),
+    ('Core.lua', 'ns.OnShow = ns.Rescan', 'ns.OnShow = search'),
 ]
 
 
