@@ -3,9 +3,9 @@
 -- Points the player at a vendor.
 --
 -- Blizzard's own map pins and tracker ask for a vendor's spot only for
--- tracked decor, so a click tracks one decor the vendor sells, as the
--- catalog's own track button does, and turns the game's own navigation
--- to it. TomTom
+-- tracked decor, so a click tracks one decor the vendor sells, as a
+-- Shift-click in the Decor Catalog does, and turns the game's own
+-- navigation to it. TomTom
 -- then gets the vendor's spot from the tracked content on the vendor's
 -- map; its arrow cannot lead across continents, the game's can.
 -- ============================================================

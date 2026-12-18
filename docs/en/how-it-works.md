@@ -11,7 +11,8 @@ counts as owned and is skipped. A decor item still in your bags counts as missin
 reaches your House Chest, as in the game's own catalog. The answer is read in portions of 100 entries per
 frame, so the game keeps running. The first search of a session ends with one longer frame, as the add-on
 reads the achievement list then; so does the first check after you earn an achievement the list did not
-show. If the catalog does not answer within 10 seconds, the search ends with a message.
+show, and the first after the game sends your account's achievement list. If the catalog does not answer
+within 10 seconds, the search ends with a message.
 
 ## 2. Find the vendor
 
@@ -86,7 +87,8 @@ Faction names are compared without letter case, with a no-break space read as a 
 does not know is tried once more without a leading article, as some texts write `The Golden Lotus` or
 `Les Souffrenuit` where the list writes `Golden Lotus` or `Souffrenuit`. A name that stands
 for several factions in the reputation list, such as `Bilgewater Cartel`, must give the same answer for
-each; otherwise it cannot be checked. The achievements are read once and read again after you earn one.
+each; otherwise it cannot be checked. The achievements are read at the first check, again after you earn
+one the list did not show, and once more when the game sends your account's achievement list.
 
 When you click a vendor, the check runs again with your current currencies, items, reputation,
 achievements and holidays. If nothing there can be bought then, the add-on sets no waypoint and takes its
@@ -95,7 +97,7 @@ previous one away, so no arrow leads where the chat says no.
 ## 5. Set the waypoint
 
 Blizzard's own map pins and objective tracker ask for a vendor's spot only while the decor is tracked.
-So a click tracks one decor you can buy there, as the catalog's own track button does; it then shows in the
+So a click tracks one decor you can buy there, as a Shift-click in the Decor Catalog does; it then shows in the
 game's objective tracker. A decor of the vendor you track already comes first: it takes no new tracking slot,
 and the game tracks at most 15 collectables at once.
 The click also turns the game's own navigation to it, which leads across continents and through portals
@@ -116,8 +118,11 @@ ends it.
   game's tracking gives and the decor's own, and keeps the answer whose vendor name appears in the decor's
   text. If the text names neither vendor (for example `Draenor World Vendors`), it keeps the tracking's
   answer, and `/hv debug` counts it as unconfirmed. Such an answer without a zone counts as elsewhere: in
-  the game's data (12.1.7) up to 34 decor have only a test vendor of no place (`Decor Z. Tauren`), and its
-  waypoint would lead where nobody stands. The decor's own number alone is not trusted, as another
+  the game's data (12.1.7) the tracking lists a test vendor of no place (`Decor Z. Tauren`) for 34 decor, for
+  19 of them as their only vendor (the decor Mumples sells in Revendreth), and its waypoint would lead where
+  nobody stands. The other 15 are sold by Botanist Taania too; when the game answers with the test vendor,
+  they count as elsewhere unless the lookup by the decor's own number names her. The decor's own number
+  alone is not trusted, as another
   collectable may have the same number: without the tracking's answer, such decor counts as still
   loading. `/hv debug` shows which way worked.
 - Quests: the text names a quest but gives no number, so the add-on cannot see whether you did it. Decor
@@ -140,6 +145,9 @@ ends it.
   Kotmogu`, and `Horrific Head of the Horseman` also needs the Headless Horseman defeated through the
   Group Finder; the texts name neither. The add-on may send you to such a vendor before you can buy there.
   No catalog or tracking answer of the game names such conditions.
+- Some texts name a higher price than the vendor asks. In the game's data (12.1.7) this is the Honor at
+  Riica and Joruh, the War Resources at Caspian and the Echoes of Ny'alotha at MOTHER. The add-on then says
+  you lack it although you could buy there.
 - When several vendors sell a decor, the game picks the one it leads to when you click. That is the vendor
   the list shows, unless the game changed its choice since the search; the price there may then differ.
 - Class halls: some vendors stand in a hall that only one class can enter. The text does not say which
@@ -157,8 +165,8 @@ ends it.
 - A faction name the text writes in another form than the reputation list cannot be checked, for example
   German `Der Goldene Lotus` against `Goldener Lotus` (1 decor). A leading article from the language file's
   list, followed by a space (`The`, `Les`, `Los`), is understood; a shortened one such as French `l'` is not.
-  A standing written as a phrase cannot be checked either, for example French `relation honorée` for
-  `Honoré` (1 decor).
+  A standing written as a phrase or as a wrong word cannot be checked either, for example French
+  `relation honorée` for `Honoré`, or `Gilnéas - Région` for `Révéré` (1 decor each).
 - A garrison building need cannot be checked: the add-on does not look into your garrison, so such decor
   gets no waypoint even when you have the building. In the game's data these are 2 decor.
 - The decor the add-on tracked is forgotten at `/reload` and logout: it stays in the objective tracker

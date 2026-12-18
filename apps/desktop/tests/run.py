@@ -26,7 +26,8 @@ TESTS = pathlib.Path(__file__).resolve().parent
 APP = TESTS.parent
 ADDON = "housing-vendors"
 LOCALES = ["enUS", "deDE", "frFR", "itIT", "esES"]
-# The garrison building line as the game writes it in each language (12.1.7, decor 284602).
+# The garrison building line as the game writes it in each language (12.1.7, item 284602 = decor 28449,
+# Ayada's Candillusions).
 BUILDING_LINES = {
     "enUS": "|cFFFFD200Building: |rEnchanter's Study",
     "deDE": "|cFFFFD200Geb\u00e4ude: |rVerzauberungsatelier",

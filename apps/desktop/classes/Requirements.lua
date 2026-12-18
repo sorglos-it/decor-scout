@@ -19,8 +19,8 @@ ns.Requirements = Requirements
 local LAST_FACTION_ID = 5000
 
 local factionByName, reactionByLabel
--- read once: [folded name] = { {id, name, category = folded title, words = its words}, ... }, [folded title] = true
--- and [id] = true
+-- read at first use, dropped by the event frame below: [folded name] = { {id, name, category = folded
+-- title, words = its words}, ... }, [folded title] = true and [id] = true
 local achievementsByName, categoryTitles, achievementIDs
 
 -- A faction name in any letter case and with plain spaces: some texts write a name unlike the list.
@@ -69,8 +69,8 @@ local function fold(text)
     return (text:gsub("\226\128.", ""):gsub("\194.", ""):lower():gsub("[%s%p%c]", ""))
 end
 
--- A title by its words, each folded as above and set between spaces (" the war within "), so that
--- one title holds another only as whole words: `Berufe` does not hold `Ruf`.
+-- A title by its words, lower-cased, with punctuation as a word break, set between spaces
+-- (" the war within "), so that one title holds another only as whole words: `Berufe` does not hold `Ruf`.
 local function words(text)
     local plain = text:gsub("\226\128.", " "):gsub("\194.", " "):lower():gsub("[%s%p%c]+", " ")
     return " " .. plain:match("^ *(.-) *$") .. " "
@@ -292,8 +292,8 @@ end
 
 ---Marks every decor of a vendor and the vendor itself.
 ---  cost.have      how many of that price part the player owns
----  need.state     "ok", "low" or "unknown"; need.current = the player's standing
----                 (reputation, achievement and holiday needs; unchecked lines always block)
+---  need.state     "ok", "low" or "unknown", for reputation and achievement needs (item.holiday.state
+---                 likewise); unchecked lines always block. need.current = the player's standing (reputation)
 ---  item.reason    why it cannot be bought now; nil = it can
 ---  vendor.buyable how many decor can be bought now
 ---  vendor.reason  the first thing that blocks, in the decor's current order: a click prints it;

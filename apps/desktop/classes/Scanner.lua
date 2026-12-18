@@ -5,8 +5,9 @@
 --
 -- The catalog searcher answers asynchronously; its result list is then
 -- walked in slices across frames, so the walk does not stall the game.
--- Which vendor sells a decor comes from Blizzard's content tracking,
--- which already picks the source that suits the player.
+-- Which vendor sells a decor comes from Blizzard's content tracking;
+-- which vendor it names (of which faction, even a test vendor) is the
+-- game's choice: see the check of unconfirmed answers in Add().
 -- ============================================================
 local _, ns = ...
 
@@ -77,7 +78,9 @@ function Scanner.Add(entry, groups, vendors, stats)
     end
     local name, zone = seller.creatureName, seller.zoneName or ""
     -- an answer the text does not confirm and that has no zone has no place either: 12.1.7 gives some
-    -- decor only a test vendor at 0,0 in no zone, and its waypoint would lead where nobody stands
+    -- decor only a test vendor at 0,0 in no zone, and its waypoint would lead where nobody stands.
+    -- shortcut: this also drops a real vendor of no zone that the text does not name (2 decor in 12.1.7);
+    -- test the answer's place instead once /hv debug shows what the game gives such vendors.
     if how == "unconfirmed" and zone == "" then
         stats.other = stats.other + 1
         return
@@ -140,24 +143,30 @@ local function onResults()
     walk(job, searcher:GetCatalogSearchResults() or {}, listeners.progress, listeners.done)
 end
 
+-- What the search asks the catalog for: every decor not collected yet, each once, wherever it may stand,
+-- with no filter narrowing it. Auto-update goes first, so no later setting starts a search of its own.
+local ASK = {
+    { "SetAutoUpdateOnParamChanges", false },
+    { "SetUncollected", true },
+    { "SetCollected", false },
+    { "SetBaseVariantOnly", true },
+    { "SetStoredOnly", false },
+    { "SetCustomizableOnly", false },
+    { "SetFirstAcquisitionBonusOnly", false },
+    { "SetAllowedIndoors", true },
+    { "SetAllowedOutdoors", true },
+}
+
 local function newSearcher()
     local s = C_HousingCatalog.CreateCatalogSearcher()
-    s:SetResultsUpdatedCallback(onResults)
-    s:SetAutoUpdateOnParamChanges(false)
-    s:SetStoredOnly(false)
-    s:SetBaseVariantOnly(true)
+    for _, setting in ipairs(ASK) do s[setting[1]](s, setting[2]) end
     if Enum.HouseEditorMode and Enum.HouseEditorMode.BasicDecor then
         s:SetEditorModeContext(Enum.HouseEditorMode.BasicDecor)
     end
-    s:SetCustomizableOnly(false)
-    s:SetAllowedIndoors(true)
-    s:SetAllowedOutdoors(true)
-    s:SetFirstAcquisitionBonusOnly(false)
-    s:SetCollected(false)
-    s:SetUncollected(true)
     for _, group in ipairs(C_HousingCatalog.GetAllFilterTagGroups() or {}) do
         s:SetAllInFilterTagGroup(group.groupID, true)
     end
+    s:SetResultsUpdatedCallback(onResults)
     return s
 end
 

@@ -80,12 +80,18 @@ test("an answer with an empty name counts as none", function()
     eq(stats.loading, 1, "still loading")
 end)
 
-test("a vendor the game gives no zone is listed without one", function()
+test("a vendor the game gives no zone is listed without one, whichever number found it", function()
     targets[13] = { VENDOR, 900013 }
     sellers[900013] = { creatureName = "Jorid" }   -- zoneName is nilable
-    local vendors = add(decor(13))
+    targets[20] = { VENDOR, 900020 }
+    sellers[900020] = { creatureName = "Somebody Else", zoneName = "Dornogal" }   -- the text does not name it
+    sellers[20] = { creatureName = "Jorid" }   -- the decor's own number names the text's vendor
+    local vendors, stats = add(decor(13), decor(20))
     eq(#vendors, 1, "vendors")
     eq(vendors[1].zone, "", "zone")
+    eq(#vendors[1].items, 2, "both decor")
+    eq(stats.byTarget, 1, "by the target")
+    eq(stats.byDecor, 1, "by the decor's own number")
 end)
 
 test("an answer the text does not confirm and that has no zone counts as elsewhere: it has no place", function()
@@ -223,6 +229,7 @@ test("the catalog is asked for every decor not collected yet, with every filter 
     eq(made.set.SetAllowedOutdoors, true, "outdoors")
     eq(made.set.SetBaseVariantOnly, true, "each decor once, not each of its variants")
     eq(made.set.SetEditorModeContext, Enum.HouseEditorMode.BasicDecor, "the decor editor's catalog")
+    eq(made.set.SetAutoUpdateOnParamChanges, false, "searches only when asked")
     eq(made.groups[1], true, "tag group 1")
     eq(made.groups[2], true, "tag group 2")
 end)

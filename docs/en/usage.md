@@ -56,8 +56,8 @@ that moment.
   continent and outside instances (`Waypoint set: Jorid (Dornogal).`); without TomTom the chat says
   `The game leads you to Jorid (Dornogal) if it knows the way.` A new waypoint from this add-on replaces its
   previous one.
-- For this the add-on tracks one decor you can buy there, as the catalog's track button does: one you
-  track already if there is one, as it takes no new tracking slot. You see it in the game's objective
+- For this the add-on tracks one decor you can buy there, as a Shift-click in the Decor Catalog does: one
+  you track already if there is one, as it takes no new tracking slot. You see it in the game's objective
   tracker. A click on another vendor you can buy from lets go of it, a click that
   leads to the same decor keeps it; decor you tracked yourself before the click stays tracked. Decor the
   add-on tracked stays its own, also when you turn that tracking off and on again: its next click lets go

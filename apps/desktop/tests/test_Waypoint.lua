@@ -254,7 +254,7 @@ end)
 
 test("a click that sends nowhere ends the guidance the add-on set to decor the player tracks", function()
     withTomTom()
-    tracked[1] = true   -- as the catalog's track button leaves it
+    tracked[1] = true   -- as a Shift-click in the catalog leaves it
     W.Go(vendor, 1)
     eq(guided, 1, "guided")
     W.Stop()
@@ -363,7 +363,7 @@ end)
 test("decor the player tracks again after the add-on let go of it stays tracked", function()
     W.Go(vendor, 1)
     W.Stop()
-    tracked[1] = true   -- the player tracks decor 1 with the catalog's button
+    tracked[1] = true   -- the player tracks decor 1 with a Shift-click in the catalog
     W.Go(vendor, 2)
     eq(tracked[1], true, "the player's decor stays tracked")
     eq(#stopped, 1, "only the add-on's own decor was let go")

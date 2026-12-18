@@ -33,18 +33,22 @@ the decor needs; gold is not checked.
   [issue](https://github.com/sorglos-it/housing-vendors/issues), with the lines `/hv debug` prints.
 - Only vendors are listed. Decor from quests, achievements, drops or professions is counted, not shown.
   So is decor the game's collection tracking does not know, even when a vendor sells it: about 230 decor
-  in 12.1.7, for example the books of Auditor Balwurz in Dornogal.
+  in 12.1.7, for example the books of Auditor Balwurz in Dornogal. So is decor the tracking points to a
+  test vendor without a place: up to 34 in 12.1.7, for example the decor Mumples sells in Revendreth.
 - A decor item still in your bags counts as missing until you use it, as in the game's own catalog.
 - The add-on cannot see which faction a vendor serves; it relies on the game to name one of yours. Decor
   that only the other faction's vendors sell may count as still loading or elsewhere, or, if the game names
   such a vendor, lead you into the other faction's territory.
 - Decor whose price or need the add-on cannot check does not count: a vendor gets a waypoint only for
-  decor there that passes every check. This holds for decor that needs a quest or a garrison building, for
-  an achievement the add-on cannot find or finds several times with only some done, and for Timewalking
-  vendors: an add-on cannot see quests by name or which Timewalking runs. Holiday vendors (Feast of Winter Veil,
-  Brewfest, Hallow's End) count only while the game's calendar shows their holiday.
+  decor there that passes every check. This holds, for example, for decor that needs a quest, a renown rank
+  or a garrison building, for an achievement the add-on cannot find or finds several times with only some
+  done, and for Timewalking vendors: an add-on cannot see quests by name or which Timewalking runs. Holiday
+  vendors (Feast of Winter Veil, Brewfest, Hallow's End) count only while the game's calendar shows their
+  holiday.
 - The add-on knows only what the decor's catalog text names. Some vendors ask for more, for example an
-  achievement the text leaves out; the add-on may then send you to a vendor where you cannot buy yet.
+  achievement the text leaves out; the add-on may then send you to a vendor where you cannot buy yet. A few
+  texts name a higher price than the vendor asks, for example the Honor at Riica and Joruh; the add-on then
+  says you lack it although you could buy.
 - Whether a vendor stands there right now (phases, spawns) is known only to the game server.
 - Some vendors stand in a class hall that only one class can enter; the add-on does not know which.
 - Where the other faction has an achievement of the same name in the same category, the add-on checks your
@@ -52,10 +56,10 @@ the decor needs; gold is not checked.
 - A click on a vendor you can buy from turns on the game's own navigation; TomTom adds its arrow while you
   are on the vendor's continent, outside instances. Where the game knows no route, its objective tracker
   says so. A click that sets no waypoint takes the add-on's previous one away.
-- To show the way, the add-on tracks one decor of the vendor, as the catalog's track button does, or uses
-  one you track already. Decor it tracked shows in the game's objective tracker until another click of the
-  add-on lets go of it or the decor reaches your House Chest; after `/reload` or logout, until you stop
-  tracking it. Decor you tracked yourself stays tracked.
+- To show the way, the add-on tracks one decor of the vendor, as a Shift-click in the Decor Catalog does,
+  or uses one you track already. Decor it tracked shows in the game's objective tracker until another click
+  of the add-on lets go of it or the decor reaches your House Chest; after `/reload` or logout, until you
+  stop tracking it. Decor you tracked yourself stays tracked.
 
 Full documentation: [docs/index.md](docs/index.md)
 

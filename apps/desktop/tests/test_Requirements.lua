@@ -166,6 +166,7 @@ test("renown below the need blocks, at the need passes", function()
     eq(state, "low", "renown 10")
     eq(current, "Renown 7", "current")
     eq((R.Faction(need("Council of Dornogal", "Renown 7"))), "ok", "renown 7")
+    eq((R.Faction(need("Council of Dornogal", "Renown 8"))), "low", "one level short")
     eq((R.Faction(need("Council of Dornogal", "名望7"))), "ok", "number in another language")
     local v = vendor("V", { item("Chair", nil, { need("Council of Dornogal", "Renown 10") }) })
     R.Evaluate(v)
@@ -246,6 +247,15 @@ test("at the top friendship rank every rank need is met, and the tooltip names t
         return { friendshipFactionID = 0 }
     end
     eq(select(2, R.Faction(need("Brann", "Buddy"))), "Best Friend", "the player's rank, not the one the text names")
+end)
+
+test("one rank below the top proves no rank the player does not hold", function()
+    C_GossipInfo.GetFriendshipReputationRanks = function(id)
+        if id == 2640 then return { currentLevel = 7, maxLevel = 8 } end
+        return { currentLevel = 0, maxLevel = 0 }
+    end
+    eq((R.Faction(need("Brann", "Friendly"))), "unknown", "a rank name the player does not hold")
+    eq((R.Faction(need("Brann", "Buddy"))), "ok", "the rank the player holds")
 end)
 
 test("a friendship without ranks proves only the rank it names", function()
@@ -433,6 +443,19 @@ test("the window is read again once the account's achievement list has arrived, 
     fire("RECEIVED_ACHIEVEMENT_LIST")
     eq(R.Achievement(deed("Drum Circle", "General")), "ok", "still found")
     eq(categoryLists, 2, "read again once, not at every answer")
+    achievements[71] = { "Long Odds", true }   -- a Feat of Strength earned now: only now in the window
+    categoryOf[71] = 1
+    table.insert(inCategory[1], 71)
+    fire("ACHIEVEMENT_EARNED", 71)
+    eq(R.Achievement(deed("Long Odds", "General")), "ok", "an achievement earned later is still heard")
+end)
+
+test("an achievement earned, or the list arriving, before the first check does no harm", function()
+    fire("ACHIEVEMENT_EARNED", 10)
+    fire("RECEIVED_ACHIEVEMENT_LIST")
+    fire("ACHIEVEMENT_EARNED", 21)
+    eq(R.Achievement(deed("Decorator", "Housing")), "low", "checks as usual")
+    eq(categoryLists, 1, "read once")
 end)
 
 test("the faction list is probed once a session", function()
