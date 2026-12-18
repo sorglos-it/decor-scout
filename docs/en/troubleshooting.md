@@ -12,7 +12,7 @@ together with a description.
 | `..., still loading: 30.` | the game has not sent the vendor of 30 decor yet, or sent one the add-on cannot confirm; the add-on searches again by itself, up to 3 times | wait, or press **Search again**. If the number stays, see the vendor lookup in [How it works](how-it-works.md), Known gaps |
 | `Unreadable catalog entries: 2.` | 2 catalog entries caused an error and were skipped | `/hv debug` shows the first error; please report it |
 | `Housing is not available in this game version.` | the game lacks the housing catalog or the collection tracking | use World of Warcraft Retail, patch 12.0.5 or later |
-| `The housing catalog did not answer. Try again in a moment.` | no answer within 10 seconds | press **Search again** |
+| `The Decor Catalog did not answer. Try again in a moment.` | no answer within 10 seconds | press **Search again** |
 
 ## Messages in an empty list
 
@@ -25,20 +25,20 @@ together with a description.
 
 | Message | Meaning | What to do |
 | --- | --- | --- |
-| `Waypoint set: Jorid (Dornogal).` | TomTom has the waypoint, and the game's own navigation leads too. TomTom's arrow shows while you are on the vendor's continent and outside instances | follow either arrow |
+| `Waypoint set: Jorid (Dornogal).` | TomTom has the waypoint. The game's own navigation leads too where it knows a route; where it knows none, its objective tracker says `Route unavailable`. TomTom's arrow shows while you are on the vendor's continent and outside instances | follow TomTom's arrow, and the game's when it shows one |
 | `The game leads you to Jorid (Dornogal) if it knows the way.` | TomTom is not installed, or the game gave no spot for TomTom; the game's own navigation leads where it knows a route. Where it knows none, its objective tracker says `Location unavailable` or `Route unavailable` | follow the game's arrow. If TomTom is installed and this comes for every vendor, please report it |
 | `No waypoint. Not enough Resonance Crystals: 300 of 750` | you clicked a vendor where you cannot buy anything yet | collect more of that currency or item |
-| `No waypoint. Needs Council of Dornogal: Renown 10` | your reputation is too low | raise it first |
-| `No waypoint. Needs Farmer Fung: Friendly (cannot be checked)` | the add-on cannot compare this reputation need, so it sends you nowhere | check it in your reputation window and go there yourself |
-| `No waypoint. Needs achievement: Explorer` | your account does not have this achievement | earn it first |
-| `No waypoint. Needs achievement: Explorer (cannot be checked)` | the add-on did not find this achievement by its name in the category the text names, for example because the achievement window does not show the other faction's achievements, or it found it several times with only some done | look it up in the achievement window and go there yourself |
+| `No waypoint. Requires Council of Dornogal: Renown 10` | your reputation is too low | raise it first |
+| `No waypoint. Requires Farmer Fung: Friendly (cannot be checked)` | the add-on cannot compare this reputation need, so it sends you nowhere | check it in your reputation window and go there yourself |
+| `No waypoint. Requires achievement: Explorer` | your account does not have this achievement | earn it first |
+| `No waypoint. Requires achievement: Explorer (cannot be checked)` | the add-on did not find this achievement by its name in the category the text names, for example because the achievement window does not show the other faction's achievements, or it found it several times with only some done | look it up in the achievement window and go there yourself |
 | `No waypoint. Quest: Revamping the Recoil (cannot be checked)` | the decor needs a quest, and the add-on cannot see quests | if you did the quest, go there yourself |
 | `No waypoint. Building: Enchanter's Study (cannot be checked)` | the vendor stands in a garrison building, and the add-on does not look into your garrison | if you have that building, go there yourself |
 | `No waypoint. Available to purchase just before Hallow's End (cannot be checked)` | the game's text sells this decor shortly before a holiday; the calendar does not say how long before | go there shortly before the holiday |
 | `No waypoint. Vendor only there during its event` | a holiday vendor, and the game's calendar shows that its holiday does not run now | go there while the holiday runs |
-| `No waypoint. Vendor only there during its event (cannot be checked)` | a Timewalking vendor (Timewarped Badges), or a holiday vendor while the calendar has not loaded or is locked in a dungeon or raid | Timewalking: go there while its Timewalking runs. Holiday: click **Search again** outside an instance |
+| `No waypoint. Vendor only there during its event (cannot be checked)` | a Timewalking vendor (Timewarped Badges), or a holiday vendor while the calendar has not loaded, is locked in a dungeon or raid, or its filter **Holidays** is off | Timewalking: go there while its Timewalking runs. Holiday: turn on **Holidays** under **Filters** in the game's calendar, then click **Search again** outside an instance |
 | `No waypoint. Price could not be read.` | the add-on did not find the price, so it cannot check it | look at the price in the catalog and go there yourself |
-| `No waypoint. The tracking limit has been reached` | the game tracks too many things at once | stop tracking something in the objective tracker (Shift-click it) and click again |
+| `No waypoint. The tracking limit has been reached` | you track 15 collection items (appearances and decor) already; quests and achievements do not count | stop tracking one in the **Collections** part of the objective tracker (Shift-click it) and click again |
 | `No waypoint. This item can't be tracked` | the game will not track this decor | look for the vendor yourself |
 | `/hv opens the list. /hv debug shows what the add-on found.` | you typed an unknown command | use `/hv` or `/hv debug` |
 
@@ -47,7 +47,7 @@ together with a description.
 | Mark | Meaning |
 | --- | --- |
 | `Price could not be read.` | the add-on did not find the price for this vendor in the decor's text, so it sends you nowhere for this decor |
-| `(cannot be checked)` | a need the add-on cannot compare (reputation, an achievement it cannot find or finds several times, a quest, a renown rank line, a garrison building, a holiday line, a Timewalking vendor, a calendar it cannot read), so it sends you nowhere for this decor |
+| `(cannot be checked)` | a need the add-on cannot compare (reputation, an achievement it cannot find or finds several times, a quest, a renown rank line, a garrison building, a holiday line, a Timewalking vendor, a calendar it cannot read or that hides holidays), so it sends you nowhere for this decor |
 | red `300/750` | you have 300 of the 750 needed |
 | `Item 12345` or `Currency 3008` instead of a name | the game has not sent the name yet. Hover the row again; the red reason in the list follows after **Search again** |
 

@@ -21,7 +21,7 @@ C_Item = {
 }
 
 FACTION_ALLIANCE, FACTION_HORDE = "Alliance", "Horde"
-UnitFactionGroup = function() return "Alliance", "Alliance" end
+UnitFactionGroup = function(unit) if unit == "player" then return "Alliance", "Alliance" end end
 FACTION_STANDING_LABEL5, FACTION_STANDING_LABEL6, FACTION_STANDING_LABEL7 = "Friendly", "Honored", "Revered"
 
 local factions = {
@@ -160,7 +160,7 @@ test("renown below the need blocks, at the need passes", function()
     eq((R.Faction(need("Council of Dornogal", "名望7"))), "ok", "number in another language")
     local v = vendor("V", { item("Chair", nil, { need("Council of Dornogal", "Renown 10") }) })
     R.Evaluate(v)
-    eq(v.items[1].reason, "Needs Council of Dornogal: Renown 10", "reason")
+    eq(v.items[1].reason, "Requires Council of Dornogal: Renown 10", "reason")
 end)
 
 test("a renown need of a faction the game gives no renown or friendship for cannot be checked", function()
@@ -200,7 +200,9 @@ test("the other side's vendor is blocked, in the client's language too", functio
     eq((R.Faction(need("Horde", "Friendly"))), "low", "other side")
     eq(select(2, R.Faction(need("Horde", "Friendly"))), "Alliance", "the player's side, for the tooltip")
     FACTION_ALLIANCE = "Allianz"
-    UnitFactionGroup = function() return "Alliance", "Allianz" end   -- the tag first, then the name in the client's language
+    UnitFactionGroup = function(unit)   -- the tag first, then the name in the client's language
+        if unit == "player" then return "Alliance", "Allianz" end
+    end
     eq((R.Faction(need("Allianz", "Freundlich"))), "ok", "own side in German")
     eq((R.Faction(need("Horde", "Freundlich"))), "low", "other side in German")
 end)
@@ -211,11 +213,12 @@ test("a need that cannot be checked blocks and says so", function()
     local v = vendor("V", { item("Chair", nil, { need("Nobody Knows", "Honored") }) })
     R.Evaluate(v)
     eq(v.buyable, 0, "buyable")
-    eq(v.reason, "Needs Nobody Knows: Honored (cannot be checked)", "reason")
+    eq(v.reason, "Requires Nobody Knows: Honored (cannot be checked)", "reason")
 end)
 
 test("friendship ranks: the same name passes, another is unknown", function()
     eq((R.Faction(need("Brann", "Buddy"))), "ok", "same rank")
+    eq(select(2, R.Faction(need("Brann", "Buddy"))), "Buddy", "the player's rank, met by name")
     eq((R.Faction(need("Brann", "Best Friend"))), "unknown", "other rank")
     eq((R.Faction(need("Brann", "Rank 3"))), "ok", "rank number reached")
     eq(select(2, R.Faction(need("Brann", "Rank 3"))), "Buddy", "the player's rank, for the tooltip")
@@ -401,7 +404,7 @@ test("a missing achievement blocks and is named", function()
     local v = vendor("Jorid", { item("Chair", nil, nil, true, { deed("Decorator", "Housing") }) })
     R.Evaluate(v)
     eq(v.buyable, 0, "blocked")
-    eq(v.reason, "Needs achievement: Decorator", "reason")
+    eq(v.reason, "Requires achievement: Decorator", "reason")
     eq(v.items[1].achievements[1].state, "low", "state")
 end)
 
@@ -409,7 +412,7 @@ test("an achievement that cannot be found blocks as not checkable", function()
     local v = vendor("Jorid", { item("Chair", nil, nil, true, { deed("Nobody", "Housing") }) })
     R.Evaluate(v)
     eq(v.buyable, 0, "blocked")
-    eq(v.reason, "Needs achievement: Nobody (cannot be checked)", "reason")
+    eq(v.reason, "Requires achievement: Nobody (cannot be checked)", "reason")
 end)
 
 test("a done achievement leaves the decor buyable", function()
@@ -481,6 +484,16 @@ test("a calendar that has not loaded, is locked or fails cannot be checked", fun
     eq(R.Holiday(winterVeil()), "ok", "unlocked")
     C_Calendar.GetDayEvent = function() error("secret value") end
     eq(R.Holiday(winterVeil()), "unknown", "an error")
+end)
+
+test("with the calendar's Holidays filter off, a holiday cannot be checked", function()
+    calendarDay = { holiday(141) }   -- the filter hides the holiday; other events stay listed
+    calendarDay[1].calendarType = "RAID_LOCKOUT"
+    eq(R.Holiday(winterVeil()), "low", "filter on: the holiday does not run")
+    cvars.calendarShowHolidays = false
+    eq(R.Holiday(winterVeil()), "unknown", "filter off")
+    cvars.calendarShowHolidays = nil   -- a setting the game does not know changes nothing
+    eq(R.Holiday(winterVeil()), "low", "no such setting")
 end)
 
 test("a holiday vendor blocks while its holiday does not run", function()

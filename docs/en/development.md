@@ -43,7 +43,9 @@ python apps\desktop\tests\run.py
   into a need that cannot be checked,
 - in English, French and Spanish, the faction names the game's texts write with an article the reputation
   list leaves out are found without it,
-- the function the TOC names for the add-on button next to the minimap exists.
+- the function the TOC names for the add-on button next to the minimap exists,
+- the TOC names the add-on in each client language as its window does (`## Title`, `## Title-deDE` and
+  so on).
 
 Then it runs every case in `tests/test_*.lua`, each in a fresh Lua state with `wow-stub.lua` (a small stand-in
 for the game), the add-on files in TOC order and the test file; a test file that does not even load counts
@@ -59,7 +61,8 @@ fresh copy under the work folder and runs the tests there.
 
 No text is written into the code. Every text has a key in `lang/enUS.lua` and the same key in the other four
 files. Game terms follow Blizzard's own words in each language (for example Decor, Dekoration, Adorno,
-Decorazione, Élément de décoration). The tests stop on a missing key or a placeholder mismatch.
+Decorazione, Élément de décoration), and so does the way a text addresses the player: German `Ihr`,
+French `vous`, Italian `tu`, Spanish `tú`. The tests stop on a missing key or a placeholder mismatch.
 
 ## Version number
 

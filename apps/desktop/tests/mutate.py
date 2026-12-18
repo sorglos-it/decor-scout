@@ -347,6 +347,37 @@ MUTANTS = [
     ('Core.lua', 'TomTom and L.YES or L.NO', 'L.NO'),
     ('Core.lua', 'if s.error then ns.Print', 'if false then ns.Print'),
     ('Core.lua', 'local tracking = ns.Scanner.IsAvailable() and C_ContentTracking.GetCollectableSourceTrackingEnabled()', 'local tracking = true'),
+    # round 8: pins the eighth review found missing
+    ('classes/Requirements.lua', 'vendor.reason = vendor.reason or item.reason', 'vendor.reason = item.reason'),
+    ('classes/Requirements.lua', 'local _, side = UnitFactionGroup("player")', 'local _, side = UnitFactionGroup("target")'),
+    ('classes/Requirements.lua', 'then return "ok", friend.reaction end', 'then return "ok" end'),
+    ('classes/Requirements.lua', '        if C_CVar.GetCVarBool("calendarShowHolidays") == false then return "unknown" end\n', ''),
+    ('classes/Requirements.lua', 'if C_CVar.GetCVarBool("calendarShowHolidays") == false then',
+     'if not C_CVar.GetCVarBool("calendarShowHolidays") then'),
+    ('classes/Scanner.lua', 'stats.error = stats.error or tostring(err)', 'stats.error = tostring(err)'),
+    ('classes/Scanner.lua',
+     '    stats.missing = stats.missing + 1\n'
+     '\n'
+     '    local DECOR, decorID = Enum.ContentTrackingType.Decor, info.recordID\n'
+     '    if not C_ContentTracking.IsTrackable(DECOR, decorID) then\n'
+     '        stats.other = stats.other + 1\n'
+     '        return\n'
+     '    end\n',
+     '\n'
+     '    local DECOR, decorID = Enum.ContentTrackingType.Decor, info.recordID\n'
+     '    if not C_ContentTracking.IsTrackable(DECOR, decorID) then\n'
+     '        stats.other = stats.other + 1\n'
+     '        return\n'
+     '    end\n'
+     '    stats.missing = stats.missing + 1\n'),
+    ('classes/Scanner.lua', [('    stats.missing = stats.missing + 1\n', ''),
+                             ('    stats.atVendor = stats.atVendor + 1\n',
+                              '    stats.atVendor = stats.atVendor + 1\n    stats.missing = stats.missing + 1\n')], None),
+    ('classes/Waypoint.lua', 'if lastTomTom and TomTom and TomTom.RemoveWaypoint then', 'if lastTomTom and TomTom then'),
+    ('classes/Waypoint.lua', 'if not (TomTom and TomTom.AddWaypoint) then', 'if not TomTom then'),
+    ('classes/Waypoint.lua', 'if found ~= result.Success or not mapID then return "none" end', 'if not mapID then return "none" end'),
+    ('Core.lua', '(HEADER_COLON or ":")', '":"'),
+    ('housing-vendors.toc', '## Title-deDE: Dekorationshändler\n', ''),
 ]
 
 

@@ -1,7 +1,12 @@
 ## Interface: 120107, 120105, 120100, 120007, 120005
 ## Title: Housing Vendors
+## Title-deDE: Dekorationshändler
+## Title-frFR: Vendeurs de décoration
+## Title-itIT: Mercanti di decorazioni
+## Title-esES: Vendedores de adornos
+## Title-esMX: Vendedores de adornos
 ## Notes: Lists the vendors that sell decor you are still missing and sets a waypoint to them.
-## Notes-deDE: Zeigt die Händler, die Dekorationen verkaufen, die dir noch fehlen, und setzt einen Wegpunkt dorthin.
+## Notes-deDE: Zeigt die Händler, die Dekorationen verkaufen, die Euch noch fehlen, und setzt einen Wegpunkt dorthin.
 ## Notes-frFR: Liste les vendeurs d’éléments de décoration qui vous manquent et place un point de passage vers eux.
 ## Notes-itIT: Elenca i mercanti che vendono decorazioni che ti mancano e imposta un punto di destinazione.
 ## Notes-esES: Muestra los vendedores de adornos que te faltan y fija un punto de ruta hacia ellos.

@@ -103,7 +103,7 @@ end)
 test("no answer from the catalog is shown", function()
     ns.OnShow()
     finish(nil, nil)
-    eq(statuses[#statuses], "The housing catalog did not answer. Try again in a moment.", "status")
+    eq(statuses[#statuses], "The Decor Catalog did not answer. Try again in a moment.", "status")
 end)
 
 test("/hv opens, /hv debug reports, anything else explains", function()
@@ -189,4 +189,10 @@ test("/hv debug says when tracking is off and TomTom is loaded, and names the fi
     SlashCmdList.HOUSINGVENDORS("debug")
     ok(printed[1]:find("Tracking no, TomTom yes.", 1, true), printed[1])
     eq(printed[3], "|cff1786c5Housing Vendors:|r First error: Scanner.lua:54: broken entry", "the first error")
+end)
+
+test("the chat prefix takes the colon as the client's language writes it", function()
+    HEADER_COLON = "\194\160:"   -- French: a no-break space before the colon
+    ns.Print("Hello")
+    eq(printed[1], "|cff1786c5Housing Vendors\194\160:|r Hello", "French")
 end)

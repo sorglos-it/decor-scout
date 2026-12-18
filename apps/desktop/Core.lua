@@ -14,7 +14,8 @@ local timer               -- the next search while vendor data still arrives
 local rescans = 0
 
 function ns.Print(text)
-    print("|cff1786c5" .. L.TITLE .. ":|r " .. text)
+    -- the colon as the client's language writes it: French puts a space before it
+    print("|cff1786c5" .. L.TITLE .. (HEADER_COLON or ":") .. "|r " .. text)
 end
 
 local function statusLine()

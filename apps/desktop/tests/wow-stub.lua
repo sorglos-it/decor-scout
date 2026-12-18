@@ -58,6 +58,10 @@ C_Calendar = {
     GetDayEvent = function(_, _, index) return calendarDay[index] end,
 }
 
+-- The player's settings: the calendar shows holidays. A setting the game does not know answers nil.
+cvars = { calendarShowHolidays = true }
+C_CVar = { GetCVarBool = function(name) return cvars[name] end }
+
 -- Timers wait until a test runs them, so a test controls time.
 timers = {}
 C_Timer = {

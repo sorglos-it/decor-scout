@@ -71,3 +71,15 @@ test("a click prefers decor of the vendor the player tracks already: it takes no
     ns.VendorList.OnClick(v)
     eq(sent, 8, "the tracked one")
 end)
+
+test("a click names in chat what its row names", function()
+    have = 5
+    local v = vendor()
+    table.insert(v.items, 1, { decorID = 8, name = "Table", costs = { { kind = "currency", id = 3316, amount = 10 } },
+                               factions = {}, achievements = {}, unchecked = {}, found = true })
+    ns.Requirements.EvaluateAll({ v })
+    local row = v.reason
+    eq(row, "Not enough Crystals: 5 of 750", "the row names the tooltip's first decor")
+    ns.VendorList.OnClick(v)
+    eq(printed[1], "|cff1786c5Housing Vendors:|r No waypoint. " .. row, "the chat names what the row names")
+end)

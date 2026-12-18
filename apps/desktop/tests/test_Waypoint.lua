@@ -385,12 +385,30 @@ test("a vendor whose zone the game did not give is named without brackets", func
     eq(printed[2], PREFIX .. "Waypoint set: Jorid.", "TomTom")
 end)
 
-test("no map for the decor, or a success without one, gives TomTom nothing", function()
-    for _, answer in ipairs({ { RESULT.Failure }, { RESULT.Success, nil } }) do
+test("no map for the decor, a failure with one, or a success without one, gives TomTom nothing", function()
+    for _, answer in ipairs({ { RESULT.Failure }, { RESULT.Failure, 2339 }, { RESULT.Success, nil } }) do
         withTomTom()
         answers.map = answer
         W.Go(vendor, 1)
         eq(#TomTom.added, 0, "no TomTom waypoint")
         eq(printed[#printed], PREFIX .. "The game leads you to Jorid (Dornogal) if it knows the way.", "message")
     end
+end)
+
+test("a TomTom stand-in without RemoveWaypoint gets its waypoints, and nothing fails", function()
+    TomTom = { added = 0 }   -- other add-ons may make a TomTom table that has only AddWaypoint
+    function TomTom:AddWaypoint() self.added = self.added + 1; return {} end
+    W.Go(vendor, 1)
+    W.Go(vendor, 1)
+    W.Stop()
+    eq(TomTom.added, 2, "added")
+    eq(printed[2], PREFIX .. "Waypoint set: Jorid (Dornogal).", "message")
+end)
+
+test("a TomTom stand-in without AddWaypoint leaves the way to the game", function()
+    TomTom = {}
+    W.Go(vendor, 1)
+    eq(guided, 1, "guided")
+    eq(mapAsked, 0, "no spot needed")
+    eq(printed[1], PREFIX .. "The game leads you to Jorid (Dornogal) if it knows the way.", "message")
 end)

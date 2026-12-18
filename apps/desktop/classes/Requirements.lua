@@ -260,6 +260,8 @@ function Requirements.Holiday(need)
     end
     -- any surprise in the calendar's answer means "cannot be checked", which blocks
     local ok, state = pcall(function()
+        -- with the calendar's Holidays filter off, its list leaves every holiday out
+        if C_CVar.GetCVarBool("calendarShowHolidays") == false then return "unknown" end
         local now = C_DateAndTime.GetCurrentCalendarTime()
         local shown = C_Calendar.GetMonthInfo(0)   -- months count from the one the calendar shows
         local offset = (now.year - shown.year) * 12 + now.month - shown.month
@@ -283,7 +285,8 @@ end
 ---                 (reputation, achievement and holiday needs; unchecked lines always block)
 ---  item.reason    why it cannot be bought now; nil = it can
 ---  vendor.buyable how many decor can be bought now
----  vendor.reason  the first thing that blocks, for the list row
+---  vendor.reason  the first thing that blocks, in the decor's current order: a click prints it;
+---                 EvaluateAll sorts the decor afterwards and names the first, for the row
 function Requirements.Evaluate(vendor)
     vendor.buyable, vendor.reason = 0, nil
     for _, item in ipairs(vendor.items) do

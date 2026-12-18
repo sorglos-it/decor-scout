@@ -21,9 +21,10 @@ The tracking also gives the vendor's name and zone. Decor of the same vendor in 
 
 ## 3. Read the price and the needs
 
-Each decor has a text in the catalog that says how to get it. Only a part of that text with a price counts:
-the add-on reads the first such part that names the vendor; if none names it, the first that names the
-zone; if neither, the only part that has a price, also when the vendor's own part has none. Within that part:
+Each decor has a text in the catalog that says how to get it. Only a part of that text with a price can be
+the vendor's part: the add-on takes the first such part that names the vendor; if none names it, the first
+that names the zone; if neither, the only part that has a price, also when the vendor's own part has none.
+Within that part:
 
 - **price:** currencies and items with their amount. Gold is skipped.
   Thousands separators of every language are understood (`1.500`, `1,500`, `1 500`).
@@ -63,16 +64,16 @@ If no part fits, the price stays unread, and the decor gets no waypoint.
 | friendship rank | your rank with that person: by number, or by name when it is your current rank or you have the top rank |
 | Alliance or Horde | your faction |
 | achievement | your account's achievements: found by its name, compared by letters and digits only, in the category the text names; failing that, in a category whose title holds the words of the text's, or whose words the text's holds. When the achievement window lists the text's category and neither has the achievement, it cannot be checked; when the window does not list it, or the text names none, every achievement of that name counts. Among those, one written exactly so comes first. Every step of a series counts |
-| holiday vendor | the game's calendar: today must list the holiday, and now must lie between its start and its end |
+| holiday vendor | the game's calendar: today must list the holiday, and now must lie between its start and its end. With the calendar's filter **Holidays** off, it cannot be checked |
 | quest, renown rank, garrison building, holiday line, Timewalking vendor | cannot be checked |
 
 A decor can be bought when nothing above is missing. A need the add-on cannot compare (an unknown faction
 name, a faction line it cannot read, a friendship rank given by name, an achievement it cannot find or finds
 several times with only some done, a quest, a renown rank line, a garrison building, a holiday line, a
-Timewalking vendor, or a calendar that has not loaded or is locked) or a price it cannot read counts as
-missing: the add-on sends you nowhere it could not check. What the text does not name, it cannot see (see
-Known gaps). A vendor row is grey when no decor there can be bought; it then names the reason of the first
-decor its tooltip lists.
+Timewalking vendor, or a calendar that has not loaded, is locked or hides holidays) or a price it cannot
+read counts as missing: the add-on sends you nowhere it could not check. What the text does not name, it
+cannot see (see Known gaps). A vendor row is grey when no decor there passed every check; it then names the
+reason of the first decor its tooltip lists.
 
 Faction names are compared without letter case, with a no-break space read as a space. A name the list
 does not know is tried once more without a leading article, as some texts write `The Golden Lotus` or
@@ -119,9 +120,10 @@ ends it.
   waypoint.
 - Holiday vendors are checked against the game's calendar. It loads when the window opens, so right after
   login they may show as `cannot be checked` until you click **Search again**. In dungeons and raids the
-  calendar is locked, and they cannot be checked there. A line such as `Available to purchase just before
-  Hallow's End` cannot be checked: the calendar does not say how long before. A new holiday currency is
-  not known.
+  calendar is locked, and they cannot be checked there. With the calendar's filter **Holidays** off, the
+  calendar lists no holiday, so they cannot be checked either: turn it on under **Filters** in the calendar.
+  A line such as `Available to purchase just before Hallow's End` cannot be checked: the calendar does not
+  say how long before. A new holiday currency is not known.
 - Whether a vendor stands there right now (phases, quest lines, spawns) is known only to the game server.
 - The add-on knows only what the decor's text names, and some vendors ask for more. For example, the
   vendors of `Kotmogu Pedestal` and `Kotmogu Orb of Power` also want the achievement `Master of Temple of
