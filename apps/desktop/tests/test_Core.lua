@@ -137,3 +137,32 @@ test("the add-on button next to the minimap opens the list", function()
     HousingVendors_OnCompartmentClick("housing-vendors", "LeftButton")
     eq(toggled, 1, "toggled")
 end)
+
+test("/hv debug prints every count in its place", function()
+    local PREFIX = "|cff1786c5Housing Vendors:|r "
+    ns.OnShow()
+    finish({ { name = "Jorid", zone = "", items = { { decorID = 1, name = "Chair", costs = {}, factions = {},
+        achievements = {}, unchecked = {}, found = false } } } },
+        { entries = 10, missing = 9, atVendor = 8, other = 7, loading = 6, failed = 5,
+          byTarget = 3, byDecor = 2, unconfirmed = 1 })
+    SlashCmdList.HOUSINGVENDORS("debug")
+    eq(printed[1], PREFIX .. "Catalog 10, missing 9, at vendors 8, elsewhere 7, loading 6, unreadable 5. "
+        .. "Vendors 1, price unread 1, unchecked needs 0. Tracking yes, TomTom no.", "counts")
+    eq(printed[2], PREFIX .. "Vendor lookup: 3 by target, 2 by decor, 1 unconfirmed.", "lookups")
+end)
+
+test("a single unreadable catalog entry shows in the status line", function()
+    ns.OnShow()
+    local c = counts(0)
+    c.failed = 1
+    finish({}, c)
+    eq(statuses[#statuses], "Vendors: 0, missing decor: 3. Unreadable catalog entries: 1.", "status")
+end)
+
+test("without housing in the game the status says so and nothing is searched", function()
+    ns.Scanner.IsAvailable = function() return false end
+    ns.OnShow()
+    runTimers()
+    eq(searches, 0, "searches")
+    eq(statuses[#statuses], "Housing is not available in this game version.", "status")
+end)

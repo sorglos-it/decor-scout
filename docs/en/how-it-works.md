@@ -21,9 +21,9 @@ The tracking also gives the vendor's name and zone. Decor of the same vendor in 
 
 ## 3. Read the price and the needs
 
-Each decor has a text in the catalog that says how to get it. The add-on reads the part of that text that
-names the vendor; if no part names it, the part that names the zone; if neither, the only part that has a
-price. Within that part:
+Each decor has a text in the catalog that says how to get it. The add-on reads the first part of that text
+that names the vendor; if no part names it, the first part that names the zone; if neither, the only part
+that has a price. Within that part:
 
 - **price:** currencies and items with their amount. Gold is skipped.
   Thousands separators of every language are understood (`1.500`, `1,500`, `1 500`).
@@ -87,7 +87,8 @@ previous one away, so no arrow leads where the chat says no.
 
 Blizzard's own map pins and objective tracker ask for a vendor's spot only while the decor is tracked.
 So a click tracks one decor you can buy there, as the catalog's own track button does; it then shows in the
-game's objective tracker.
+game's objective tracker. A decor of the vendor you track already comes first: it takes no new tracking slot,
+and the game tracks at most 15 collectables at once.
 The click also turns the game's own navigation to it, which leads across continents and through portals
 where the game knows a route; where it knows none, its objective tracker says so.
 With TomTom, the add-on asks for the vendor's map and the spot of that decor on it, and gives both to
@@ -147,4 +148,4 @@ ends it.
 - Items in the bank count as owned. You may have to fetch them before you buy.
 - That the game gives the vendor's spot once the decor is tracked follows Blizzard's own code; it is not
   tested in the game yet. If TomTom never gets a waypoint and the chat always says
-  `The game shows the way to ...`, please report it.
+  `The game leads you to ... if it knows the way.`, please report it.

@@ -173,7 +173,9 @@ local function standing(id, need)
     if needed and not isFriend then
         local data = C_Reputation.GetFactionDataByID(id)
         local current = data and data.reaction or 0
-        return current >= needed and "ok" or "low", _G["FACTION_STANDING_LABEL" .. current]
+        local label = "FACTION_STANDING_LABEL" .. current
+        -- as the reputation window names it: a female character reads the female form
+        return current >= needed and "ok" or "low", UnitSex("player") == 3 and _G[label .. "_FEMALE"] or _G[label]
     end
     -- friendship ranks have names only: provable are "this very rank" and "the top rank"
     if isFriend then

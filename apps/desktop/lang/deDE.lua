@@ -31,7 +31,7 @@ ns.AddTexts({
     UNKNOWN_ITEM     = "Gegenstand %d",
     UNKNOWN_CURRENCY = "Währung %d",
     WAYPOINT_SET     = "Wegpunkt gesetzt: %s.",
-    GUIDE_SET        = "Das Spiel zeigt dir den Weg zu %s.",
+    GUIDE_SET        = "Das Spiel führt dich zu %s, wenn es den Weg kennt.",
     NOT_SENT         = "Kein Wegpunkt. %s",
     HELP             = "/hv öffnet die Liste. /hv debug zeigt, was das Addon gefunden hat.",
     DEBUG            = "Katalog %d, fehlend %d, bei Händlern %d, anderswo %d, lädt %d, unlesbar %d. Händler %d, Preis unlesbar %d, ungeprüfte Bedingungen %d. Verfolgung %s, TomTom %s.",

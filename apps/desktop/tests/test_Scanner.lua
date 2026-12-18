@@ -52,6 +52,9 @@ test("the vendor the source text names is taken", function()
     seller, how = S.Seller(1, 2, "Vendor: Wrong Vendor")
     eq(seller.creatureName, "Wrong Vendor", "by decor")
     eq(how, "byDecor", "how")
+    seller, how = S.Seller(1, 2, "Vendor: Wrong Vendor|nVendor: Jorid")
+    eq(seller.creatureName, "Jorid", "both named: the target's answer")
+    eq(how, "byTarget", "how")
     seller, how = S.Seller(1, 2, "no names here")
     eq(seller.creatureName, "Jorid", "first answer")
     eq(how, "unconfirmed", "how")
@@ -65,6 +68,46 @@ test("a vendor only the decor's own number names, and its text does not, is stil
     local vendors, stats = add(decor(11))
     eq(#vendors, 0, "vendors")
     eq(stats.loading, 1, "loading")
+end)
+
+test("an answer with an empty name counts as none", function()
+    sellers[5] = { creatureName = "" }
+    eq(S.Seller(5, 3, "Vendor: Jorid"), nil, "from the target")
+    eq(S.Seller(nil, 5, "Vendor: Jorid"), nil, "from the decor's own number")
+    targets[12] = { VENDOR, 5 }
+    local vendors, stats = add(decor(12))
+    eq(#vendors, 0, "vendors")
+    eq(stats.loading, 1, "still loading")
+end)
+
+test("a vendor the game gives no zone is listed without one", function()
+    targets[13] = { VENDOR, 900013 }
+    sellers[900013] = { creatureName = "Jorid" }   -- zoneName is nilable
+    local vendors = add(decor(13))
+    eq(#vendors, 1, "vendors")
+    eq(vendors[1].zone, "", "zone")
+end)
+
+test("a room in the catalog is no decor", function()
+    atJorid(14)
+    local room = decor(14)
+    room.entryType = 2   -- Enum.HousingCatalogEntryType.Room
+    local vendors, stats = add(room)
+    eq(stats.missing, 0, "missing")
+    eq(#vendors, 0, "vendors")
+end)
+
+test("the vendor lookups are counted by the way they answered", function()
+    targets[15] = { VENDOR, 900015 }
+    sellers[900015] = { creatureName = "Somebody Else", zoneName = "Dornogal" }
+    sellers[15] = { creatureName = "Jorid", zoneName = "Dornogal" }   -- the decor's own number names Jorid, as its text does
+    targets[16] = { VENDOR, 900016 }
+    sellers[900016] = { creatureName = "Somebody Else", zoneName = "Dornogal" }   -- the text names no answer's vendor
+    atJorid(17)
+    local _, stats = add(decor(15), decor(16), decor(17))
+    eq(stats.byTarget, 1, "by target")
+    eq(stats.byDecor, 1, "by decor")
+    eq(stats.unconfirmed, 1, "unconfirmed")
 end)
 
 test("owned decor is left out: stored, placed or still to redeem", function()
@@ -152,12 +195,19 @@ local function searcher(results, answers)
     end
 end
 
-test("the catalog is asked for every decor not collected yet, in every tag group", function()
+test("the catalog is asked for every decor not collected yet, with every filter open, in every tag group", function()
+    Enum.HouseEditorMode = { None = 0, BasicDecor = 1, ExpertDecor = 2, Layout = 3 }   -- as in 12.1.7
     searcher({}, true)
     S.Start(function() end, function() end)
     eq(made.set.SetUncollected, true, "not collected")
     eq(made.set.SetCollected, false, "collected")
     eq(made.set.SetStoredOnly, false, "not only stored")
+    eq(made.set.SetCustomizableOnly, false, "not only dyeable")
+    eq(made.set.SetFirstAcquisitionBonusOnly, false, "not only with a first-acquisition bonus")
+    eq(made.set.SetAllowedIndoors, true, "indoors")
+    eq(made.set.SetAllowedOutdoors, true, "outdoors")
+    eq(made.set.SetBaseVariantOnly, true, "each decor once, not each of its variants")
+    eq(made.set.SetEditorModeContext, Enum.HouseEditorMode.BasicDecor, "the decor editor's catalog")
     eq(made.groups[1], true, "tag group 1")
     eq(made.groups[2], true, "tag group 2")
 end)

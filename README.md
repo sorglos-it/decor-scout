@@ -5,7 +5,8 @@
 [![Donate](https://img.shields.io/badge/Donate-PayPal-blue)](https://www.paypal.com/donate/?hosted_button_id=6CDEVZGJWTNQQ)
 
 A World of Warcraft add-on for player housing. It lists the vendors that still sell decor you do not own
-and shows you the way to the one you click: the game's own navigation, with TomTom also its arrow.
+and shows you the way to the one you click: the game's own navigation, and with TomTom also its arrow
+while you are on the vendor's continent.
 Before it sends you there, it checks that you have enough
 of the special currencies and items the decor costs, the reputation the vendor asks for and the achievements
 the decor needs; gold is not checked.
@@ -38,9 +39,9 @@ the decor needs; gold is not checked.
 - Some vendors stand in a class hall that only one class can enter; the add-on does not know which.
 - Where the other faction has an achievement of the same name in the same category, the add-on checks your
   faction's. Five decor at Horde vendors in Zuldazar may therefore count for an Alliance character.
-- A click on a vendor you can buy from turns on the game's own navigation; TomTom adds its arrow. Where
-  the game knows no route, its objective tracker says so. A click that sets no waypoint takes the add-on's
-  previous one away.
+- A click on a vendor you can buy from turns on the game's own navigation; TomTom adds its arrow while you
+  are on the vendor's continent, outside instances. Where the game knows no route, its objective tracker
+  says so. A click that sets no waypoint takes the add-on's previous one away.
 - To show the way, the add-on tracks one decor of the vendor, as the catalog's track button does. It shows
   in the game's objective tracker until another click of the add-on lets go of it or the decor reaches
   your House Chest; after `/reload` or logout, until you stop tracking it.

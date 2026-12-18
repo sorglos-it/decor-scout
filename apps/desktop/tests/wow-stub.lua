@@ -44,6 +44,8 @@ Enum = {
     ContentTrackingResult = { Success = 0, DataPending = 1, Failure = 2 },
 }
 
+UnitSex = function() return 2 end   -- the player's character: 2 male, 3 female
+
 -- The calendar lists `calendarDay` for today, 17 Dec 2026 at noon; nothing listed = not loaded yet.
 calendarDay, calendarOpened = {}, 0
 C_DateAndTime = {

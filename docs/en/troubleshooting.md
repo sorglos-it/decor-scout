@@ -9,7 +9,7 @@ together with a description.
 | --- | --- | --- |
 | `Searching the catalog... 40%` | the search runs | wait |
 | `Vendors: 12, missing decor: 154.` | the search is done | nothing |
-| `..., still loading: 30.` | the game has not sent the vendor of 30 decor yet; the add-on searches again by itself, up to 3 times | wait, or press **Search again** |
+| `..., still loading: 30.` | the game has not sent the vendor of 30 decor yet, or sent one the add-on cannot confirm; the add-on searches again by itself, up to 3 times | wait, or press **Search again**. If the number stays, see the vendor lookup in [How it works](how-it-works.md), Known gaps |
 | `Unreadable catalog entries: 2.` | 2 catalog entries caused an error and were skipped | `/hv debug` shows the first error; please report it |
 | `Housing is not available in this game version.` | the game lacks the housing catalog or the collection tracking | use World of Warcraft Retail, patch 12.0.5 or later |
 | `The housing catalog did not answer. Try again in a moment.` | no answer within 10 seconds | press **Search again** |
@@ -25,8 +25,8 @@ together with a description.
 
 | Message | Meaning | What to do |
 | --- | --- | --- |
-| `Waypoint set: Jorid (Dornogal).` | TomTom and the game's own navigation show the way | follow either arrow |
-| `The game shows the way to Jorid (Dornogal).` | TomTom is not installed, or the game gave no spot for TomTom; the game's own navigation leads | follow the game's arrow. If TomTom is installed and this comes for every vendor, please report it |
+| `Waypoint set: Jorid (Dornogal).` | TomTom has the waypoint, and the game's own navigation leads too. TomTom's arrow shows while you are on the vendor's continent and outside instances | follow either arrow |
+| `The game leads you to Jorid (Dornogal) if it knows the way.` | TomTom is not installed, or the game gave no spot for TomTom; the game's own navigation leads where it knows a route. Where it knows none, its objective tracker says `Location unavailable` or `Route unavailable` | follow the game's arrow. If TomTom is installed and this comes for every vendor, please report it |
 | `No waypoint. Not enough Resonance Crystals: 300 of 750` | you clicked a vendor where you cannot buy anything yet | collect more of that currency or item |
 | `No waypoint. Needs Council of Dornogal: Renown 10` | your reputation is too low | raise it first |
 | `No waypoint. Needs Farmer Fung: Friendly (cannot be checked)` | the add-on cannot compare this reputation need, so it sends you nowhere | check it in your reputation window and go there yourself |

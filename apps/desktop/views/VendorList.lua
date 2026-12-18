@@ -198,10 +198,16 @@ function VendorList.OnClick(vendor)
         ns.Print(L.NOT_SENT:format(vendor.reason or ""))
         return
     end
+    -- decor the player tracks already takes no new tracking slot, and the game allows only 15
+    local pick
     for _, item in ipairs(vendor.items) do
         if not item.reason then
-            ns.Waypoint.Go(vendor, item.decorID)
-            return
+            if C_ContentTracking.IsTracking(Enum.ContentTrackingType.Decor, item.decorID) then
+                pick = item
+                break
+            end
+            pick = pick or item
         end
     end
+    if pick then ns.Waypoint.Go(vendor, pick.decorID) end
 end

@@ -12,8 +12,8 @@
 
 **Status line** (top): while the search runs it shows `Searching the catalog... 40%`. Afterwards it shows how
 many vendors were found and how much decor you are missing there, for example
-`Vendors: 12, missing decor: 154.` If the game has not sent the vendor of some decor yet, it adds
-`still loading: 30`.
+`Vendors: 12, missing decor: 154.` If the game has not sent the vendor of some decor yet, or sent one
+the add-on cannot confirm, it adds `still loading: 30`.
 
 **List:** one row per vendor that sells decor you do not own yet.
 
@@ -50,11 +50,13 @@ Click a row. The add-on checks your currencies, items, reputation, achievements 
 that moment.
 
 - If you can buy at least one decor there, the game's own navigation leads you to the vendor, also across
-  continents, where the game knows a route. With TomTom you also get its arrow (`Waypoint set: Jorid (Dornogal).`), without TomTom the
-  chat says `The game shows the way to Jorid (Dornogal).` A new waypoint from this add-on replaces its
+  continents, where the game knows a route. With TomTom you also get its arrow while you are on the vendor's
+  continent and outside instances (`Waypoint set: Jorid (Dornogal).`); without TomTom the chat says
+  `The game leads you to Jorid (Dornogal) if it knows the way.` A new waypoint from this add-on replaces its
   previous one.
-- For this the add-on tracks one decor you can buy there, as the catalog's track button does. You see it
-  in the game's objective tracker. A click on another vendor you can buy from lets go of it, a click that
+- For this the add-on tracks one decor you can buy there, as the catalog's track button does: one you
+  track already if there is one, as it takes no new tracking slot. You see it in the game's objective
+  tracker. A click on another vendor you can buy from lets go of it, a click that
   leads to the same decor keeps it; decor you tracked yourself before the click stays tracked. Decor the
   add-on tracked stays its own, also when you turn that tracking off and on again: its next click lets go
   of it as usual (see [How it works](how-it-works.md)).
@@ -69,7 +71,7 @@ that moment.
 
 - every time you open the window,
 - when you press **Search again**,
-- by itself while the game still sends vendor data (`still loading` in the status line): after 2 seconds,
+- by itself while the status line shows `still loading`: after 2 seconds,
   at most 3 times after each opening or **Search again**.
 
 The list does not follow changes while it is open. After you buy decor or earn currency or reputation,

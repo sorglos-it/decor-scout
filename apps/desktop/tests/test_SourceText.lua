@@ -297,3 +297,20 @@ test("a garrison building line cannot be checked", function()
     eq(offer.unchecked[1], "Building: Enchanter's Study", "as written")
     eq(#offer.costs, 1, "the price")
 end)
+
+-- as the live text of Hearthlight Armillary (item 262453): one vendor in four parts, tickets first, then gold
+local TICKET = "|Hcurrency:3363|h|T1:0|t|h"
+local ARMILLARY = source(
+    block(line("Vendor: ", "The Last Architect"), line("Zone: ", "Razorwind Shores"), line("Cost: ", "30" .. TICKET)),
+    block(line("Vendor: ", "The Last Architect"), line("Zone: ", "Founder's Point"), line("Cost: ", "30" .. TICKET)),
+    block(line("Vendor: ", "The Last Architect"), line("Zone: ", "Razorwind Shores"), line("Cost: ", "500" .. GOLD)),
+    block(line("Vendor: ", "The Last Architect"), line("Zone: ", "Founder's Point"), line("Cost: ", "500" .. GOLD)))
+
+test("of several parts that name the vendor, or else the zone, the first one counts", function()
+    local byName = ST.Offer(ARMILLARY, "The Last Architect", "Founder's Point")
+    eq(#byName.costs, 1, "the ticket price, by the vendor's name")
+    eq(byName.costs[1].id, 3363, "tickets")
+    local byZone = ST.Offer(ARMILLARY, "Another Name", "Razorwind Shores")
+    eq(#byZone.costs, 1, "the ticket price, by the zone")
+    eq(byZone.costs[1].amount, 30, "amount")
+end)

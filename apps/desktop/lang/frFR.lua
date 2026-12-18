@@ -31,7 +31,7 @@ ns.AddTexts({
     UNKNOWN_ITEM     = "Objet %d",
     UNKNOWN_CURRENCY = "Monnaie %d",
     WAYPOINT_SET     = "Point de passage placé : %s.",
-    GUIDE_SET        = "Le jeu vous indique le chemin vers %s.",
+    GUIDE_SET        = "Le jeu vous guide vers %s s’il connaît le chemin.",
     NOT_SENT         = "Aucun point de passage. %s",
     HELP             = "/hv ouvre la liste. /hv debug affiche ce que l’addon a trouvé.",
     DEBUG            = "Catalogue %d, manquants %d, chez des vendeurs %d, ailleurs %d, en chargement %d, illisibles %d. Vendeurs %d, prix illisible %d, conditions non vérifiées %d. Suivi %s, TomTom %s.",

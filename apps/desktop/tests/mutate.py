@@ -10,7 +10,9 @@ import sys
 
 # Not planted: lower() before the byte strip in fold(), and %s in plain()'s trim. In the game's
 # C locale both behave exactly as the code does, so no test can tell them apart. Nor `if row and
-# not seen[row]` as `if row`: a row already indexed is walked again to no effect.
+# not seen[row]` as `if row`: a row already indexed is walked again to no effect. Nor, in the click,
+# the `break` after a decor the player tracks, or `if pick then`: another tracked decor leads to the
+# same vendor, and a vendor with decor to buy always has a pick.
 MUTANTS = [
     ("classes/SourceText.lua", "named = { lines = lines, from = vendorAt + 1 }", "named = { lines = lines, from = 1 }"),
     ("classes/SourceText.lua", '[%d%.,%s\\194\\160]', '[%d%.,\\194\\160]'),
@@ -247,7 +249,7 @@ MUTANTS = [
     ('classes/Requirements.lua', 'C_Calendar.GetDayEvent(offset, now.monthDay, i)', 'C_Calendar.GetDayEvent(0, now.monthDay, i)'),
     ('classes/Requirements.lua', 'C_Calendar.GetDayEvent(offset, now.monthDay, i)', 'C_Calendar.GetDayEvent(offset, 1, i)'),
     ('views/VendorList.lua', 'if vendor.buyable == 0 then', 'if vendor.reason then'),
-    ('views/VendorList.lua', '        if not item.reason then\n            ns.Waypoint.Go', '        if true then\n            ns.Waypoint.Go'),
+    ('views/VendorList.lua', '        if not item.reason then\n            if C_ContentTracking', '        if true then\n            if C_ContentTracking'),
     ('Core.lua', 'SLASH_HOUSINGVENDORS1 = "/hv"', 'SLASH_HOUSINGVENDORS1 = "/hvx"'),
     ('Core.lua', 'SLASH_HOUSINGVENDORS2 = "/housingvendors"', 'SLASH_HOUSINGVENDORS2 = "/housingvendor"'),
     ('Core.lua', 'function HousingVendors_OnCompartmentClick()\n    ns.VendorList.Toggle()\nend', 'function HousingVendors_OnCompartmentClick()\nend'),
@@ -257,11 +259,58 @@ MUTANTS = [
     ('Core.lua', 'local text = stats.loading > 0', 'local text = stats.loading >= 0'),
     ('Core.lua', 'L.SEARCHING:format(math.floor(done * 100 / total))', 'L.SEARCHING:format(done)'),
     ('Core.lua', 'local RETRY = 2 ', 'local RETRY = 20'),
+    # round 6: pins the sixth review found missing
+    ('classes/Scanner.lua', '{ { targetID, "byTarget" }, { decorID, "byDecor" } }', '{ { decorID, "byDecor" }, { targetID, "byTarget" } }'),
+    ('classes/Scanner.lua', 'if name and name ~= "" then', 'if name then'),
+    ('classes/Scanner.lua', 'stats[how] = stats[how] + 1', 'stats.byTarget = stats.byTarget + 1'),
+    ('classes/Scanner.lua', 'seller.zoneName or ""', 'seller.zoneName'),
+    ('classes/Scanner.lua', 'if not info or info.entryType ~= Enum.HousingCatalogEntryType.Decor then return end', 'if not info then return end'),
+    ('classes/Scanner.lua', 's:SetCustomizableOnly(false)', 's:SetCustomizableOnly(true)'),
+    ('classes/Scanner.lua', 's:SetAllowedIndoors(true)', 's:SetAllowedIndoors(false)'),
+    ('classes/Scanner.lua', 's:SetAllowedOutdoors(true)', 's:SetAllowedOutdoors(false)'),
+    ('classes/Scanner.lua', 's:SetFirstAcquisitionBonusOnly(false)', 's:SetFirstAcquisitionBonusOnly(true)'),
+    ('classes/Scanner.lua', 's:SetBaseVariantOnly(true)', 's:SetBaseVariantOnly(false)'),
+    ('classes/Scanner.lua', 's:SetEditorModeContext(Enum.HouseEditorMode.BasicDecor)', 's:SetEditorModeContext(Enum.HouseEditorMode.Layout)'),
+    ('classes/Requirements.lua', '(not data.isHeader or data.isHeaderWithRep)', 'not data.isHeader'),
+    ('classes/Requirements.lua', 'ranks and (ranks.maxLevel or 0) > 0 and (ranks.currentLevel or 0) >= ranks.maxLevel', 'ranks and (ranks.currentLevel or 0) >= (ranks.maxLevel or 0)'),
+    ('classes/Requirements.lua', 'need.state, need.current = Requirements.Faction(need)', 'need.state = Requirements.Faction(need)'),
+    ('classes/Requirements.lua', '            if (a.reason == nil) ~= (b.reason == nil) then return a.reason == nil end\n', ''),
+    ('classes/Requirements.lua', 'UnitSex("player") == 3 and _G[label .. "_FEMALE"] or _G[label]', '_G[label]'),
+    ('classes/Requirements.lua', 'C_Calendar.GetMonthInfo(0)', 'C_Calendar.GetMonthInfo(1)'),
+    ('classes/SourceText.lua', 'if vendorAt and not named then named', 'if vendorAt then named'),
+    ('classes/SourceText.lua', 'if zoneAt and not zoned then zoned', 'if zoneAt then zoned'),
+    ('classes/Waypoint.lua', 'persistent = false', 'persistent = true'),
+    ('classes/Waypoint.lua', 'crazy = true', 'crazy = false'),
+    ('classes/Waypoint.lua', 'title = vendor.name, from = L.TITLE,', 'title = vendor.name,'),
+    ('classes/Waypoint.lua', 'minimap = true, world = true', 'minimap = false, world = false'),
+    ('classes/Waypoint.lua', 'if found ~= result.Success or not mapID then return "none" end', 'if found ~= result.Success then return "none" end'),
+    ('Core.lua', 'L.DEBUG_LOOKUP:format(s.byTarget or 0, s.byDecor or 0, s.unconfirmed or 0)', 'L.DEBUG_LOOKUP:format(s.byDecor or 0, s.byTarget or 0, s.unconfirmed or 0)'),
+    ('Core.lua', 's.atVendor, s.other, s.loading, s.failed', 's.atVendor, s.loading, s.other, s.failed'),
+    ('Core.lua', 'if not item.found then unread = unread + 1 end', 'if false then unread = unread + 1 end'),
+    ('Core.lua', 'if stats.failed > 0 then text', 'if stats.failed > 1 then text'),
+    ('Core.lua', 'if not ns.Scanner.IsAvailable() then', 'if false then'),
+    ('views/VendorList.lua', 'if C_ContentTracking.IsTracking(Enum.ContentTrackingType.Decor, item.decorID) then', 'if false then'),
+    ('views/VendorList.lua', 'pick = pick or item', 'pick = item'),
 ]
+
+
+def run_tests(folder):
+    """Runs the tests in folder: whether they are red, and their last line."""
+    try:
+        result = subprocess.run([sys.executable, str(folder / "tests" / "run.py")], capture_output=True,
+                                text=True, encoding="utf-8", timeout=60)
+    except subprocess.TimeoutExpired:   # a fault that loops forever is caught too
+        return True, "timed out"
+    last = result.stdout.strip().splitlines()[-1] if result.stdout.strip() else result.stderr.strip()[-200:]
+    return result.returncode != 0, last
 
 
 def main():
     source, work = pathlib.Path(sys.argv[1]), pathlib.Path(sys.argv[2])
+    red, last = run_tests(source)
+    if red:   # red before any fault, every fault would count as caught
+        print(f"the tests are red before any fault is planted: {last}")
+        return 2
     survivors = 0
     for number, (name, old, new) in enumerate(MUTANTS, 1):
         copy = work / "mutant"
@@ -274,13 +323,7 @@ def main():
             assert text.count(part_old) == 1, f"mutant {number}: pattern not found once in {name}"
             text = text.replace(part_old, part_new)
         path.write_text(text, encoding="utf-8", newline="\n")
-        try:
-            result = subprocess.run([sys.executable, str(copy / "tests" / "run.py")], capture_output=True,
-                                    text=True, encoding="utf-8", timeout=60)
-            red = result.returncode != 0
-            last = result.stdout.strip().splitlines()[-1] if result.stdout.strip() else result.stderr.strip()[-200:]
-        except subprocess.TimeoutExpired:   # a fault that loops forever is caught too
-            red, last = True, "timed out"
+        red, last = run_tests(copy)
         survivors += not red
         print(f"{'red ' if red else 'GREEN'} {number:2} {name}: {last}")
     print(f"\n{len(MUTANTS) - survivors} of {len(MUTANTS)} mutants caught")

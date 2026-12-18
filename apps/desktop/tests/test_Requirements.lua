@@ -26,7 +26,8 @@ FACTION_STANDING_LABEL5, FACTION_STANDING_LABEL6, FACTION_STANDING_LABEL7 = "Fri
 
 local factions = {
     [1000] = { factionID = 1000, name = "Only A Header", isHeader = true },
-    [2510] = { factionID = 2510, name = "Valdrakken Accord", reaction = 7 },
+    [2510] = { factionID = 2510, name = "Valdrakken Accord", reaction = 7,
+               isHeader = true, isHeaderWithRep = true },   -- heads five factions and has a standing of its own
     [2590] = { factionID = 2590, name = "Council of Dornogal", reaction = 5 },
     [2640] = { factionID = 2640, name = "Brann", reaction = 4 },
     [1133] = { factionID = 1133, name = "Bilgewater Cartel", reaction = 8 },
@@ -225,6 +226,27 @@ test("at the top friendship rank every rank need is met", function()
     eq((R.Faction(need("Brann", "Friendly"))), "ok", "standing name")
 end)
 
+test("a friendship without ranks proves only the rank it names", function()
+    C_GossipInfo.GetFriendshipReputationRanks = function() return { currentLevel = 0, maxLevel = 0 } end
+    eq((R.Faction(need("Brann", "Best Friend"))), "unknown", "a rank not held")
+    eq((R.Faction(need("Brann", "Buddy"))), "ok", "the rank held")
+end)
+
+test("each need keeps the player's own standing for the tooltip", function()
+    local v = vendor("V", { item("Chair", nil, { need("Council of Dornogal", "Renown 10"),
+                                              need("Valdrakken Accord", "Honored") }) })
+    R.Evaluate(v)
+    eq(v.items[1].factions[1].current, "Renown 7", "renown")
+    eq(v.items[1].factions[2].current, "Revered", "standing")
+end)
+
+test("the player's standing is named as the reputation window names it, also in the female form", function()
+    FACTION_STANDING_LABEL7_FEMALE = "R\195\169v\195\169r\195\169e"
+    eq(select(2, R.Faction(need("Valdrakken Accord", "Honored"))), "Revered", "a male character")
+    UnitSex = function() return 3 end
+    eq(select(2, R.Faction(need("Valdrakken Accord", "Honored"))), "R\195\169v\195\169r\195\169e", "a female character")
+end)
+
 test("a price that could not be read blocks", function()
     local v = vendor("V", { item("Chair", nil, nil, false) })
     R.Evaluate(v)
@@ -235,13 +257,13 @@ end)
 test("the list starts with the vendors that have the most to buy", function()
     local a = vendor("A", { item("Blocked", { tokens(750) }) })
     local b = vendor("B", { item("One", { crystals(1) }), item("Two") })
-    local c = vendor("C", { item("Z Blocked", { tokens(750) }), item("Y Buyable") })
+    local c = vendor("C", { item("A Blocked", { tokens(750) }), item("B Buyable") })
     local list = { a, c, b }
     R.EvaluateAll(list)
     eq(list[1].name, "B", "first")
     eq(list[2].name, "C", "second")
     eq(list[3].name, "A", "third")
-    eq(c.items[1].name, "Y Buyable", "buyable decor first")
+    eq(c.items[1].name, "B Buyable", "buyable decor first, whatever its name")
 end)
 
 test("the name of an item not yet cached is requested", function()
@@ -439,10 +461,11 @@ test("today is counted from the month the calendar shows", function()
         if offset .. "/" .. day == asked then return calendarDay[index] end
     end
     calendarDay = { holiday(141) }
-    C_Calendar.GetMonthInfo = function() return { year = 2026, month = 10 } end
+    -- the months count from the one the calendar shows, as in the game
+    C_Calendar.GetMonthInfo = function(offset) return { year = 2026, month = 10 + offset } end
     eq(R.Holiday(winterVeil()), "ok", "found")
     eq(asked, "2/17", "two months after the one shown")
-    C_Calendar.GetMonthInfo = function() return { year = 2027, month = 1 } end
+    C_Calendar.GetMonthInfo = function(offset) return { year = 2027, month = 1 + offset } end
     R.Holiday(winterVeil())
     eq(asked, "-1/17", "a month before the one shown, across the year")
 end)

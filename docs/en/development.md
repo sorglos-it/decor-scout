@@ -51,7 +51,8 @@ bytes above 127 are no letters, spaces or punctuation (Windows would change them
 
 Faults were planted in a copy of the code, one at a time, and the tests caught every one. `tests/mutate.py`
 holds them. Run it from a local copy of `apps/desktop`: `python tests/mutate.py <that copy> <empty work folder>`.
-It plants each fault in a fresh copy under the work folder and runs the tests there.
+It first runs the tests on that copy as it is and stops if they are red; then it plants each fault in a
+fresh copy under the work folder and runs the tests there.
 
 ## Texts and languages
 
@@ -92,7 +93,8 @@ equal; the tests check it.
 | quest, renown rank and holiday lines and Timewalking vendors give no waypoint | an add-on cannot see a quest by its name, how long "just before" a holiday is, or which Timewalking runs; the safer side. Price: decor whose quest is done, or only another source, gets no waypoint |
 | holiday vendors are known by their price and checked against the calendar | only holiday vendors take Enchanted Snowflakes, Brewfest Prize Tokens and Tricky Treats. The holiday is matched by its id and its calendar icons, which its regional copies share. Price: the calendar loads on request, so the first search after login may show them as not checkable |
 | Timewalking vendors are known by the Timewarped Badge | only they take it; the add-on has no vendor list of its own |
-| a click tracks one decor of the vendor | Blizzard's own map pins, tracker and track button ask for a vendor's spot only for tracked content; not tested whether the game answers for untracked decor |
+| a click tracks one decor of the vendor, one the player tracks already first | Blizzard's own map pins, tracker and track button ask for a vendor's spot only for tracked content; not tested whether the game answers for untracked decor. A decor tracked already takes no new slot of the 15 the game allows |
+| the chat says the game leads "if it knows the way" | the add-on does not ask the game whether it knows a route: `C_ContentTracking.IsNavigable` is untested in game. Where it knows none, the game's objective tracker says so |
 | the vendor lookup tries two numbers; when the decor's text names neither vendor, only the answer to the tracking's number counts | the game does not document which one it expects; the decor's text decides. The decor's own number may belong to another collectable, whose vendor the list would show. Drop the other once `/hv debug` shows the answer in game |
 
 ## Debugging in the game

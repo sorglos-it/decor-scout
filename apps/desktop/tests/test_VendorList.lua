@@ -7,6 +7,13 @@ C_CurrencyInfo = { GetCurrencyInfo = function() return { name = "Crystals", quan
 sent, stops = nil, 0
 ns.Waypoint.Go = function(_, decorID) sent = decorID end
 ns.Waypoint.Stop = function() stops = stops + 1 end
+local tracking = {}
+C_ContentTracking = {
+    IsTracking = function(kind, id)
+        eq(kind, Enum.ContentTrackingType.Decor, "kind")
+        return tracking[id] == true
+    end,
+}
 
 local function vendor()
     return { name = "Jorid", zone = "Dornogal", items = {
@@ -40,4 +47,26 @@ test("a click sends to the decor that can be bought, though another one there ca
     ns.VendorList.OnClick(v)
     eq(stops, 0, "not refused")
     eq(sent, 8, "the decor that can be bought")
+end)
+
+local function table8()
+    return { decorID = 8, name = "Table", costs = {}, factions = {}, achievements = {}, unchecked = {}, found = true }
+end
+
+test("a click sends once, to the first decor that can be bought", function()
+    local calls = 0
+    ns.Waypoint.Go = function(_, decorID) calls = calls + 1; sent = decorID end
+    local v = vendor()
+    v.items[2] = table8()
+    ns.VendorList.OnClick(v)
+    eq(calls, 1, "sent once")
+    eq(sent, 7, "the first one")
+end)
+
+test("a click prefers decor of the vendor the player tracks already: it takes no new tracking slot", function()
+    local v = vendor()
+    v.items[2] = table8()
+    tracking[8] = true
+    ns.VendorList.OnClick(v)
+    eq(sent, 8, "the tracked one")
 end)

@@ -76,6 +76,11 @@ test("a click tracks the decor and gives its vendor's spot to TomTom", function(
     eq(waypoint.x, 0.5, "x")
     eq(waypoint.y, 0.25, "y")
     eq(waypoint.options.title, "Jorid", "title")
+    eq(waypoint.options.from, "Housing Vendors", "from")
+    eq(waypoint.options.crazy, true, "TomTom's arrow")
+    eq(waypoint.options.minimap, true, "on the minimap")
+    eq(waypoint.options.world, true, "on the world map")
+    eq(waypoint.options.persistent, false, "not kept past logout: after /reload the add-on could not take it away")
     eq(guided, 1, "the game's navigation leads too, also where TomTom's arrow cannot")
     eq(printed[1], PREFIX .. "Waypoint set: Jorid (Dornogal).", "message")
 end)
@@ -94,7 +99,7 @@ test("without TomTom the game's own navigation leads the way", function()
     eq(guided, 1, "guided")
     eq(tracked[1], true, "tracked")
     eq(mapAsked, 0, "no spot needed")
-    eq(printed[1], PREFIX .. "The game shows the way to Jorid (Dornogal).", "message")
+    eq(printed[1], PREFIX .. "The game leads you to Jorid (Dornogal) if it knows the way.", "message")
 end)
 
 test("a pending map is asked again, then the game's navigation takes over", function()
@@ -182,7 +187,7 @@ test("a stop on the way, such as a portal, is no spot for TomTom", function()
     W.Go(vendor, 1)
     eq(#TomTom.added, 0, "no TomTom waypoint at the portal")
     eq(guided, 1, "guided")
-    eq(printed[1], PREFIX .. "The game shows the way to Jorid (Dornogal).", "message")
+    eq(printed[1], PREFIX .. "The game leads you to Jorid (Dornogal) if it knows the way.", "message")
 end)
 
 test("a decor the game will not track sends nowhere and says why", function()
@@ -294,7 +299,7 @@ test("a later click whose spot is a stop on the way takes TomTom off the previou
     SPOTS[2].via = "Portal to Dornogal"
     W.Go(vendor, 2)
     eq(guided, 2, "the game leads to the new vendor")
-    eq(printed[2], PREFIX .. "The game shows the way to Jorid (Dornogal).", "message")
+    eq(printed[2], PREFIX .. "The game leads you to Jorid (Dornogal) if it knows the way.", "message")
     eq(TomTom.removed[1], 1, "TomTom's waypoint to Old is gone")
 end)
 
@@ -374,8 +379,18 @@ end)
 test("a vendor whose zone the game did not give is named without brackets", function()
     local nowhere = { name = "Jorid", zone = "" }
     W.Go(nowhere, 1)
-    eq(printed[1], PREFIX .. "The game shows the way to Jorid.", "the game's navigation")
+    eq(printed[1], PREFIX .. "The game leads you to Jorid if it knows the way.", "the game's navigation")
     withTomTom()
     W.Go(nowhere, 2)
     eq(printed[2], PREFIX .. "Waypoint set: Jorid.", "TomTom")
+end)
+
+test("no map for the decor, or a success without one, gives TomTom nothing", function()
+    for _, answer in ipairs({ { RESULT.Failure }, { RESULT.Success, nil } }) do
+        withTomTom()
+        answers.map = answer
+        W.Go(vendor, 1)
+        eq(#TomTom.added, 0, "no TomTom waypoint")
+        eq(printed[#printed], PREFIX .. "The game leads you to Jorid (Dornogal) if it knows the way.", "message")
+    end
 end)

@@ -30,7 +30,7 @@ ns.AddTexts({
     UNKNOWN_ITEM     = "Item %d",
     UNKNOWN_CURRENCY = "Currency %d",
     WAYPOINT_SET     = "Waypoint set: %s.",
-    GUIDE_SET        = "The game shows the way to %s.",
+    GUIDE_SET        = "The game leads you to %s if it knows the way.",
     NOT_SENT         = "No waypoint. %s",
     HELP             = "/hv opens the list. /hv debug shows what the add-on found.",
     DEBUG            = "Catalog %d, missing %d, at vendors %d, elsewhere %d, loading %d, unreadable %d. Vendors %d, price unread %d, unchecked needs %d. Tracking %s, TomTom %s.",
