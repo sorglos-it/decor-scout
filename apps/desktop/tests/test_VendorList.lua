@@ -4,8 +4,8 @@ local _, ns = ...
 
 local have = 800
 C_CurrencyInfo = { GetCurrencyInfo = function() return { name = "Crystals", quantity = have, iconFileID = 1 } end }
-sent, stops = nil, 0
-ns.Waypoint.Go = function(_, decorID) sent = decorID end
+sent, sentTo, stops = nil, nil, 0
+ns.Waypoint.Go = function(v, decorID) sentTo, sent = v, decorID end
 ns.Waypoint.Stop = function() stops = stops + 1 end
 local tracking = {}
 C_ContentTracking = {
@@ -34,8 +34,10 @@ test("a click checks the price again before it sends", function()
 end)
 
 test("a click sends to a decor that can be bought", function()
-    ns.VendorList.OnClick(vendor())
+    local v = vendor()
+    ns.VendorList.OnClick(v)
     eq(sent, 7, "sent")
+    eq(sentTo, v, "to the clicked vendor")
     eq(stops, 0, "nothing taken away first")
 end)
 
@@ -56,7 +58,7 @@ end
 
 test("a click sends once, to the first decor that can be bought", function()
     local calls = 0
-    ns.Waypoint.Go = function(_, decorID) calls = calls + 1; sent = decorID end
+    ns.Waypoint.Go = function(v, decorID) calls = calls + 1; sentTo, sent = v, decorID end
     local v = vendor()
     v.items[2] = table8()
     ns.VendorList.OnClick(v)

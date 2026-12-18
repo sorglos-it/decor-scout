@@ -10,7 +10,7 @@ ns.Scanner.Stop = function() stopped = stopped + 1 end
 ns.VendorList.SetStatus = function(text) statuses[#statuses + 1] = text end
 ns.VendorList.SetVendors = function(list, text)
     empty = text
-    handed = list[1] and { name = list[1].name, buyable = list[1].buyable }   -- the first row as the window gets it
+    handed = list[1] and { name = list[1].name, zone = list[1].zone, buyable = list[1].buyable }   -- the first row as the window gets it
 end
 ns.VendorList.Toggle = function() toggled = toggled + 1 end
 C_ContentTracking = { GetCollectableSourceTrackingEnabled = function() return trackingOn end }
@@ -190,9 +190,10 @@ end)
 test("a search starts at 0%, and the window gets the list checked and in reading order", function()
     ns.OnShow()
     eq(statuses[1], "Searching the catalog... 0%", "status at the start")
-    finish({ { name = "Zed", zone = "Dornogal", items = {} }, { name = "Ann", zone = "Dornogal", items = {} } },
-           counts(0))
+    finish({ { name = "Ann", zone = "Valdrakken", items = {} }, { name = "Zed", zone = "Dornogal", items = {} },
+             { name = "Ann", zone = "Dornogal", items = {} } }, counts(0))
     eq(handed.name, "Ann", "in reading order")
+    eq(handed.zone, "Dornogal", "one name in two zones: by zone")
     eq(handed.buyable, 0, "checked before it is shown")
 end)
 

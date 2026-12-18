@@ -17,7 +17,8 @@ the decor needs; gold is not checked.
 
 ## Start in 3 steps
 
-1. Copy the add-on into the game (change the path if your game is installed elsewhere):
+1. Download the repository (**Code**, **Download ZIP**) and unpack it, or clone it. Open PowerShell in that
+   folder and copy the add-on into the game (change the path if your game is installed elsewhere):
 
    ```powershell
    powershell -ExecutionPolicy Bypass -File .\tools\install.ps1 -AddOns "C:\Program Files (x86)\World of Warcraft\_retail_\Interface\AddOns"
@@ -28,8 +29,15 @@ the decor needs; gold is not checked.
 
 ## Limits
 
-- Not tested in the game yet; only the offline tests have run.
+- Not tested in the game yet; only the offline tests have run. Please report what you see as an
+  [issue](https://github.com/sorglos-it/housing-vendors/issues), with the lines `/hv debug` prints.
 - Only vendors are listed. Decor from quests, achievements, drops or professions is counted, not shown.
+  So is decor the game's collection tracking does not know, even when a vendor sells it: about 230 decor
+  in 12.1.7, for example the books of Auditor Balwurz in Dornogal.
+- A decor item still in your bags counts as missing until you use it, as in the game's own catalog.
+- The add-on cannot see which faction a vendor serves; it relies on the game to name one of yours. Decor
+  that only the other faction's vendors sell may count as still loading or elsewhere, or, if the game names
+  such a vendor, lead you into the other faction's territory.
 - Decor whose price or need the add-on cannot check does not count: a vendor gets a waypoint only for
   decor there that passes every check. This holds for decor that needs a quest or a garrison building, for
   an achievement the add-on cannot find or finds several times with only some done, and for Timewalking

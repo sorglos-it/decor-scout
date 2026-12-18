@@ -33,6 +33,12 @@ printed = {}
 print = function(text) printed[#printed + 1] = text end
 strtrim = function(s) return (s:gsub("^%s+", ""):gsub("%s+$", "")) end
 InCombatLockdown = function() return false end
+---As the game's own function in an English client: a comma between thousands.
+function BreakUpLargeNumbers(n)
+    local text, count = tostring(n), 1
+    while count > 0 do text, count = text:gsub("^(%d+)(%d%d%d)", "%1,%2") end
+    return text
+end
 -- the game's words the source text labels contain (enUS)
 LOOT_JOURNAL_LEGENDARIES_SOURCE_ACHIEVEMENT, LOOT_JOURNAL_LEGENDARIES_SOURCE_QUEST = "Achievement", "Quest"
 CATEGORY, LANDING_PAGE_RENOWN_LABEL, BLIZZARD_STORE, FACTION = "Category", "Renown", "Shop", "Faction"
@@ -89,10 +95,14 @@ function runTimers()
 end
 
 frames = {}
-function CreateFrame()
+local FRAME_TYPES = { Frame = true, Button = true, EventFrame = true }   -- the kinds the add-on makes
+function CreateFrame(kind)
+    -- the game stops with an error on a frame type it does not know
+    if not FRAME_TYPES[kind] then error("CreateFrame: unknown frame type " .. tostring(kind), 2) end
     local frame = { scripts = {}, events = {} }
     function frame:SetScript(name, fn) self.scripts[name] = fn end
     function frame:RegisterEvent(event) self.events[event] = true end
+    function frame:UnregisterEvent(event) self.events[event] = nil end
     function frame:UnregisterAllEvents() self.events = {} end
     frames[#frames + 1] = frame
     return frame

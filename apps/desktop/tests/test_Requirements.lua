@@ -137,6 +137,12 @@ test("too little of a currency blocks with a reason", function()
     eq(v.reason, v.items[1].reason, "vendor reason")
 end)
 
+test("a large amount reads as the game writes it", function()
+    local v = vendor("V", { item("Chair", { tokens(1500) }) })
+    R.Evaluate(v)
+    eq(v.items[1].reason, "Not enough Tokens: 300 of 1,500", "the game's thousands separator")
+end)
+
 test("too few items block", function()
     local v = vendor("V", { item("Chair", { { kind = "item", id = 169610, amount = 5 } }) })
     R.Evaluate(v)
@@ -409,6 +415,32 @@ test("the achievement list is read once, whether an achievement is done every ti
     eq(R.Achievement(deed("Decorator", "Housing")), "ok", "done since")
     eq(R.Achievement(deed("Twin", "Housing")), "unknown", "another name, same list")
     eq(categoryLists, 1, "category list read once")
+end)
+
+test("an achievement earned that the list holds already leaves the list as read", function()
+    eq(R.Achievement(deed("Decorator", "Housing")), "low", "not done")
+    achievements[21][2] = true
+    fire("ACHIEVEMENT_EARNED", 21)
+    eq(R.Achievement(deed("Decorator", "Housing")), "ok", "done since")
+    eq(categoryLists, 1, "category list read once: reading it costs a long frame")
+end)
+
+test("the window is read again once the account's achievement list has arrived, and only then", function()
+    eq(R.Achievement(deed("Drum Circle", "General")), "unknown", "the list has not arrived yet")
+    table.insert(inCategory[1], 70)
+    fire("RECEIVED_ACHIEVEMENT_LIST")
+    eq(R.Achievement(deed("Drum Circle", "General")), "ok", "read again")
+    fire("RECEIVED_ACHIEVEMENT_LIST")
+    eq(R.Achievement(deed("Drum Circle", "General")), "ok", "still found")
+    eq(categoryLists, 2, "read again once, not at every answer")
+end)
+
+test("the faction list is probed once a session", function()
+    local probes, get = 0, C_Reputation.GetFactionDataByID
+    C_Reputation.GetFactionDataByID = function(id) probes = probes + 1; return get(id) end
+    R.Faction(need("Council of Dornogal", "Renown 7"))
+    R.Faction(need("Council of Dornogal", "Renown 7"))
+    eq(probes, 5000, "ids 1 to 5000, once")
 end)
 
 test("a missing achievement blocks and is named", function()

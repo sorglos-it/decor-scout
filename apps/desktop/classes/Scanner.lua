@@ -4,9 +4,9 @@
 -- vendor that sells it.
 --
 -- The catalog searcher answers asynchronously; its result list is then
--- walked in slices across frames, so opening the window never stalls
--- the game. Which vendor sells a decor comes from Blizzard's content
--- tracking, which already picks the source that suits the player.
+-- walked in slices across frames, so the walk does not stall the game.
+-- Which vendor sells a decor comes from Blizzard's content tracking,
+-- which already picks the source that suits the player.
 -- ============================================================
 local _, ns = ...
 
@@ -75,9 +75,15 @@ function Scanner.Add(entry, groups, vendors, stats)
         stats.loading = stats.loading + 1
         return
     end
+    local name, zone = seller.creatureName, seller.zoneName or ""
+    -- an answer the text does not confirm and that has no zone has no place either: 12.1.7 gives some
+    -- decor only a test vendor at 0,0 in no zone, and its waypoint would lead where nobody stands
+    if how == "unconfirmed" and zone == "" then
+        stats.other = stats.other + 1
+        return
+    end
     stats[how] = stats[how] + 1
 
-    local name, zone = seller.creatureName, seller.zoneName or ""
     local key = name .. "\n" .. zone
     local vendor = groups[key]
     if not vendor then

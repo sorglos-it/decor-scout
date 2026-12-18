@@ -15,7 +15,8 @@ many vendors were found and how much decor you are missing there, for example
 `Vendors: 12, missing decor: 154.` If the game has not sent the vendor of some decor yet, or sent one
 the add-on cannot confirm, it adds `still loading: 30`.
 
-**List:** one row per vendor that sells decor you do not own yet.
+**List:** one row per vendor that sells decor you do not own yet. A decor item still in your bags counts
+as not owned until you use it.
 
 - Left: the picture of a decor this vendor sells.
 - First line: the vendor's name. Grey when no decor there passed every check.

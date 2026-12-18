@@ -7,15 +7,22 @@ always current and in your language. Not tested in the game yet: this page descr
 
 When the window opens, the add-on asks the game's housing catalog for every decor you have not collected,
 with every catalog filter switched on. Decor that sits in your storage, is placed, or can still be redeemed
-counts as owned and is skipped. The answer is read in portions of 100 entries per frame, so the game does
-not stall. If the catalog does not answer within 10 seconds, the search ends with a message.
+counts as owned and is skipped. A decor item still in your bags counts as missing until you use it and it
+reaches your House Chest, as in the game's own catalog. The answer is read in portions of 100 entries per
+frame, so the game keeps running. The first search of a session ends with one longer frame, as the add-on
+reads the achievement list then; so does the first check after you earn an achievement the list did not
+show. If the catalog does not answer within 10 seconds, the search ends with a message.
 
 ## 2. Find the vendor
 
 For each missing decor the add-on asks the game's collection tracking (the same system that tracks a decor
 when you shift-click it in the catalog) where you can get it. Only answers of the kind "vendor" are kept;
-decor from quests, achievements, drops or professions is counted as "elsewhere". The game is expected to
-pick the vendor of your own faction.
+decor from quests, achievements, drops or professions is counted as "elsewhere". Decor the tracking does not
+know is never listed either, even when a vendor sells it: in the game's data (12.1.7) about 230 decor whose
+text names a vendor and a price have no entry in the tracking, for example `Literature of Dornogal` from
+Auditor Balwurz, and about 60 vendors sell only such decor. The add-on counts it as elsewhere or still
+loading, as the game answers. The tracking does not say which faction a vendor serves, so the add-on
+cannot check it: the game is expected to pick the vendor of your own faction.
 
 The tracking also gives the vendor's name and zone. Decor of the same vendor in the same zone forms one row.
 
@@ -62,7 +69,7 @@ If no part fits, the price stays unread, and the decor gets no waypoint.
 | renown (`Renown 10`) | your renown with that faction |
 | standing (`Honored`) | your standing with that faction |
 | friendship rank | your rank with that person: by number, or by name when it is your current rank or you have the top rank |
-| Alliance or Horde | your faction |
+| Alliance or Horde | your faction. No text in the game's data (12.1.7) names one; which faction a vendor serves is left to the game (see 2.) |
 | achievement | your account's achievements: found by its name, compared by letters and digits only, in the category the text names; failing that, in a category whose title holds the words of the text's, or whose words the text's holds. When the achievement window lists the text's category and neither has the achievement, it cannot be checked; when the window does not list it, or the text names none, every achievement of that name counts. Among those, one written exactly so comes first. Every step of a series counts |
 | holiday vendor | the game's calendar: today must list the holiday, and now must lie between its start and its end. With the calendar's filter **Holidays** off, it cannot be checked |
 | quest, renown rank, garrison building, holiday line, Timewalking vendor | cannot be checked |
@@ -108,7 +115,9 @@ ends it.
 - The game does not document which number its vendor lookup expects. The add-on tries two, the number the
   game's tracking gives and the decor's own, and keeps the answer whose vendor name appears in the decor's
   text. If the text names neither vendor (for example `Draenor World Vendors`), it keeps the tracking's
-  answer, and `/hv debug` counts it as unconfirmed. The decor's own number alone is not trusted, as another
+  answer, and `/hv debug` counts it as unconfirmed. Such an answer without a zone counts as elsewhere: in
+  the game's data (12.1.7) up to 34 decor have only a test vendor of no place (`Decor Z. Tauren`), and its
+  waypoint would lead where nobody stands. The decor's own number alone is not trusted, as another
   collectable may have the same number: without the tracking's answer, such decor counts as still
   loading. `/hv debug` shows which way worked.
 - Quests: the text names a quest but gives no number, so the add-on cannot see whether you did it. Decor

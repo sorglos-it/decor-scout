@@ -80,7 +80,7 @@ MUTANTS = [
     ("classes/Requirements.lua", "            known[titles[categoryID].folded] = true\n", ""),
     ("classes/Requirements.lua", 'if done == #ids then return "ok" end', 'if done > 0 then return "ok" end'),
     ("classes/Requirements.lua", 'return done == 0 and "low" or "unknown"', 'return "low"'),
-    ("classes/Requirements.lua", "if found then achievementsByName, categoryTitles = byName, known end", ""),
+    ("classes/Requirements.lua", "if found then achievementsByName, categoryTitles, achievementIDs = byName, known, ids end", ""),
     ("classes/Requirements.lua", "local key = fold(name)", "local key = name:lower()"),
     ("classes/Requirements.lua", 'return (text:gsub("\\226\\128.", ""):gsub("\\194.", ""):lower():gsub("[%s%p%c]", ""))', 'return (text:gsub("\\194.", ""):lower():gsub("[%s%p%c]", ""))'),
     ("classes/Requirements.lua", 'return (text:gsub("\\226\\128.", ""):gsub("\\194.", ""):lower():gsub("[%s%p%c]", ""))', 'return (text:gsub("\\226\\128.", ""):lower():gsub("[%s%p%c]", ""))'),
@@ -145,7 +145,7 @@ MUTANTS = [
      "                local first = row\n"
      "                while GetPreviousAchievement(first) and GetPreviousAchievement(first) ~= row do first = GetPreviousAchievement(first) end\n"
      "                walk(first, GetNextAchievement)\n"),
-    ("classes/Requirements.lua", 'earned:SetScript("OnEvent", function() achievementsByName = nil end)', 'earned:SetScript("OnEvent", function() end)'),
+    ("classes/Requirements.lua", '    achievementsByName = nil\nend)', 'end)'),
     ("classes/Requirements.lua", 'earned:RegisterEvent("ACHIEVEMENT_EARNED")\n', ""),
     ("classes/Requirements.lua", 'return (name:gsub("\\194\\160", " "):lower())', "return (name:lower())"),
     ("classes/Requirements.lua", 'return (name:gsub("\\194\\160", " "):lower())', 'return (name:gsub("\\194\\160", " "))'),
@@ -180,7 +180,8 @@ MUTANTS = [
     ("classes/Requirements.lua", 'local plain = text:gsub("\\226\\128.", " "):gsub("\\194.", " ")', 'local plain = text:gsub("\\194.", " ")'),
     ("classes/Requirements.lua", ':lower():gsub("[%s%p%c]+", " ")', ':lower():gsub("%s+", " ")'),
     ("classes/Requirements.lua", "if title and (title:find(said, 1, true)", "if (title:find(said, 1, true)"),
-    ("classes/Requirements.lua", "if found then achievementsByName, categoryTitles = byName, known end", "achievementsByName, categoryTitles = byName, known"),
+    ("classes/Requirements.lua", "if found then achievementsByName, categoryTitles, achievementIDs = byName, known, ids end",
+     "achievementsByName, categoryTitles, achievementIDs = byName, known, ids"),
     ("classes/Requirements.lua", [   # known titles from the indexed achievements, not from the list
         ("            known[titles[categoryID].folded] = true\n", ""),
         ("                local title = titles[GetAchievementCategory(id)] or {}\n",
@@ -390,6 +391,20 @@ MUTANTS = [
     ('classes/Waypoint.lua', 'GetBestMapForTrackable(DECOR, decorID, ignoreWaypoint)',
      'GetBestMapForTrackable(DECOR, 0, ignoreWaypoint)'),
     ('Core.lua', 'ns.OnShow = ns.Rescan', 'ns.OnShow = search'),
+    # round 10: a vendor row without a place, an earned achievement the index holds, and pins the tenth
+    # review found missing
+    ('classes/Scanner.lua', 'if how == "unconfirmed" and zone == "" then', 'if false then'),
+    ('classes/Scanner.lua', 'if how == "unconfirmed" and zone == "" then',
+     'if how == "unconfirmed" then'),
+    ('classes/Scanner.lua', 'C_Timer.After(0, slice)', 'C_Timer.After(10, slice)'),
+    ('classes/Requirements.lua', '    elseif achievementIDs and achievementIDs[id] then\n', '    elseif false then\n'),
+    ('classes/Requirements.lua', 'earned:RegisterEvent("RECEIVED_ACHIEVEMENT_LIST")\n', ''),
+    ('classes/Requirements.lua', '        self:UnregisterEvent(event)\n', ''),
+    ('classes/Requirements.lua', '    if factionByName then return factionByName end\n', ''),
+    ('classes/Requirements.lua', 'BreakUpLargeNumbers(n)', 'BreakUpLargeNumbers(1)'),
+    ('classes/Requirements.lua', 'CreateFrame("Frame")', 'CreateFrame("Fram")'),
+    ('classes/Requirements.lua', 'return a.zone < b.zone', 'return a.zone > b.zone'),
+    ('views/VendorList.lua', 'ns.Waypoint.Go(vendor, pick.decorID)', 'ns.Waypoint.Go(nil, pick.decorID)'),
 ]
 
 

@@ -88,6 +88,17 @@ test("a vendor the game gives no zone is listed without one", function()
     eq(vendors[1].zone, "", "zone")
 end)
 
+test("an answer the text does not confirm and that has no zone counts as elsewhere: it has no place", function()
+    targets[18] = { VENDOR, 900018 }
+    sellers[900018] = { creatureName = "Decor Z. Tauren" }   -- 12.1.7: a test vendor at 0,0 in no zone
+    targets[19] = { VENDOR, 900019 }
+    sellers[900019] = { creatureName = "Decor Z. Tauren", zoneName = "" }
+    local vendors, stats = add(decor(18), decor(19))
+    eq(#vendors, 0, "not listed")
+    eq(stats.other, 2, "elsewhere")
+    eq(stats.unconfirmed, 0, "no answer taken")
+end)
+
 test("a room in the catalog is no decor", function()
     atJorid(14)
     local room = decor(14)
@@ -226,6 +237,7 @@ test("a large catalog is walked across frames and reported once", function()
     local progress, reports, found, counts = {}, 0
     S.Start(function(done, total) progress[#progress + 1] = done .. "/" .. total end,
             function(v, s) reports, found, counts = reports + 1, v, s end)
+    eq(timers[1].seconds, 0, "the next portion on the next frame")
     runTimers()
     eq(reports, 1, "reports")
     eq(table.concat(progress, " "), "100/250 200/250", "progress after each portion of 100")

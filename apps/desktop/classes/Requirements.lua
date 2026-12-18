@@ -19,8 +19,9 @@ ns.Requirements = Requirements
 local LAST_FACTION_ID = 5000
 
 local factionByName, reactionByLabel
--- read once: [folded name] = { {id, name, category = folded title, words = its words}, ... } and [folded title] = true
-local achievementsByName, categoryTitles
+-- read once: [folded name] = { {id, name, category = folded title, words = its words}, ... }, [folded title] = true
+-- and [id] = true
+local achievementsByName, categoryTitles, achievementIDs
 
 -- A faction name in any letter case and with plain spaces: some texts write a name unlike the list.
 local function factionKey(name)
@@ -81,7 +82,7 @@ end
 -- title of its own category. One name may stand twice, in two categories or for two achievements.
 local function achievementIndex()
     if achievementsByName then return achievementsByName, categoryTitles end
-    local byName, known, titles, seen, found = {}, {}, {}, {}, false
+    local byName, known, titles, seen, ids, found = {}, {}, {}, {}, {}, false
     local categories = GetCategoryList() or {}
     for _, categoryID in ipairs(categories) do
         local title = GetCategoryInfo(categoryID)
@@ -100,6 +101,7 @@ local function achievementIndex()
                 byName[key] = byName[key] or {}
                 local title = titles[GetAchievementCategory(id)] or {}
                 table.insert(byName[key], { id = id, name = name, category = title.folded, words = title.words })
+                ids[id] = true
                 found = true
             end
             id = step(id)
@@ -114,15 +116,24 @@ local function achievementIndex()
             end
         end
     end
-    if found then achievementsByName, categoryTitles = byName, known end   -- an empty answer is asked again
+    if found then achievementsByName, categoryTitles, achievementIDs = byName, known, ids end   -- an empty answer is asked again
     return byName, known
 end
 
--- An achievement earned now may only now show in the window (hidden ones, Feats of Strength),
--- so the next check reads the window again.
+-- An achievement earned now may only now show in the window (hidden ones, Feats of Strength), so the next
+-- check reads the window again. One the index holds already changes nothing, and reading costs a long frame.
+-- The account's achievement list may arrive after the first check: then it is read again, once.
 local earned = CreateFrame("Frame")
 earned:RegisterEvent("ACHIEVEMENT_EARNED")
-earned:SetScript("OnEvent", function() achievementsByName = nil end)
+earned:RegisterEvent("RECEIVED_ACHIEVEMENT_LIST")
+earned:SetScript("OnEvent", function(self, event, id)
+    if event == "RECEIVED_ACHIEVEMENT_LIST" then
+        self:UnregisterEvent(event)
+    elseif achievementIDs and achievementIDs[id] then
+        return
+    end
+    achievementsByName = nil
+end)
 
 function Requirements.Number(n)
     return BreakUpLargeNumbers and BreakUpLargeNumbers(n) or tostring(n)

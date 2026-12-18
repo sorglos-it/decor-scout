@@ -1,7 +1,7 @@
 # Troubleshooting
 
 Not tested in the game yet. If something does not work, type `/hv debug` and send the lines it prints
-together with a description.
+together with a description as an [issue](https://github.com/sorglos-it/housing-vendors/issues).
 
 ## Messages in the status line
 
@@ -10,6 +10,7 @@ together with a description.
 | `Searching the catalog... 40%` | the search runs | wait |
 | `Vendors: 12, missing decor: 154.` | the search is done | nothing |
 | `..., still loading: 30.` | the game has not sent the vendor of 30 decor yet, or sent one the add-on cannot confirm; the add-on searches again by itself, up to 3 times | wait, or press **Search again**. If the number stays, see the vendor lookup in [How it works](how-it-works.md), Known gaps |
+| `Vendors: 0, missing decor: 0, still loading: 30.`, also after **Search again** | the game named no vendor for any decor. It may answer only for decor you track; then the add-on cannot list vendors | send the lines of `/hv debug` |
 | `Unreadable catalog entries: 2.` | 2 catalog entries caused an error and were skipped | `/hv debug` shows the first error; please report it |
 | `Housing is not available in this game version.` | the game lacks the housing catalog or the collection tracking | use World of Warcraft Retail, patch 12.0.5 or later |
 | `The Decor Catalog did not answer. Try again in a moment.` | no answer within 10 seconds | press **Search again** |
