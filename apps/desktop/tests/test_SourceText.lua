@@ -314,3 +314,15 @@ test("of several parts that name the vendor, or else the zone, the first one cou
     eq(#byZone.costs, 1, "the ticket price, by the zone")
     eq(byZone.costs[1].amount, 30, "amount")
 end)
+
+-- as the live text of Filigree Moon Lamp (decor 1861): the vendor's own part names no price
+local PAWDO = source(
+    block(line("Vendor: ", "Ellandrieth"), line("Zone: ", "Amirdrassil"), line("Cost: ", "10" .. CRYSTAL)),
+    block(line("Vendor: ", "Second Chair Pawdo"), line("Zone: ", "Orgrimmar"), line("Zone: ", "Dornogal")))
+
+test("a part without a price is not the vendor's, though it names the vendor: the only priced part counts", function()
+    local offer = ST.Offer(PAWDO, "Second Chair Pawdo", "Orgrimmar")
+    ok(offer.found, "found")
+    eq(#offer.costs, 1, "the only price")
+    eq(offer.costs[1].amount, 10, "amount")
+end)

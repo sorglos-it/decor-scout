@@ -291,6 +291,62 @@ MUTANTS = [
     ('Core.lua', 'if not ns.Scanner.IsAvailable() then', 'if false then'),
     ('views/VendorList.lua', 'if C_ContentTracking.IsTracking(Enum.ContentTrackingType.Decor, item.decorID) then', 'if false then'),
     ('views/VendorList.lua', 'pick = pick or item', 'pick = item'),
+    # round 7: pins the seventh review found missing
+    ('views/VendorList.lua',
+     '        if not item.reason then\n'
+     '            if C_ContentTracking.IsTracking(Enum.ContentTrackingType.Decor, item.decorID) then\n'
+     '                pick = item\n'
+     '                break\n'
+     '            end\n'
+     '            pick = pick or item\n'
+     '        end\n',
+     '        if C_ContentTracking.IsTracking(Enum.ContentTrackingType.Decor, item.decorID) then\n'
+     '            pick = item\n'
+     '            break\n'
+     '        end\n'
+     '        if not item.reason then\n'
+     '            pick = pick or item\n'
+     '        end\n'),
+    ('classes/Requirements.lua', 'UnitSex("player") == 3', 'UnitSex("target") == 3'),
+    ('classes/Requirements.lua', 'return current >= level and "ok" or "low", friend.reaction', 'return current >= level and "ok" or "low"'),
+    ('classes/Requirements.lua', 'return side == need.name and "ok" or "low", side', 'return side == need.name and "ok" or "low"'),
+    ('classes/Requirements.lua', 'return L.UNKNOWN_CURRENCY:format(cost.id), nil', 'return L.UNKNOWN_CURRENCY, nil'),
+    ('classes/Requirements.lua', 'if info and info.name and info.name ~= "" then', 'if info and info.name then'),
+    ('classes/Requirements.lua', 'return info.name, info.iconFileID end', 'return info.name, nil end'),
+    ('classes/Requirements.lua', 'C_Item.GetItemIconByID(cost.id)', 'nil'),
+    ('classes/Requirements.lua',
+     '        for _, item in ipairs(vendor.items) do\n'
+     '            if item.reason then\n'
+     '                vendor.reason = item.reason\n'
+     '                break\n'
+     '            end\n'
+     '        end\n', ''),
+    ('classes/Requirements.lua', '                vendor.reason = item.reason\n                break\n', '                vendor.reason = item.reason\n'),
+    ('classes/Scanner.lua', 'stats.missing = stats.missing + 1', 'stats.missing = stats.missing'),
+    ('classes/Scanner.lua', 'name     = info.name,', 'name     = nil,'),
+    ('classes/Scanner.lua', 'onProgress(done, #results)', 'onProgress(#results, #results)'),
+    ('classes/Scanner.lua', 'local PER_FRAME = 100', 'local PER_FRAME = 10'),
+    ('classes/Waypoint.lua', 'and (spot.waypointText or "") == ""', 'and not spot.waypointText'),
+    ('classes/SourceText.lua',
+     '        if hasPrice then\n'
+     '            priced[#priced + 1] = lines\n'
+     '            if vendorAt and not named then named = { lines = lines, from = vendorAt + 1 } end\n',
+     '        if vendorAt and not named then named = { lines = lines, from = vendorAt + 1 } end\n'
+     '        if hasPrice then\n'
+     '            priced[#priced + 1] = lines\n'),
+    ('Core.lua', 'ns.VendorList.SetVendors(vendors, tracking', 'ns.VendorList.SetVendors({}, tracking'),
+    ('Core.lua',
+     '    ns.Requirements.EvaluateAll(vendors)\n'
+     '    local tracking = C_ContentTracking.GetCollectableSourceTrackingEnabled()\n'
+     '    ns.VendorList.SetVendors(vendors, tracking and L.EMPTY or L.EMPTY_TRACKING)\n',
+     '    local tracking = C_ContentTracking.GetCollectableSourceTrackingEnabled()\n'
+     '    ns.VendorList.SetVendors(vendors, tracking and L.EMPTY or L.EMPTY_TRACKING)\n'
+     '    ns.Requirements.EvaluateAll(vendors)\n'),
+    ('Core.lua', '    ns.VendorList.SetStatus(L.SEARCHING:format(0))\n', ''),
+    ('Core.lua', '    ns.Scanner.Stop()\n', ''),
+    ('Core.lua', 'TomTom and L.YES or L.NO', 'L.NO'),
+    ('Core.lua', 'if s.error then ns.Print', 'if false then ns.Print'),
+    ('Core.lua', 'local tracking = ns.Scanner.IsAvailable() and C_ContentTracking.GetCollectableSourceTrackingEnabled()', 'local tracking = true'),
 ]
 
 

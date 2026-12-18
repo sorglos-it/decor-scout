@@ -148,8 +148,10 @@ end)
 
 test("each decor carries the price read from its source text", function()
     atJorid(9)
-    local vendors = add(decor(9))
+    local vendors, stats = add(decor(9))
     local item = vendors[1].items[1]
+    eq(stats.missing, 1, "missing")
+    eq(item.name, "Decor 9", "name, for the tooltip")
     ok(item.found, "found")
     eq(item.costs[1].amount, 10, "amount")
     eq(item.icon, 109, "icon")
@@ -219,11 +221,12 @@ test("a large catalog is walked across frames and reported once", function()
         results[id] = decor(id)
     end
     searcher(results, true)
-    local progress, reports, found, counts = 0, 0
-    S.Start(function() progress = progress + 1 end, function(v, s) reports, found, counts = reports + 1, v, s end)
+    local progress, reports, found, counts = {}, 0
+    S.Start(function(done, total) progress[#progress + 1] = done .. "/" .. total end,
+            function(v, s) reports, found, counts = reports + 1, v, s end)
     runTimers()
     eq(reports, 1, "reports")
-    ok(progress >= 2, "progress shown")
+    eq(table.concat(progress, " "), "100/250 200/250", "progress after each portion of 100")
     eq(#found, 1, "vendors")
     eq(#found[1].items, 250, "decor")
     eq(counts.entries, 250, "entries")

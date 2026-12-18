@@ -173,6 +173,7 @@ def run_cases(files):
             count = len(fresh().globals().cases)
         except Exception as error:  # a test file that does not even load
             failures.append(f"{label}: {error}")
+            print(f"FAIL  {label}: {error}")
             continue
         for index in range(1, count + 1):
             lua = fresh()

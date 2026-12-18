@@ -35,13 +35,13 @@ C_ContentTracking = {
         mapAsked = mapAsked + 1
         return answers.map[1], answers.map[2]
     end,
-    -- as in the game, only tracked decor is on the map
+    -- as in the game, only tracked decor is on the map; a spot that is no stop on the way has waypointText ""
     GetTrackablesOnMap = function(kind, mapID)
         eq(kind, Enum.ContentTrackingType.Decor, "kind")
         eq(mapID, 2339, "map")
         local list = {}
         for id, spot in pairs(SPOTS) do
-            if tracked[id] then list[#list + 1] = { trackableID = id, x = spot.x, y = spot.y, waypointText = spot.via } end
+            if tracked[id] then list[#list + 1] = { trackableID = id, x = spot.x, y = spot.y, waypointText = spot.via or "" } end
         end
         return answers.listed, list
     end,

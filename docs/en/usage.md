@@ -19,8 +19,8 @@ the add-on cannot confirm, it adds `still loading: 30`.
 
 - Left: the picture of a decor this vendor sells.
 - First line: the vendor's name. Grey when you cannot buy anything there yet.
-- Second line: the zone. When nothing can be bought, the reason instead, in red, for example
-  `Not enough Resonance Crystals: 300 of 750`.
+- Second line: the zone. When nothing can be bought, the reason instead, in red: the one of the first decor
+  in the tooltip, for example `Not enough Resonance Crystals: 300 of 750`.
 - Right: how much of it you can buy now, for example `3 of 5 buyable`.
 
 Vendors where you can buy the most come first. Vendors where you cannot buy anything come last.

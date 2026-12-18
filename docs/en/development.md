@@ -46,7 +46,8 @@ python apps\desktop\tests\run.py
 - the function the TOC names for the add-on button next to the minimap exists.
 
 Then it runs every case in `tests/test_*.lua`, each in a fresh Lua state with `wow-stub.lua` (a small stand-in
-for the game), the add-on files in TOC order and the test file. Lua runs with the C locale, as in the game:
+for the game), the add-on files in TOC order and the test file; a test file that does not even load counts
+as one failure and is printed with its error. Lua runs with the C locale, as in the game:
 bytes above 127 are no letters, spaces or punctuation (Windows would change them in `lower()` and `%s`). Of the window, only what a click does is tested offline.
 
 Faults were planted in a copy of the code, one at a time, and the tests caught every one. `tests/mutate.py`

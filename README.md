@@ -7,7 +7,7 @@
 A World of Warcraft add-on for player housing. It lists the vendors that still sell decor you do not own
 and shows you the way to the one you click: the game's own navigation, and with TomTom also its arrow
 while you are on the vendor's continent.
-Before it sends you there, it checks that you have enough
+Before it sends you there, it checks what the decor's catalog text names: that you have enough
 of the special currencies and items the decor costs, the reputation the vendor asks for and the achievements
 the decor needs; gold is not checked.
 
@@ -35,6 +35,8 @@ the decor needs; gold is not checked.
   an achievement the add-on cannot find or finds several times with only some done, and for Timewalking
   vendors: an add-on cannot see quests by name or which Timewalking runs. Holiday vendors (Feast of Winter Veil,
   Brewfest, Hallow's End) count only while the game's calendar shows their holiday.
+- The add-on knows only what the decor's catalog text names. Some vendors ask for more, for example an
+  achievement the text leaves out; the add-on may then send you to a vendor where you cannot buy yet.
 - Whether a vendor stands there right now (phases, spawns) is known only to the game server.
 - Some vendors stand in a class hall that only one class can enter; the add-on does not know which.
 - Where the other faction has an achievement of the same name in the same category, the add-on checks your
@@ -42,9 +44,10 @@ the decor needs; gold is not checked.
 - A click on a vendor you can buy from turns on the game's own navigation; TomTom adds its arrow while you
   are on the vendor's continent, outside instances. Where the game knows no route, its objective tracker
   says so. A click that sets no waypoint takes the add-on's previous one away.
-- To show the way, the add-on tracks one decor of the vendor, as the catalog's track button does. It shows
-  in the game's objective tracker until another click of the add-on lets go of it or the decor reaches
-  your House Chest; after `/reload` or logout, until you stop tracking it.
+- To show the way, the add-on tracks one decor of the vendor, as the catalog's track button does, or uses
+  one you track already. Decor it tracked shows in the game's objective tracker until another click of the
+  add-on lets go of it or the decor reaches your House Chest; after `/reload` or logout, until you stop
+  tracking it. Decor you tracked yourself stays tracked.
 
 Full documentation: [docs/index.md](docs/index.md)
 

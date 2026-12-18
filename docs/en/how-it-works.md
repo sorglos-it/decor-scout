@@ -21,9 +21,9 @@ The tracking also gives the vendor's name and zone. Decor of the same vendor in 
 
 ## 3. Read the price and the needs
 
-Each decor has a text in the catalog that says how to get it. The add-on reads the first part of that text
-that names the vendor; if no part names it, the first part that names the zone; if neither, the only part
-that has a price. Within that part:
+Each decor has a text in the catalog that says how to get it. Only a part of that text with a price counts:
+the add-on reads the first such part that names the vendor; if none names it, the first that names the
+zone; if neither, the only part that has a price, also when the vendor's own part has none. Within that part:
 
 - **price:** currencies and items with their amount. Gold is skipped.
   Thousands separators of every language are understood (`1.500`, `1,500`, `1 500`).
@@ -70,8 +70,9 @@ A decor can be bought when nothing above is missing. A need the add-on cannot co
 name, a faction line it cannot read, a friendship rank given by name, an achievement it cannot find or finds
 several times with only some done, a quest, a renown rank line, a garrison building, a holiday line, a
 Timewalking vendor, or a calendar that has not loaded or is locked) or a price it cannot read counts as
-missing: the add-on sends you nowhere it could not check. A vendor row is grey when no decor there can be
-bought.
+missing: the add-on sends you nowhere it could not check. What the text does not name, it cannot see (see
+Known gaps). A vendor row is grey when no decor there can be bought; it then names the reason of the first
+decor its tooltip lists.
 
 Faction names are compared without letter case, with a no-break space read as a space. A name the list
 does not know is tried once more without a leading article, as some texts write `The Golden Lotus` or
@@ -122,6 +123,11 @@ ends it.
   Hallow's End` cannot be checked: the calendar does not say how long before. A new holiday currency is
   not known.
 - Whether a vendor stands there right now (phases, quest lines, spawns) is known only to the game server.
+- The add-on knows only what the decor's text names, and some vendors ask for more. For example, the
+  vendors of `Kotmogu Pedestal` and `Kotmogu Orb of Power` also want the achievement `Master of Temple of
+  Kotmogu`, and `Horrific Head of the Horseman` also needs the Headless Horseman defeated through the
+  Group Finder; the texts name neither. The add-on may send you to such a vendor before you can buy there.
+  No catalog or tracking answer of the game names such conditions.
 - When several vendors sell a decor, the game picks the one it leads to when you click. That is the vendor
   the list shows, unless the game changed its choice since the search; the price there may then differ.
 - Class halls: some vendors stand in a hall that only one class can enter. The text does not say which
@@ -139,6 +145,8 @@ ends it.
 - A faction name the text writes in another form than the reputation list cannot be checked, for example
   German `Der Goldene Lotus` against `Goldener Lotus` (1 decor). A leading article from the language file's
   list, followed by a space (`The`, `Les`, `Los`), is understood; a shortened one such as French `l'` is not.
+  A standing written as a phrase cannot be checked either, for example French `relation honorée` for
+  `Honoré` (1 decor).
 - A garrison building need cannot be checked: the add-on does not look into your garrison, so such decor
   gets no waypoint even when you have the building. In the game's data these are 2 decor.
 - The decor the add-on tracked is forgotten at `/reload` and logout: it stays in the objective tracker

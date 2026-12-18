@@ -2,13 +2,16 @@
 -- When the add-on searches, when it searches again by itself, and the slash command.
 local _, ns = ...
 
-searches, toggled, finish, progress, empty, trackingOn = 0, 0, nil, nil, nil, true
+searches, toggled, finish, progress, empty, trackingOn, stopped = 0, 0, nil, nil, nil, true, 0
 local statuses = {}
 ns.Scanner.IsAvailable = function() return true end
 ns.Scanner.Start = function(onProgress, onDone) searches = searches + 1; progress, finish = onProgress, onDone end
-ns.Scanner.Stop = function() end
+ns.Scanner.Stop = function() stopped = stopped + 1 end
 ns.VendorList.SetStatus = function(text) statuses[#statuses + 1] = text end
-ns.VendorList.SetVendors = function(_, text) empty = text end
+ns.VendorList.SetVendors = function(list, text)
+    empty = text
+    handed = list[1] and { name = list[1].name, buyable = list[1].buyable }   -- the first row as the window gets it
+end
 ns.VendorList.Toggle = function() toggled = toggled + 1 end
 C_ContentTracking = { GetCollectableSourceTrackingEnabled = function() return trackingOn end }
 GetCategoryList = function() return {} end   -- no achievements: every achievement need is unchecked
@@ -49,6 +52,7 @@ test("closing drops the waiting search", function()
     ns.OnHide()
     runTimers()
     eq(searches, 1, "searches")
+    eq(stopped, 1, "the catalog walk stops as well")
 end)
 
 test("Search again replaces the waiting search", function()
@@ -165,4 +169,24 @@ test("without housing in the game the status says so and nothing is searched", f
     runTimers()
     eq(searches, 0, "searches")
     eq(statuses[#statuses], "Housing is not available in this game version.", "status")
+end)
+
+test("a search starts at 0%, and the window gets the list checked and in reading order", function()
+    ns.OnShow()
+    eq(statuses[1], "Searching the catalog... 0%", "status at the start")
+    finish({ { name = "Zed", zone = "Dornogal", items = {} }, { name = "Ann", zone = "Dornogal", items = {} } },
+           counts(0))
+    eq(handed.name, "Ann", "in reading order")
+    eq(handed.buyable, 0, "checked before it is shown")
+end)
+
+test("/hv debug says when tracking is off and TomTom is loaded, and names the first error", function()
+    TomTom, trackingOn = {}, false
+    ns.OnShow()
+    local c = counts(0)
+    c.error = "Scanner.lua:54: broken entry"
+    finish({}, c)
+    SlashCmdList.HOUSINGVENDORS("debug")
+    ok(printed[1]:find("Tracking no, TomTom yes.", 1, true), printed[1])
+    eq(printed[3], "|cff1786c5Housing Vendors:|r First error: Scanner.lua:54: broken entry", "the first error")
 end)

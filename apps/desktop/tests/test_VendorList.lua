@@ -44,6 +44,7 @@ test("a click sends to the decor that can be bought, though another one there ca
     local v = vendor()
     v.items[2] = { decorID = 8, name = "Table", costs = { { kind = "currency", id = 3316, amount = 10 } },
                    factions = {}, achievements = {}, unchecked = {}, found = true }
+    tracking[7] = true   -- the player tracks the one that cannot be bought
     ns.VendorList.OnClick(v)
     eq(stops, 0, "not refused")
     eq(sent, 8, "the decor that can be bought")

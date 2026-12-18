@@ -152,8 +152,9 @@ function SourceText.Costs(value)
 end
 
 ---What one vendor asks for a decor, read from the catalog's source text.
----The vendor's block is found by its name; failing that by its zone, and
----failing that it must be the only block with a price.
+---Only a block with a price counts: the first one that names the vendor,
+---failing that the first one that names its zone, failing that the only
+---block with a price, also when the vendor's own block names none.
 ---@param text string|nil     catalog sourceText
 ---@param vendorName string   name from the content tracking
 ---@param zoneName string|nil zone from the content tracking

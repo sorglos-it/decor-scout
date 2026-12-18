@@ -198,6 +198,7 @@ end)
 test("the other side's vendor is blocked, in the client's language too", function()
     eq((R.Faction(need("Alliance", "Friendly"))), "ok", "own side")
     eq((R.Faction(need("Horde", "Friendly"))), "low", "other side")
+    eq(select(2, R.Faction(need("Horde", "Friendly"))), "Alliance", "the player's side, for the tooltip")
     FACTION_ALLIANCE = "Allianz"
     UnitFactionGroup = function() return "Alliance", "Allianz" end   -- the tag first, then the name in the client's language
     eq((R.Faction(need("Allianz", "Freundlich"))), "ok", "own side in German")
@@ -217,6 +218,7 @@ test("friendship ranks: the same name passes, another is unknown", function()
     eq((R.Faction(need("Brann", "Buddy"))), "ok", "same rank")
     eq((R.Faction(need("Brann", "Best Friend"))), "unknown", "other rank")
     eq((R.Faction(need("Brann", "Rank 3"))), "ok", "rank number reached")
+    eq(select(2, R.Faction(need("Brann", "Rank 3"))), "Buddy", "the player's rank, for the tooltip")
     eq((R.Faction(need("Brann", "Rank 4"))), "low", "rank number missed")
 end)
 
@@ -243,7 +245,7 @@ end)
 test("the player's standing is named as the reputation window names it, also in the female form", function()
     FACTION_STANDING_LABEL7_FEMALE = "R\195\169v\195\169r\195\169e"
     eq(select(2, R.Faction(need("Valdrakken Accord", "Honored"))), "Revered", "a male character")
-    UnitSex = function() return 3 end
+    UnitSex = function(unit) return unit == "player" and 3 or nil end
     eq(select(2, R.Faction(need("Valdrakken Accord", "Honored"))), "R\195\169v\195\169r\195\169e", "a female character")
 end)
 
@@ -502,4 +504,21 @@ test("a need that cannot be checked blocks with its own words", function()
     R.Evaluate(v)
     eq(v.buyable, 0, "blocked")
     eq(v.reason, "Quest: Decor Treasure Hunt (cannot be checked)", "reason")
+end)
+
+test("a currency the game has not named yet shows its number, and each price part its icon", function()
+    local unnamed = { kind = "currency", id = 3008, amount = 750 }
+    eq((R.CostInfo(unnamed)), "Currency 3008", "no answer from the game")
+    currencies[3008] = { name = "", quantity = 0, iconFileID = 14 }
+    eq((R.CostInfo(unnamed)), "Currency 3008", "an empty name")
+    eq(select(2, R.CostInfo(crystals(1))), 11, "the currency's icon")
+    eq(select(2, R.CostInfo({ kind = "item", id = 169610, amount = 1 })), 13, "the item's icon")
+end)
+
+test("a vendor where nothing can be bought names the reason its tooltip lists first", function()
+    local v = vendor("V", { item("Zebra Rug", nil, { need("Council of Dornogal", "Renown 10") }),
+                            item("Chair", { tokens(750) }) })
+    R.EvaluateAll({ v })
+    eq(v.items[1].name, "Chair", "the tooltip's first decor")
+    eq(v.reason, "Not enough Tokens: 300 of 750", "its reason")
 end)

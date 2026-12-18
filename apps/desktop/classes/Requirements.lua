@@ -337,6 +337,13 @@ function Requirements.EvaluateAll(vendors)
             if (a.reason == nil) ~= (b.reason == nil) then return a.reason == nil end
             return (a.name or "") < (b.name or "")
         end)
+        -- the row names the reason its tooltip lists first, as a click's chat line does
+        for _, item in ipairs(vendor.items) do
+            if item.reason then
+                vendor.reason = item.reason
+                break
+            end
+        end
     end
     table.sort(vendors, function(a, b)
         if a.buyable ~= b.buyable then return a.buyable > b.buyable end
