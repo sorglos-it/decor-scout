@@ -55,6 +55,13 @@ local function split(text, separator)
     end
 end
 
+-- The blocks of a text, each as its lines; one text joins two blocks with "|n |n".
+local function blocksOf(text)
+    local blocks = split(((text or ""):gsub("|n[ \t]+|n", "|n|n")), "|n|n")
+    for i, block in ipairs(blocks) do blocks[i] = split(block, "|n") end
+    return blocks
+end
+
 local function uncolor(text)
     return (text:gsub("|c%x%x%x%x%x%x%x%x", ""):gsub("|cn[^:]*:", ""):gsub("|r", ""))
 end
@@ -151,6 +158,33 @@ function SourceText.Costs(value)
     end
 end
 
+---The first vendor the text names at one of the places asked for. A block names its vendor in the line
+---above its zones; a vendor may have several, each a line with the same label.
+---@param text string|nil  catalog sourceText
+---@param wanted fun(zone: string): string|nil  the place's name if it is one of those asked for
+---@return string|nil vendorName
+---@return string|nil zoneName  as `wanted` gave it
+function SourceText.SellerAt(text, wanted)
+    for _, lines in ipairs(blocksOf(text)) do
+        local first = parts(lines[1])
+        if not (first and has(first, LOOT_JOURNAL_LEGENDARIES_SOURCE_QUEST)) then   -- a quest's places are no vendor's
+            for i, line in ipairs(lines) do
+                local label, value = parts(line)
+                local zone = wanted(plain(value))
+                if zone then
+                    local above = i - 1
+                    while above > 0 and parts(lines[above]) == label do above = above - 1 end
+                    if above > 0 then
+                        -- 8 Spanish texts put the price's icon in front of the vendor line's label
+                        local _, vendor = parts((lines[above]:gsub("^|T.-|t", "")))
+                        return plain(vendor), zone
+                    end
+                end
+            end
+        end
+    end
+end
+
 ---What one vendor asks for a decor, read from the catalog's source text.
 ---The vendor's block is a block with a price: the first one that names the
 ---vendor, failing that the first one that names its zone, failing that the
@@ -162,10 +196,9 @@ end
 ---                       achievements = { {name, category}, ... }, unchecked = { text, ... },
 ---                       holiday = { ids = {[id] = true}, icons = {[fileID] = true} } or nil }
 function SourceText.Offer(text, vendorName, zoneName)
-    text = (text or ""):gsub("|n[ \t]+|n", "|n|n")   -- one text joins two blocks with "|n |n"
     local named, zoned, priced, general = nil, nil, {}, {}
-    for _, block in ipairs(split(text, "|n|n")) do
-        local lines, hasPrice, vendorAt, zoneAt = split(block, "|n"), false, nil, nil
+    for _, lines in ipairs(blocksOf(text)) do
+        local hasPrice, vendorAt, zoneAt = false, nil, nil
         for i, line in ipairs(lines) do
             local _, value = parts(line)
             if isPrice(value) then

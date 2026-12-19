@@ -11,8 +11,7 @@ import sys
 # Not planted: lower() before the byte strip in fold(), and %s in plain()'s trim. In the game's
 # C locale both behave exactly as the code does, so no test can tell them apart. Nor `if row and
 # not seen[row]` as `if row`: a row already indexed is walked again to no effect. Nor, in the click,
-# the `break` after a decor the player tracks, or `if pick then`: another tracked decor leads to the
-# same vendor, and a vendor with decor to buy always has a pick.
+# the `break` after a decor the player tracks: another tracked decor leads to the same vendor.
 MUTANTS = [
     ("classes/SourceText.lua", "named = { lines = lines, from = vendorAt + 1 }", "named = { lines = lines, from = 1 }"),
     ("classes/SourceText.lua", '[%d%.,%s\\194\\160]', '[%d%.,\\194\\160]'),
@@ -63,7 +62,7 @@ MUTANTS = [
     ("classes/SourceText.lua", "if has(label, LOOT_JOURNAL_LEGENDARIES_SOURCE_QUEST) or has(label, LANDING_PAGE_RENOWN_LABEL)", "if has(label, LOOT_JOURNAL_LEGENDARIES_SOURCE_QUEST)"),
     ("classes/SourceText.lua", 'and label ~= "" and label ~= BLIZZARD_STORE then', 'and label ~= "" then'),
     ("classes/SourceText.lua", 'if plain(value) == "" and label ~= "" and label ~= BLIZZARD_STORE then', "if false then"),
-    ("classes/SourceText.lua", 'text = (text or ""):gsub("|n[ \\t]+|n", "|n|n")', 'text = text or ""'),
+    ("classes/SourceText.lua", '((text or ""):gsub("|n[ \\t]+|n", "|n|n"))', '(text or "")'),
     ("classes/SourceText.lua", "for i in ipairs(lines) do readNeed(lines, i, offer, false) end", "for i in ipairs(lines) do readNeed(lines, i, offer, true) end"),
     ("classes/SourceText.lua", "        for i in ipairs(lines) do readNeed(lines, i, offer, false) end\n", ""),
     ("classes/SourceText.lua", "readNeed(pick.lines, i, offer, i >= pick.from)", "readNeed(pick.lines, i, offer, true)"),
@@ -130,7 +129,7 @@ MUTANTS = [
     ("classes/Requirements.lua", "{ id = id, name = name, category = title.folded, words = title.words }", "{ id = id, category = title.folded, words = title.words }"),
     ("classes/Requirements.lua", "titles[categoryID] = { folded = fold(title), words = words(title) }", "titles[categoryID] = { folded = title, words = words(title) }"),
     ("classes/Waypoint.lua", "        if refused then\n            dropTomTom()\n", "        if refused then\n"),
-    ("classes/Waypoint.lua", "    if state ~= \"ok\" then\n        dropTomTom()\n", "    if state ~= \"ok\" then\n"),
+    ("classes/Waypoint.lua", "    if not x then\n        dropTomTom()\n", "    if not x then\n"),
     ("classes/Waypoint.lua", "    lastTomTom = nil\nend", "end"),
     ("classes/Waypoint.lua", "local function toTomTom(vendor, mapID, x, y)\n    dropTomTom()\n", "local function toTomTom(vendor, mapID, x, y)\n"),
     ("Core.lua", "for _, needs in ipairs({ item.factions, item.achievements, { item.holiday } }) do", "for _, needs in ipairs({ item.factions, { item.holiday } }) do"),
@@ -250,7 +249,7 @@ MUTANTS = [
     ('classes/Requirements.lua', 'C_Calendar.GetDayEvent(offset, now.monthDay, i)', 'C_Calendar.GetDayEvent(0, now.monthDay, i)'),
     ('classes/Requirements.lua', 'C_Calendar.GetDayEvent(offset, now.monthDay, i)', 'C_Calendar.GetDayEvent(offset, 1, i)'),
     ('views/VendorList.lua', 'if vendor.buyable == 0 then', 'if vendor.reason then'),
-    ('views/VendorList.lua', '        if not item.reason then\n            if C_ContentTracking', '        if true then\n            if C_ContentTracking'),
+    ('views/VendorList.lua', 'if not item.reason and not item.moved then', 'if not item.moved then'),
     ('Core.lua', 'SLASH_HOUSINGVENDORS1 = "/hv"', 'SLASH_HOUSINGVENDORS1 = "/hvx"'),
     ('Core.lua', 'SLASH_HOUSINGVENDORS2 = "/housingvendors"', 'SLASH_HOUSINGVENDORS2 = "/housingvendor"'),
     ('Core.lua', 'function HousingVendors_OnCompartmentClick()\n    ns.VendorList.Toggle()\nend', 'function HousingVendors_OnCompartmentClick()\nend'),
@@ -294,7 +293,7 @@ MUTANTS = [
     ('views/VendorList.lua', 'pick = pick or item', 'pick = item'),
     # round 7: pins the seventh review found missing
     ('views/VendorList.lua',
-     '        if not item.reason then\n'
+     '        if not item.reason and not item.moved then\n'
      '            if C_ContentTracking.IsTracking(Enum.ContentTrackingType.Decor, item.decorID) then\n'
      '                pick = item\n'
      '                break\n'
@@ -305,7 +304,7 @@ MUTANTS = [
      '            pick = item\n'
      '            break\n'
      '        end\n'
-     '        if not item.reason then\n'
+     '        if not item.reason and not item.moved then\n'
      '            pick = pick or item\n'
      '        end\n'),
     ('classes/Requirements.lua', 'UnitSex("player") == 3', 'UnitSex("target") == 3'),
@@ -393,9 +392,8 @@ MUTANTS = [
     ('Core.lua', 'ns.OnShow = ns.Rescan', 'ns.OnShow = search'),
     # round 10: a vendor row without a place, an earned achievement the index holds, and pins the tenth
     # review found missing
-    ('classes/Scanner.lua', 'if how == "unconfirmed" and zone == "" then', 'if false then'),
-    ('classes/Scanner.lua', 'if how == "unconfirmed" and zone == "" then',
-     'if how == "unconfirmed" then'),
+    ('classes/Scanner.lua', 'elseif foreign or zone == "" then', 'elseif foreign then'),
+    ('classes/Scanner.lua', 'elseif foreign or zone == "" then', 'elseif true then'),
     ('classes/Scanner.lua', 'C_Timer.After(0, slice)', 'C_Timer.After(10, slice)'),
     ('classes/Requirements.lua', '    elseif achievementIDs and achievementIDs[id] then\n', '    elseif false then\n'),
     ('classes/Requirements.lua', 'earned:RegisterEvent("RECEIVED_ACHIEVEMENT_LIST")\n', ''),
@@ -408,7 +406,8 @@ MUTANTS = [
     # round 11: pins the eleventh review found missing
     ('classes/Requirements.lua', 'self:UnregisterEvent(event)', 'self:UnregisterAllEvents()'),
     ('classes/Requirements.lua', 'elseif achievementIDs and achievementIDs[id] then', 'elseif achievementIDs[id] then'),
-    ('classes/Scanner.lua', 'if how == "unconfirmed" and zone == "" then', 'if how ~= "byTarget" and zone == "" then'),
+    ('classes/Scanner.lua', 'if foreign or how == "unconfirmed" and not zoneSaid then',
+     'if foreign or how ~= "byTarget" and not zoneSaid then'),
     ('classes/Scanner.lua', '{ "SetAutoUpdateOnParamChanges", false }', '{ "SetAutoUpdateOnParamChanges", true }'),
     ('classes/Scanner.lua', '    s:SetResultsUpdatedCallback(onResults)\n', ''),
     ('classes/Requirements.lua', 'return current >= level and "ok" or "low", L.RENOWN:format(current)',
@@ -454,6 +453,59 @@ MUTANTS = [
                    '            if timer then timer:Cancel() end   -- one search can answer twice; keep one waiting search\n'),
                   ('                rescans = rescans + 1   -- a try counts when it runs: a search that answers twice is one try\n',
                    '')], None),
+    # vendors of the player's own faction: which one is listed, and the way there
+    ('classes/Scanner.lua', 'if foreign or how == "unconfirmed" and not zoneSaid then', 'if how == "unconfirmed" and not zoneSaid then'),
+    ('classes/Scanner.lua', 'if foreign or how == "unconfirmed" and not zoneSaid then', 'if foreign or how == "unconfirmed" then'),
+    ('classes/Scanner.lua', 'if foreign or how == "unconfirmed" and not zoneSaid then', 'if foreign then'),
+    ('classes/Scanner.lua', 'elseif foreign or zone == "" then', 'elseif zone == "" then'),
+    ('classes/Scanner.lua', 'name, zone, moved = ownName, ownZone, true', 'name, zone, moved = ownName, zone, true'),
+    ('classes/Scanner.lua', 'name, zone, moved = ownName, ownZone, true', 'name, zone, moved = name, ownZone, true'),
+    ('classes/Scanner.lua', 'name, zone, moved = ownName, ownZone, true', 'name, zone = ownName, ownZone'),
+    ('classes/Scanner.lua', 'moved    = moved, ', 'moved    = false, '),
+    ('classes/Scanner.lua', 'place.side ~= UnitFactionGroup("player")', 'place.side ~= UnitFactionGroup("target")'),
+    ('classes/Scanner.lua', 'local side = UnitFactionGroup("player")', 'local side = UnitFactionGroup("target")'),
+    ('classes/Scanner.lua', 'local zoneSaid = zone ~= "" and (info', 'local zoneSaid = (info'),
+    ('classes/Scanner.lua', ':lower():find(zone:lower(), 1, true)', ':find(zone, 1, true)'),
+    ('classes/Scanner.lua', 'find(zone:lower(), 1, true)', 'find(zone:lower(), 1, false)'),
+    ('classes/Scanner.lua', 'places[name:lower()] = {', 'places[name] = {'),
+    ('classes/Scanner.lua', 'return places[zone:lower()]', 'return places[zone]'),
+    ('classes/Scanner.lua', 'if name then places', 'if true then places'),
+    ('classes/Scanner.lua', 'place and place.side == side and place.name or nil', 'place and place.name or nil'),
+    ('classes/Scanner.lua', 'place and place.side == side and place.name or nil', 'place and place.side == side and zone or nil'),
+    ('classes/Scanner.lua', '    [15524] = "Horde",      -- Razorwind Shores\n', ''),
+    ('classes/Scanner.lua', '[809]   = "Alliance",', '[809]   = "Horde",'),
+    ('classes/SourceText.lua', 'if not (first and has(first, LOOT_JOURNAL_LEGENDARIES_SOURCE_QUEST)) then   -- a quest', 'if true then   -- a quest'),
+    ('classes/SourceText.lua', 'while above > 0 and parts(lines[above]) == label do above = above - 1 end\n', '\n'),
+    ('classes/SourceText.lua', 'while above > 0 and parts', 'while parts'),
+    ('classes/SourceText.lua', 'if above > 0 then\n', 'if true then\n'),
+    ('classes/SourceText.lua', 'parts((lines[above]:gsub("^|T.-|t", "")))', 'parts(lines[above])'),
+    ('classes/SourceText.lua', 'wanted(plain(value))', 'wanted(value)'),
+    ('classes/SourceText.lua', 'return plain(vendor), zone', 'return vendor, zone'),
+    ('classes/Waypoint.lua', 'if zone == vendor.zone and fold(name) == fold(vendor.name) then', 'if fold(name) == fold(vendor.name) then'),
+    ('classes/Waypoint.lua', 'if zone == vendor.zone and fold(name) == fold(vendor.name) then', 'if zone == vendor.zone and name == vendor.name then'),
+    ('classes/Waypoint.lua', 'if zone == vendor.zone and fold(name) == fold(vendor.name) then', 'if zone == vendor.zone then'),
+    ('classes/Waypoint.lua', 'return spot[1], spot[2] / 100, spot[3] / 100', 'return spot[1], spot[2], spot[3]'),
+    ('classes/Waypoint.lua', 'local info = spot and C_HousingCatalog', 'local info = C_HousingCatalog'),
+    ('classes/Waypoint.lua', '        if info then\n            local name, zone', '        if true then\n            local name, zone'),
+    ('classes/Waypoint.lua', 'local side = UnitFactionGroup("player")', 'local side = "Horde"'),
+    ('classes/Waypoint.lua', '{ 81,    Horde = { 2351, 54.1, 59.1 }', '{ 81,    Horde = { 2352, 54.1, 59.1 }'),
+    ('classes/Waypoint.lua', 'if x and map and map ~= mapID then', 'if false then'),
+    ('classes/Waypoint.lua', 'if x and map and map ~= mapID then', 'if map and map ~= mapID then'),
+    ('classes/Waypoint.lua', 'if x and map and map ~= mapID then', 'if x and map ~= mapID then'),
+    ('classes/Waypoint.lua', 'if x and map and map ~= mapID then', 'if x and map then'),
+    ('classes/Waypoint.lua', '    if not x then mapID, x, y = map, mapX, mapY end\n', ''),
+    ('classes/Waypoint.lua', 'if not x then mapID, x, y = map, mapX, mapY end', 'if map then mapID, x, y = map, mapX, mapY end'),
+    ('classes/Waypoint.lua', 'function Waypoint.GoToSpot(vendor)\n    Waypoint.Stop()\n', 'function Waypoint.GoToSpot(vendor)\n'),
+    ('classes/Waypoint.lua', 'function Waypoint.GoToSpot(vendor)\n    Waypoint.Stop()\n',
+     'function Waypoint.GoToSpot(vendor)\n    letGo()\n    dropTomTom()\n'),
+    ('classes/Waypoint.lua', 'elseif TomTom and TomTom.AddWaypoint then', 'elseif TomTom then'),
+    ('classes/Waypoint.lua', 'elseif TomTom and TomTom.AddWaypoint then', 'elseif TomTom.AddWaypoint then'),
+    ('classes/Waypoint.lua', 'place(vendor), x * 100, y * 100', 'place(vendor), x, y'),
+    ('classes/Waypoint.lua', 'ns.Print(L.NOT_SENT:format(place(vendor)))', 'ns.Print(L.GUIDE_SET:format(place(vendor)))'),
+    ('views/VendorList.lua', 'if not item.reason and not item.moved then', 'if not item.reason then'),
+    ('views/VendorList.lua', ' else ns.Waypoint.GoToSpot(vendor) end', ' end'),
+    ('views/VendorList.lua', 'if pick then ns.Waypoint.Go(vendor, pick.decorID) else ns.Waypoint.GoToSpot(vendor) end',
+     'ns.Waypoint.GoToSpot(vendor)'),
 ]
 
 

@@ -39,7 +39,7 @@ C_ContentTracking = {
     -- as in the game, only tracked decor is on the map; a spot that is no stop on the way has waypointText ""
     GetTrackablesOnMap = function(kind, mapID)
         eq(kind, Enum.ContentTrackingType.Decor, "kind")
-        eq(mapID, 2339, "map")
+        eq(mapID, answers.map[2], "map")
         local list = {}
         for id, spot in pairs(SPOTS) do
             if tracked[id] then list[#list + 1] = { trackableID = id, x = spot.x, y = spot.y, waypointText = spot.via or "" } end
@@ -440,4 +440,127 @@ test("a click to decor the player tracks lets go of the decor the add-on tracked
     W.Go(vendor, 5)
     eq(tracked[1], nil, "the add-on's decor is let go")
     eq(tracked[5], true, "the player's stays")
+end)
+
+-- Vendors the list names in place of the game's pick. The add-on finds them by the texts of decor they sell.
+local function part(vendorName, zones)
+    local lines = "|cFFFFD200Vendor: |r" .. vendorName
+    for _, zone in ipairs(zones) do lines = lines .. "|n|cFFFFD200Zone: |r" .. zone end
+    return lines .. "|n|cFFFFD200Cost: |r5|Hcurrency:3363|h|T1:0|t|h"
+end
+local TEXTS = {
+    [81] = part("Gronthul", { "Razorwind Shores" }) .. "|n|n" .. part("\"High Tides\" Ren", { "Founder's Point" }),
+    [1693] = part("Second Chair Pawdo", { "Dornogal", "Stormwind City", "Orgrimmar" }),
+    [9419] = part("Hesta Forlath", { "Founder's Point" }),
+}
+C_HousingCatalog = { GetCatalogEntryInfoByRecordID = function(kind, id)
+    eq(kind, Enum.HousingCatalogEntryType.Decor, "kind")
+    return TEXTS[id] and { sourceText = TEXTS[id] } or nil   -- the catalog may not know a decor
+end }
+local REN = { name = "\"High Tides\" Ren", zone = "Founder's Point" }
+local GRONTHUL = { name = "Gronthul", zone = "Razorwind Shores" }
+
+local function spotOf(waypoint) return ("%d %.3f %.3f"):format(waypoint.mapID, waypoint.x, waypoint.y) end
+
+test("a vendor the game does not name gets its spot from the add-on, on either side", function()
+    withTomTom()
+    W.GoToSpot(REN)
+    eq(spotOf(TomTom.added[1]), "2352 0.624 0.801", "Alliance")
+    eq(TomTom.added[1].options.title, "\"High Tides\" Ren", "title")
+    eq(printed[1], PREFIX .. "Waypoint set: \"High Tides\" Ren (Founder's Point).", "message")
+    UnitFactionGroup = function() return "Horde", "Horde" end
+    W.GoToSpot(GRONTHUL)
+    eq(spotOf(TomTom.added[2]), "2351 0.541 0.591", "Horde")
+    eq(TomTom.removed[1], 1, "in place of the last waypoint")
+    eq(#started, 0, "nothing is tracked: that would lead to the vendor the game names")
+    eq(guided, nil, "nor guided to")
+end)
+
+test("a spot without TomTom, or with a stand-in that takes no waypoints, is said in chat", function()
+    W.GoToSpot(REN)
+    TomTom = {}
+    W.GoToSpot(REN)
+    for i = 1, 2 do eq(printed[i], PREFIX .. "\"High Tides\" Ren (Founder's Point): 62.4, 80.1", "message") end
+end)
+
+test("a vendor whose spot the add-on does not know either gets no waypoint, and the last one is gone", function()
+    withTomTom()
+    W.Go(vendor, 1)
+    W.GoToSpot({ name = "Somebody", zone = "Founder's Point" })
+    eq(#TomTom.added, 1, "no new waypoint")
+    eq(TomTom.removed[1], 1, "the last one is gone")
+    eq(printed[2], PREFIX .. "No waypoint. Somebody (Founder's Point)", "message")
+end)
+
+test("a vendor with a spot in the text's zones but for one side only is none for the other", function()
+    TEXTS[9419] = part("Hesta Forlath", { "Razorwind Shores" })
+    UnitFactionGroup = function() return "Horde", "Horde" end
+    W.GoToSpot({ name = "Hesta Forlath", zone = "Razorwind Shores" })
+    eq(printed[1], PREFIX .. "No waypoint. Hesta Forlath (Razorwind Shores)", "message")
+end)
+
+test("the way to such a vendor ends what the last click started", function()
+    withTomTom()
+    W.Go(vendor, 1)
+    W.GoToSpot(REN)
+    eq(stopped[1], 1, "the decor is let go")
+    eq(guided, nil, "no guidance to the last vendor")
+    eq(TomTom.removed[1], 1, "nor its waypoint")
+    eq(#TomTom.added, 2, "the new one is set")
+end)
+
+test("the retry of an older click does not move the waypoint to such a vendor", function()
+    withTomTom()
+    answers.map = { RESULT.DataPending }
+    W.Go(vendor, 1)
+    answers.map = { RESULT.Success, 2339 }
+    W.GoToSpot(REN)
+    runTimers()
+    eq(#TomTom.added, 1, "one waypoint")
+    eq(TomTom.added[1].options.title, "\"High Tides\" Ren", "to the newer vendor")
+end)
+
+test("the click after such a vendor takes its waypoint away", function()
+    withTomTom()
+    W.GoToSpot(REN)
+    W.Go(vendor, 1)
+    eq(TomTom.removed[1], 1, "removed")
+end)
+
+test("a vendor the game gives no spot for gets the add-on's, when it has one", function()
+    withTomTom()
+    answers.map = { RESULT.Failure }
+    W.Go(REN, 1)
+    eq(spotOf(TomTom.added[1]), "2352 0.624 0.801", "spot")
+    eq(guided, 1, "the game's navigation leads too")
+    eq(printed[1], PREFIX .. "Waypoint set: \"High Tides\" Ren (Founder's Point).", "message")
+    W.Go({ name = "Second Chair Pawdo", zone = "Stormwind City" }, 1)
+    eq(spotOf(TomTom.added[2]), "84 0.561 0.770", "of several places, the one asked for")
+    W.Go({ name = "Second Chair Pawdo", zone = "Dornogal" }, 1)
+    eq(#TomTom.added, 2, "the same vendor in another zone stands elsewhere")
+    eq(printed[3], PREFIX .. "The game leads you to Second Chair Pawdo (Dornogal) if it knows the way.", "message")
+end)
+
+test("a spot on another map than the vendor's is another vendor's: the add-on's own counts, and the game's way ends", function()
+    withTomTom()
+    W.Go(REN, 1)   -- the game gives a spot on map 2339
+    eq(#TomTom.added, 1, "one waypoint")
+    eq(spotOf(TomTom.added[1]), "2352 0.624 0.801", "where the clicked vendor stands")
+    eq(stopped[1], 1, "the decor is let go")
+    eq(guided, nil, "no guidance to the other vendor")
+    eq(#printed, 1, "one message")
+end)
+
+test("the game's spot on the vendor's own map comes before the add-on's", function()
+    withTomTom()
+    answers.map = { RESULT.Success, 2352 }
+    W.Go(REN, 1)
+    eq(spotOf(TomTom.added[1]), "2352 0.500 0.250", "the game's")
+    eq(guided, 1, "guided")
+end)
+
+test("a vendor whose name the texts write in two ways is the same one", function()
+    withTomTom()   -- as French texts do: Shon'ja with either apostrophe, Capitaine and capitaine
+    W.GoToSpot({ name = "\226\128\156High tides\226\128\157 Ren", zone = "Founder's Point" })
+    eq(spotOf(TomTom.added[1]), "2352 0.624 0.801", "spot")
 end)

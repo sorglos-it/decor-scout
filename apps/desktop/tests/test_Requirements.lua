@@ -21,7 +21,6 @@ C_Item = {
 }
 
 FACTION_ALLIANCE, FACTION_HORDE = "Alliance", "Horde"
-UnitFactionGroup = function(unit) if unit == "player" then return "Alliance", "Alliance" end end
 FACTION_STANDING_LABEL5, FACTION_STANDING_LABEL6, FACTION_STANDING_LABEL7 = "Friendly", "Honored", "Revered"
 FACTION_STANDING_LABEL8 = "Exalted"
 

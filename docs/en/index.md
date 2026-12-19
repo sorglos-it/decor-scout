@@ -17,5 +17,6 @@ the text names; see the known gaps in [How it works](how-it-works.md).
 | [Troubleshooting](troubleshooting.md) | every message of the add-on, its cause and what to do |
 | [Development](development.md) | folders, tests, languages, version number, decisions |
 
-**Status:** version 0.0.1.0. Not tested in the game yet; only the offline tests have run.
+**Status:** version 0.0.1.0. In the game, only the list has been seen at work so far; the waypoints are not
+confirmed there yet.
 There are no settings, and the add-on saves no files.

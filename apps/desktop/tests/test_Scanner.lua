@@ -371,3 +371,121 @@ test("searching again reuses the catalog searcher, as Blizzard's own catalog doe
     S.Start(function() end, function() end)
     eq(count, 1, "searchers made")
 end)
+
+-- A decor sold in both housing zones, as the texts write it: one part per zone.
+local function part(vendor, zones, amount)
+    local lines = "|cFFFFD200Vendor: |r" .. vendor
+    for _, zone in ipairs(zones) do lines = lines .. "|n|cFFFFD200Zone: |r" .. zone end
+    return lines .. "|n|cFFFFD200Cost: |r" .. amount .. "|Hcurrency:3363|h|T1:0|t|h"
+end
+local HORDE_PART = part("Gronthul", { "Razorwind Shores" }, 10)
+local ALLIANCE_PART = part("Ren", { "Founder's Point" }, 20)
+
+-- One missing decor with this text, for which the game names this vendor.
+local function sold(id, text, vendor, zone)
+    targets[id] = { VENDOR, 900000 + id }
+    sellers[900000 + id] = { creatureName = vendor, zoneName = zone }
+    local entry = decor(id)
+    entry.sourceText = text
+    return entry
+end
+
+local function playerIs(side)
+    UnitFactionGroup = function(unit) if unit == "player" then return side, "the client's word" end end
+end
+
+test("a vendor in the other faction's housing zone gives way to the one in the player's own", function()
+    local text = HORDE_PART .. "|n|n" .. ALLIANCE_PART
+    local vendors, stats = add(sold(1, text, "Gronthul", "Razorwind Shores"), sold(2, text, "Ren", "Founder's Point"))
+    eq(#vendors, 1, "Alliance: one vendor, whichever the game names")
+    eq(vendors[1].name, "Ren", "Alliance: vendor")
+    eq(vendors[1].zone, "Founder's Point", "Alliance: zone")
+    eq(vendors[1].items[1].costs[1].amount, 20, "Alliance: that vendor's price")
+    eq(vendors[1].items[1].moved, true, "the game would lead to the other one")
+    eq(vendors[1].items[2].moved, false, "the game names this one itself")
+    eq(stats.atVendor, 2, "at vendors")
+    playerIs("Horde")
+    vendors = add(sold(1, text, "Gronthul", "Razorwind Shores"), sold(2, text, "Ren", "Founder's Point"))
+    eq(#vendors, 1, "Horde: one vendor")
+    eq(vendors[1].name, "Gronthul", "Horde: vendor")
+    eq(vendors[1].zone, "Razorwind Shores", "Horde: zone")
+    eq(vendors[1].items[1].moved, false, "the game names this one itself")
+    eq(vendors[1].items[2].moved, true, "the game would lead to the other one")
+end)
+
+test("decor only the other faction's housing zone sells counts as elsewhere", function()
+    local vendors, stats = add(sold(1, HORDE_PART, "Gronthul", "Razorwind Shores"))
+    eq(#vendors, 0, "not listed")
+    eq(stats.other, 1, "elsewhere")
+    eq(stats.byTarget, 0, "no answer taken")
+end)
+
+test("a vendor who stands in both housing zones is listed in the player's own", function()
+    local vendors = add(sold(1, part("Brother Dovetail", { "Razorwind Shores", "Founder's Point" }, 5),
+                             "Brother Dovetail", "Razorwind Shores"))
+    eq(vendors[1].name, "Brother Dovetail", "vendor")
+    eq(vendors[1].zone, "Founder's Point", "zone")
+end)
+
+test("every place of one faction alone is kept from the other", function()
+    local SIDES = {
+        Horde = { "Razorwind Shores", "Orgrimmar", "Warspear", "Zuldazar" },
+        Alliance = { "Founder's Point", "Stormwind City", "Stormshield", "Boralus Harbor", "Tiragarde Sound", "Gates of Ironforge" },
+    }
+    for side in pairs(SIDES) do
+        playerIs(side)
+        for shoppers, zones in pairs(SIDES) do
+            for _, zone in ipairs(zones) do
+                local vendors = add(sold(1, part("Somebody", { zone }, 5), "Somebody", zone))
+                eq(#vendors, shoppers == side and 1 or 0, side .. " player, " .. zone)
+            end
+        end
+    end
+end)
+
+test("a player of neither faction yet gets no vendor of either", function()
+    playerIs("Neutral")
+    local text = HORDE_PART .. "|n|n" .. ALLIANCE_PART
+    eq(#add(sold(1, text, "Gronthul", "Razorwind Shores"), sold(2, text, "Ren", "Founder's Point")), 0, "vendors")
+end)
+
+test("a vendor the text does not name gives way to the one it names in the player's own place", function()
+    local text = HORDE_PART .. "|n|n" .. ALLIANCE_PART
+    local vendors, stats = add(sold(1, text, "T.J. Jinglepocket", "Gates of Ironforge"), sold(2, text, "Test Vendor", ""))
+    eq(#vendors, 1, "vendors")
+    eq(vendors[1].name, "Ren", "vendor")
+    ok(vendors[1].items[1].found, "with a price")
+    eq(vendors[1].items[1].moved, true, "the game would lead to the other one")
+    eq(stats.unconfirmed, 2, "unconfirmed")
+end)
+
+test("a vendor the text does not name stays when the text names none in the player's own place", function()
+    local vendors = add(sold(1, HORDE_PART, "Somebody Else", "Dornogal"))
+    eq(vendors[1].name, "Somebody Else", "vendor")
+    eq(vendors[1].zone, "Dornogal", "zone")
+    eq(vendors[1].items[1].moved, false, "the game's own")
+end)
+
+test("a vendor the text does not name stays when the text names its zone, in any letter case", function()
+    -- as with The Last Architect, or a name the client spells unlike the text
+    local vendors = add(sold(1, part("Jorid", { "Haut-Roc" }, 5) .. "|n|n" .. ALLIANCE_PART, "Jorit", "Haut-Roc"),
+                        sold(2, part("Jorid", { "HAUT-ROC" }, 5) .. "|n|n" .. ALLIANCE_PART, "Jorit", "Haut-Roc"))
+    eq(#vendors, 1, "vendors")
+    eq(vendors[1].name, "Jorit", "vendor")
+    eq(vendors[1].items[1].moved, false, "the game's own")
+    eq(vendors[1].items[1].costs[1].amount, 5, "the price at its zone")
+end)
+
+test("a vendor both factions can reach stays, though the text also names one in the player's own place", function()
+    local vendors = add(sold(1, SOURCE .. "|n|n" .. ALLIANCE_PART, "Jorid", "Dornogal"))
+    eq(vendors[1].name, "Jorid", "vendor")
+    eq(vendors[1].items[1].moved, false, "the game's own")
+end)
+
+test("a place the client does not know, or writes in another letter case, breaks nothing", function()
+    areas = { [16105] = "Cap Fondateur", [15524] = "Rivages de Tranchevent" }
+    local text = part("Gronthul", { "rivages de Tranchevent" }, 10) .. "|n|n" .. part("Ren", { "cap Fondateur" }, 20)
+    local vendors = add(sold(1, text, "Gronthul", "Rivages de Tranchevent"), sold(2, text, "Ren", "Cap Fondateur"))
+    eq(#vendors, 1, "vendors")
+    eq(vendors[1].zone, "Cap Fondateur", "as the game writes it")
+end)

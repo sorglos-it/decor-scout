@@ -15,8 +15,9 @@ many vendors were found and how much decor you are missing there, for example
 `Vendors: 12, missing decor: 154.` If the game has not sent the vendor of some decor yet, or sent one
 the add-on cannot confirm, it adds `still loading: 30`.
 
-**List:** one row per vendor that sells decor you do not own yet. A decor item still in your bags counts
-as not owned until you use it.
+**List:** one row per vendor that sells decor you do not own yet. Decor both housing zones sell is listed at
+the vendor of your faction: in Razorwind Shores for the Horde, in Founder's Point for the Alliance. A decor
+item still in your bags counts as not owned until you use it.
 
 - Left: the picture of a decor this vendor sells.
 - First line: the vendor's name. Grey when no decor there passed every check.
@@ -56,9 +57,12 @@ that moment.
   continent and outside instances (`Waypoint set: Jorid (Dornogal).`); without TomTom the chat says
   `The game leads you to Jorid (Dornogal) if it knows the way.` A new waypoint from this add-on replaces its
   previous one.
-- For this the add-on tracks one decor you can buy there, as a Shift-click in the Decor Catalog does: one
-  you track already if there is one, as it takes no new tracking slot. You see it in the game's objective
-  tracker. A click on another vendor you can buy from lets go of it, a click that
+- For some vendors, mostly in your faction's housing zone, the game would lead to the other faction's vendor.
+  There the add-on tracks nothing: TomTom leads alone, and without TomTom the chat gives the spot on the
+  zone's map, for example `Gronthul (Razorwind Shores): 54.1, 59.1`.
+- For the game's navigation the add-on tracks one decor you can buy there, as a Shift-click in the Decor
+  Catalog does: one you track already if there is one, as it takes no new tracking slot. You see it in the
+  game's objective tracker. A click on another vendor you can buy from lets go of it, a click that
   leads to the same decor keeps it; decor you tracked yourself before the click stays tracked. Decor the
   add-on tracked stays its own, also when you turn that tracking off and on again: its next click lets go
   of it as usual (see [How it works](how-it-works.md)).

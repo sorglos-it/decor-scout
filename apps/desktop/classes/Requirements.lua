@@ -68,6 +68,7 @@ end
 local function fold(text)
     return (text:gsub("\226\128.", ""):gsub("\194.", ""):lower():gsub("[%s%p%c]", ""))
 end
+Requirements.Fold = fold
 
 -- A title by its words, lower-cased, with punctuation as a word break, set between spaces
 -- (" the war within "), so that one title holds another only as whole words: `Berufe` does not hold `Ruf`.

@@ -51,6 +51,12 @@ Enum = {
 }
 
 UnitSex = function(unit) return unit == "player" and 2 or nil end   -- the player's character: 2 male, 3 female
+UnitFactionGroup = function(unit) if unit == "player" then return "Alliance", "Alliance" end end
+-- places by area id (enUS names, 12.1.7)
+areas = { [15524] = "Razorwind Shores", [16105] = "Founder's Point", [1637] = "Orgrimmar", [1519] = "Stormwind City",
+          [7333] = "Warspear", [7332] = "Stormshield", [8499] = "Zuldazar", [8717] = "Boralus Harbor",
+          [8567] = "Tiragarde Sound", [809] = "Gates of Ironforge" }
+C_Map = { GetAreaInfo = function(id) return areas[id] end }
 
 -- The calendar lists `calendarDay` for today, 17 Dec 2026 at noon; nothing listed = not loaded yet.
 calendarDay, calendarOpened = {}, 0

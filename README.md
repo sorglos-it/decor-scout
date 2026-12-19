@@ -30,16 +30,18 @@ the decor needs; gold is not checked.
 
 ## Limits
 
-- Not tested in the game yet; only the offline tests have run. Please report what you see as an
+- In the game, only the list has been seen at work so far; that the waypoints lead to the vendor is not
+  confirmed there yet. Please report what you see as an
   [issue](https://github.com/sorglos-it/housing-vendors/issues), with the lines `/hv debug` prints.
 - Only vendors are listed. Decor from quests, achievements, drops or professions is counted, not shown.
   So is decor the game's collection tracking does not know, even when a vendor sells it: about 230 decor
   in 12.1.7, for example the books of Auditor Balwurz in Dornogal. So is decor the tracking points to a
-  vendor without a place: up to 83 in 12.1.7, for example the decor Mumples sells in Revendreth.
+  vendor without a place: up to 49 in 12.1.7, for example the decor Mumples sells in Revendreth.
 - A decor item still in your bags counts as missing until you use it, as in the game's own catalog.
-- The add-on cannot see which faction a vendor serves; it relies on the game to name one of yours. Decor
-  that only the other faction's vendors sell may count as still loading or elsewhere, or, if the game names
-  such a vendor, lead you into the other faction's territory.
+- In ten places where only one faction shops (the two housing zones, Orgrimmar, Stormwind City and a few
+  more) the add-on lists only vendors of your faction. Elsewhere it cannot see which faction a vendor serves
+  and relies on the game to name one of yours. Decor that only the other faction's vendors sell counts as
+  elsewhere or still loading.
 - Decor whose price or need the add-on cannot check does not count: a vendor gets a waypoint only for
   decor there that passes every check. This holds, for example, for decor that needs a quest, a renown rank
   on a line of its own or a garrison building, for an achievement the add-on cannot find or finds several
@@ -52,11 +54,12 @@ the decor needs; gold is not checked.
   says you lack it although you could buy.
 - Whether a vendor stands there right now (phases, spawns) is known only to the game server.
 - Some vendors stand in a class hall that only one class can enter; the add-on does not know which.
-- Where the other faction has an achievement of the same name in the same category, the add-on checks your
-  faction's. Five decor at Horde vendors in Zuldazar may therefore count for an Alliance character.
 - A click on a vendor you can buy from turns on the game's own navigation; TomTom adds its arrow while you
   are on the vendor's continent, outside instances. Where the game knows no route, its objective tracker
   says so. A click that sets no waypoint takes the add-on's previous one away.
+- For some vendors, mostly in the housing zones, the game would lead to the other faction's vendor instead.
+  There only TomTom leads to yours; without TomTom the chat gives the spot on the zone's map. The add-on
+  brings these spots itself, as of 12.1.7; a patch that moves such a vendor needs a new version.
 - To show the way, the add-on tracks one decor of the vendor, as a Shift-click in the Decor Catalog does,
   or uses one you track already. Decor it tracked shows in the game's objective tracker until another click
   of the add-on lets go of it or the decor reaches your House Chest; after `/reload` or logout, until you

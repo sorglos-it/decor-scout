@@ -1,7 +1,7 @@
 # Troubleshooting
 
-Not tested in the game yet. If something does not work, type `/hv debug` and send the lines it prints
-together with a description as an [issue](https://github.com/sorglos-it/housing-vendors/issues).
+In the game, only the list has been seen at work so far. If something does not work, type `/hv debug` and
+send the lines it prints together with a description as an [issue](https://github.com/sorglos-it/housing-vendors/issues).
 
 ## Messages in the status line
 
@@ -28,8 +28,10 @@ Each line starts with `Housing Vendors:` in blue; the table leaves that out.
 
 | Message | Meaning | What to do |
 | --- | --- | --- |
-| `Waypoint set: Jorid (Dornogal).` | TomTom has the waypoint. The game's own navigation leads too where it knows a route; where it knows none, its objective tracker says `Route unavailable`. TomTom's arrow shows while you are on the vendor's continent and outside instances | follow TomTom's arrow, and the game's when it shows one |
+| `Waypoint set: Jorid (Dornogal).` | TomTom has the waypoint. The game's own navigation leads too where it knows a route, except for a vendor it would not lead to, mostly in your faction's housing zone: there TomTom leads alone. Where it knows no route, its objective tracker says `Route unavailable`. TomTom's arrow shows while you are on the vendor's continent and outside instances | follow TomTom's arrow, and the game's when it shows one |
 | `The game leads you to Jorid (Dornogal) if it knows the way.` | TomTom is not installed, or the game gave no spot for TomTom; the game's own navigation leads where it knows a route. Where it knows none, its objective tracker says `Location unavailable` or `Route unavailable` | follow the game's arrow. If TomTom is installed and this comes for every vendor, please report it |
+| `Gronthul (Razorwind Shores): 54.1, 59.1` | TomTom is not installed, and for what you can buy at this vendor the game would lead to another one, mostly in the other faction's housing zone. So the chat gives the vendor's spot on the zone's map, in percent from the left and from the top | go to that spot, or install TomTom and click again |
+| `No waypoint. Gronthul (Razorwind Shores)` | for what you can buy at this vendor the game would lead to another one, and the add-on does not know where this one stands | look for the vendor in that zone, and please report it |
 | `No waypoint. Not enough Resonance Crystals: 300 of 750` | you clicked a vendor where you cannot buy anything yet. A few decor texts name a higher price than the vendor asks (see Known gaps in [How it works](how-it-works.md)) | collect more of that currency or item, or look at the price at the vendor |
 | `No waypoint. Requires Council of Dornogal: Renown 10` | your reputation is too low | raise it first |
 | `No waypoint. Requires Farmer Fung: Friendly (cannot be checked)` | the add-on cannot compare this reputation need, so it sends you nowhere | check it in your reputation window and go there yourself |

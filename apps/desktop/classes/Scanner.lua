@@ -5,9 +5,9 @@
 --
 -- The catalog searcher answers asynchronously; its result list is then
 -- walked in slices across frames, so the walk does not stall the game.
--- Which vendor sells a decor comes from Blizzard's content tracking;
--- which vendor it names (of which faction, even a test vendor) is the
--- game's choice: see the check of unconfirmed answers in Add().
+-- Which vendor sells a decor comes from Blizzard's content tracking. It
+-- may name one where only the other faction shops, or a test vendor: then
+-- the vendor the decor's text names in the player's own place counts.
 -- ============================================================
 local _, ns = ...
 
@@ -46,6 +46,46 @@ function Scanner.Seller(targetID, decorID, sourceText)
     if unconfirmed then return unconfirmed, "unconfirmed" end
 end
 
+-- Places where only one faction shops, by area id. The game marks the vendors of the two housing zones,
+-- and a few in the other places, for both factions and may name any of them to either (12.1.7).
+local SHOPPERS = {
+    [15524] = "Horde",      -- Razorwind Shores
+    [16105] = "Alliance",   -- Founder's Point
+    [1637]  = "Horde",      -- Orgrimmar
+    [1519]  = "Alliance",   -- Stormwind City
+    [7333]  = "Horde",      -- Warspear
+    [7332]  = "Alliance",   -- Stormshield
+    [8499]  = "Horde",      -- Zuldazar
+    [8717]  = "Alliance",   -- Boralus Harbor
+    [8567]  = "Alliance",   -- Tiragarde Sound
+    [809]   = "Alliance",   -- Gates of Ironforge
+}
+
+local places   -- [name in lower case] = { name = as the game writes it, side = who shops there }, made at first use
+
+-- In any letter case: French texts write some places in lower case.
+local function placeNamed(zone)
+    if not places then
+        places = {}
+        for area, side in pairs(SHOPPERS) do
+            local name = C_Map.GetAreaInfo(area)
+            if name then places[name:lower()] = { name = name, side = side } end
+        end
+    end
+    return places[zone:lower()]
+end
+
+---The vendor a decor's text names where the player's own faction shops.
+---@return string|nil name
+---@return string|nil zone
+function Scanner.OwnSeller(sourceText)
+    local side = UnitFactionGroup("player")
+    return ns.SourceText.SellerAt(sourceText, function(zone)
+        local place = placeNamed(zone)
+        return place and place.side == side and place.name or nil
+    end)
+end
+
 ---Adds one catalog result to the vendor groups and counts what happened to it.
 ---@param entry any        a result of the catalog searcher
 ---@param groups table     [vendor key] = vendor
@@ -76,14 +116,22 @@ function Scanner.Add(entry, groups, vendors, stats)
         stats.loading = stats.loading + 1
         return
     end
-    local name, zone = seller.creatureName, seller.zoneName or ""
-    -- an answer the text does not confirm and that has no zone has no place either: 12.1.7 gives some
-    -- decor only a test vendor at 0,0 in no zone, and its waypoint would lead where nobody stands.
-    -- shortcut: this also drops a real vendor of no zone that the text does not name (2 decor in 12.1.7);
-    -- test the answer's place instead once /hv debug shows what the game gives such vendors.
-    if how == "unconfirmed" and zone == "" then
-        stats.other = stats.other + 1
-        return
+    local name, zone, moved = seller.creatureName, seller.zoneName or "", false
+    local place = placeNamed(zone)
+    local foreign = place ~= nil and place.side ~= UnitFactionGroup("player")
+    local zoneSaid = zone ~= "" and (info.sourceText or ""):lower():find(zone:lower(), 1, true) ~= nil
+    if foreign or how == "unconfirmed" and not zoneSaid then
+        local ownName, ownZone = Scanner.OwnSeller(info.sourceText)
+        if ownName then
+            name, zone, moved = ownName, ownZone, true
+        elseif foreign or zone == "" then
+            -- An answer the text does not confirm and that has no zone has no place either: 12.1.7 gives some
+            -- decor only a test vendor at 0,0 in no zone, and its waypoint would lead where nobody stands.
+            -- shortcut: this also drops a real vendor of no zone that the text does not name (2 decor in 12.1.7);
+            -- test the answer's place instead once /hv debug shows what the game gives such vendors.
+            stats.other = stats.other + 1
+            return
+        end
     end
     stats[how] = stats[how] + 1
 
@@ -100,6 +148,7 @@ function Scanner.Add(entry, groups, vendors, stats)
         name     = info.name,
         icon     = info.iconTexture,
         atlas    = info.iconAtlas,
+        moved    = moved,   -- the game names another vendor for it, so its tracking would lead there
         costs        = offer.costs,
         factions     = offer.factions,
         achievements = offer.achievements,

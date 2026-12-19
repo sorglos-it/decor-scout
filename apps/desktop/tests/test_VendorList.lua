@@ -7,6 +7,7 @@ C_CurrencyInfo = { GetCurrencyInfo = function() return { name = "Crystals", quan
 sent, sentTo, stops = nil, nil, 0
 ns.Waypoint.Go = function(v, decorID) sentTo, sent = v, decorID end
 ns.Waypoint.Stop = function() stops = stops + 1 end
+ns.Waypoint.GoToSpot = function(v) spotted = v end
 local tracking = {}
 C_ContentTracking = {
     IsTracking = function(kind, id)
@@ -94,4 +95,39 @@ test("a click names the reason as it stands at the click, not at the search", fu
     have = 600
     ns.VendorList.OnClick(v)
     eq(printed[1], "|cff1786c5Housing Vendors:|r No waypoint. Not enough Crystals: 600 of 750", "the reason at the click")
+end)
+
+-- decor for which the game names another vendor than the list does: its tracking would lead there
+local function moved(id)
+    local item = table8()
+    item.decorID, item.moved = id, true
+    return item
+end
+
+test("a click goes through decor the game leads to this vendor for, not through decor it leads elsewhere for", function()
+    local v = { name = "Ren", zone = "Founder's Point", items = { moved(1), moved(2), table8() } }
+    tracking[2] = true   -- tracked or not: the game would lead to the other vendor
+    ns.VendorList.OnClick(v)
+    eq(sent, 8, "sent")
+    eq(spotted, nil, "the game knows the way")
+end)
+
+test("a click on a vendor the game leads elsewhere for goes to the add-on's own spot", function()
+    local v = { name = "Ren", zone = "Founder's Point", items = { moved(1), moved(2), table8() } }
+    v.items[3].found = false   -- the only decor the game leads here for cannot be bought
+    tracking[1] = true
+    ns.VendorList.OnClick(v)
+    eq(spotted, v, "to the clicked vendor")
+    eq(sent, nil, "nothing tracked")
+    eq(stops, 0, "not refused")
+end)
+
+test("among several decor the game leads here for, the first one or a tracked one is taken", function()
+    local v = { name = "Ren", zone = "Founder's Point", items = { moved(1), table8(), table8() } }
+    v.items[3].decorID = 9
+    ns.VendorList.OnClick(v)
+    eq(sent, 8, "the first")
+    tracking[9] = true
+    ns.VendorList.OnClick(v)
+    eq(sent, 9, "the tracked one")
 end)

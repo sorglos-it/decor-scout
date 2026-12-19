@@ -349,3 +349,54 @@ test("a coloured line without |r is read as a value, as one live French text wri
         eq(#offer.factions + #offer.achievements + #offer.unchecked, 0, name .. ": no needs")
     end
 end)
+
+-- The places asked for, in any letter case; the answer is written as given here.
+local function at(...)
+    local names = {}
+    for _, name in ipairs({ ... }) do names[name:lower()] = name end
+    return function(zone) return names[zone:lower()] end
+end
+
+test("the vendor at a place is named in the line above its zones", function()
+    local name, zone = ST.SellerAt(TWO_VENDORS, at("Elsewhere"))
+    eq(name, "Other Vendor", "the second part's vendor")
+    eq(zone, "Elsewhere", "its place")
+    local churbro = block(line("Vendor: ", "Churbro"), line("Zone: ", "Boralus Harbor"), line("Zone: ", "Zuldazar"),
+                          line("Cost: ", "300" .. GOLD))
+    name, zone = ST.SellerAt(churbro, at("Zuldazar"))
+    eq(name, "Churbro", "one vendor in two places")
+    eq(zone, "Zuldazar", "the place asked for")
+    local riica = block(line("Achievement: ", "Persistent Defender"), line("Category: ", "Warsong Gulch"),
+                        line("Vendor: ", "Riica"), line("Zone: ", "Stormwind City"), line("Cost: ", "800" .. GOLD))
+    eq((ST.SellerAt(riica, at("Stormwind City"))), "Riica", "below an achievement and its category")
+    eq((ST.SellerAt(source(churbro, TWO_VENDORS), at("Dornogal", "Elsewhere"))), "Jorid", "the first of several")
+end)
+
+test("a place is found in any letter case and given as the game writes it", function()
+    local _, zone = ST.SellerAt(block(line("Vendor: ", "Ren"), line("Zone: ", "cap Fondateur")), at("Cap Fondateur"))
+    eq(zone, "Cap Fondateur", "French texts write it in lower case")
+end)
+
+test("the place of a quest is no vendor's", function()
+    local text = source(block(line("Weekly Quest: ", "Treasure Hunt"), line("Item: ", "Map"), line("Zone: ", "Elsewhere")),
+                        block(line("Vendor: ", "Jorid"), line("Zone: ", "Elsewhere"), line("Cost: ", "5" .. GOLD)))
+    eq((ST.SellerAt(text, at("Elsewhere"))), "Jorid", "the vendor below the quest")
+end)
+
+test("an icon in front of a label hides neither the label nor the vendor, as 8 Spanish texts write it", function()
+    local text = block(GOLD .. line("Vendedor: ", "Devin"), line("Zona: ", "Elsewhere"), line("Coste: ", "100"))
+    eq((ST.SellerAt(text, at("Elsewhere"))), "Devin", "vendor")
+end)
+
+test("colour and spaces around a vendor or a place belong to neither", function()
+    local text = block(line("Vendor: ", "|cFFFFFFFFJorid|r "), line("Zone: ", " |cFFFFFFFFElsewhere|r"))
+    local name, zone = ST.SellerAt(text, at("Elsewhere"))
+    eq(name, "Jorid", "vendor")
+    eq(zone, "Elsewhere", "place")
+end)
+
+test("no vendor at the place, or no text, names nobody", function()
+    eq(ST.SellerAt(TWO_VENDORS, at("Nowhere")), nil, "another place")
+    eq(ST.SellerAt(block(line("Zone: ", "Elsewhere"), line("Zone: ", "Dornogal")), at("Dornogal")), nil, "nothing above the zones")
+    eq(ST.SellerAt(nil, at("Dornogal")), nil, "no text")
+end)
