@@ -489,3 +489,13 @@ test("a place the client does not know, or writes in another letter case, breaks
     eq(#vendors, 1, "vendors")
     eq(vendors[1].zone, "Cap Fondateur", "as the game writes it")
 end)
+
+test("a vendor whose name is written in two ways is one row", function()
+    -- as in French: a moved decor brings the name its text writes, the other one the game's
+    local vendors = add(sold(1, part("Botaniste Boh'an", { "Founder's Point" }, 10), "Botaniste Boh'an", "Founder's Point"),
+                        sold(2, HORDE_PART .. "|n|n" .. part("botaniste Boh\226\128\153an", { "Founder's Point" }, 20),
+                             "Gronthul", "Razorwind Shores"))
+    eq(#vendors, 1, "vendors")
+    eq(#vendors[1].items, 2, "decor")
+    eq(vendors[1].items[2].costs[1].amount, 20, "each with its own text's price")
+end)

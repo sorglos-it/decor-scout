@@ -474,6 +474,7 @@ MUTANTS = [
     ('classes/Scanner.lua', 'place and place.side == side and place.name or nil', 'place and place.side == side and zone or nil'),
     ('classes/Scanner.lua', '    [15524] = "Horde",      -- Razorwind Shores\n', ''),
     ('classes/Scanner.lua', '[809]   = "Alliance",', '[809]   = "Horde",'),
+    ('classes/Scanner.lua', 'ns.Requirements.Fold(name) .. "\\n" .. zone', 'name .. "\\n" .. zone'),
     ('classes/SourceText.lua', 'if not (first and has(first, LOOT_JOURNAL_LEGENDARIES_SOURCE_QUEST)) then   -- a quest', 'if true then   -- a quest'),
     ('classes/SourceText.lua', 'while above > 0 and parts(lines[above]) == label do above = above - 1 end\n', '\n'),
     ('classes/SourceText.lua', 'while above > 0 and parts', 'while parts'),

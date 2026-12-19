@@ -135,7 +135,8 @@ function Scanner.Add(entry, groups, vendors, stats)
     end
     stats[how] = stats[how] + 1
 
-    local key = name .. "\n" .. zone
+    -- folded: the game and the texts may write one name in two ways, such as Botaniste and botaniste
+    local key = ns.Requirements.Fold(name) .. "\n" .. zone
     local vendor = groups[key]
     if not vendor then
         vendor = { name = name, zone = zone, items = {} }
