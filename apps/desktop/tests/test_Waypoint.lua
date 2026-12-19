@@ -518,6 +518,8 @@ test("the retry of an older click does not move the waypoint to such a vendor", 
     runTimers()
     eq(#TomTom.added, 1, "one waypoint")
     eq(TomTom.added[1].options.title, "\"High Tides\" Ren", "to the newer vendor")
+    eq(#TomTom.removed, 0, "and it stays")
+    eq(#printed, 1, "one message")
 end)
 
 test("the click after such a vendor takes its waypoint away", function()
