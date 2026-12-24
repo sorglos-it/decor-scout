@@ -17,6 +17,6 @@ such vendors all the same.
 | [Troubleshooting](troubleshooting.md) | every message of the add-on, its cause and what to do |
 | [Development](development.md) | folders, tests, languages, version number, decisions |
 
-**Status:** version 0.0.1.0. In the game, only the list has been seen at work so far; the waypoints are not
-confirmed there yet.
+**Status:** version 0.0.1.0. The list, what blocks and the way to a vendor have been seen at work in the game,
+with TomTom installed; not every vendor has been visited.
 There are no settings, and the add-on saves no files.

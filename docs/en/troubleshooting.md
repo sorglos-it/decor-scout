@@ -1,7 +1,7 @@
 # Troubleshooting
 
-In the game, only the list has been seen at work so far. If something does not work, type `/hv debug` and
-send the lines it prints together with a description as an [issue](https://github.com/sorglos-it/housing-vendors/issues).
+In the game, not every vendor has been visited yet. If something does not work, type `/hv debug` and send the
+lines it prints together with a description as an [issue](https://github.com/sorglos-it/housing-vendors/issues).
 
 ## Messages in the status line
 

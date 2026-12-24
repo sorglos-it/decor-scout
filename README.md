@@ -30,8 +30,8 @@ checked.
 
 ## Limits
 
-- In the game, only the list has been seen at work so far; that the waypoints lead to the vendor is not
-  confirmed there yet. Please report what you see as an
+- The list, what blocks and the way to a vendor have been seen at work in the game, with TomTom installed.
+  Not every vendor has been visited. Please report a wrong one as an
   [issue](https://github.com/sorglos-it/housing-vendors/issues), with the lines `/hv debug` prints.
 - Only vendors are listed. Decor from quests, achievements, drops or professions is counted, not shown.
   So is decor the game's collection tracking does not know, even when a vendor sells it: about 230 decor

@@ -3,8 +3,8 @@
 Which vendor sells what, where and at what price comes from the game while you play, so it is always current
 and in your language. The add-on brings three lists of its own: ten places where one faction shops alone
 (see 2.), what vendors ask beyond the decor's text (see 4.), and where some vendors of those ten places stand
-(see 5.). In the game, only the list of vendors has been seen at work so far; this page describes what the
-code does.
+(see 5.). In the game, a player has seen the list, what blocks and the way to a vendor at work, but not every
+vendor and every case; this page describes what the code does.
 
 ## 1. Find the decor you are missing
 
@@ -227,6 +227,7 @@ in when the game gives TomTom no spot for one of these vendors, or a spot on ano
   Buying it does not end the tracking either; the game ends it when the decor reaches your House Chest.
 - Currencies: only what the current character holds counts, not what other characters could transfer.
 - Items in the bank count as owned. You may have to fetch them before you buy.
-- That the game gives the vendor's spot once the decor is tracked follows Blizzard's own code; it is not
-  confirmed in the game yet. If TomTom never gets a waypoint and the chat always says
+- That the game gives the vendor's spot once the decor is tracked follows Blizzard's own code. In the game a
+  click did lead to the vendor, but whether TomTom's arrow led or the game's own navigation is not known. If
+  TomTom never gets a waypoint and the chat always says
   `The game leads you to ... if it knows the way.`, please report it.

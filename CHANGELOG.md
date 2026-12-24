@@ -18,4 +18,3 @@
   vendor, only TomTom leads, or the chat gives the spot. A click that sets no waypoint takes the add-on's
   previous one away.
 - Five languages: German, English, Spanish, French, Italian.
-- In the game, only the list has been seen at work so far; the waypoints are not confirmed there yet.
