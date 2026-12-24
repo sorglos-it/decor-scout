@@ -30,37 +30,46 @@ Each line starts with `Housing Vendors:` in blue; the table leaves that out.
 | --- | --- | --- |
 | `Waypoint set: Jorid (Dornogal).` | TomTom has the waypoint. The game's own navigation leads too where it knows a route, except for a vendor it would not lead to, mostly in your faction's housing zone: there TomTom leads alone. Where it knows no route, its objective tracker says `Route unavailable`. TomTom's arrow shows while you are on the vendor's continent and outside instances | follow TomTom's arrow, and the game's when it shows one |
 | `The game leads you to Jorid (Dornogal) if it knows the way.` | TomTom is not installed, or the game gave no spot for TomTom; the game's own navigation leads where it knows a route. Where it knows none, its objective tracker says `Location unavailable` or `Route unavailable` | follow the game's arrow. If TomTom is installed and this comes for every vendor, please report it |
-| `Gronthul (Razorwind Shores): 54.1, 59.1` | TomTom is not installed, and for what you can buy at this vendor the game would lead to another one, mostly in the other faction's housing zone. So the chat gives the vendor's spot on the zone's map, in percent from the left and from the top | go to that spot, or install TomTom and click again |
-| `No waypoint. Gronthul (Razorwind Shores)` | for what you can buy at this vendor the game would lead to another one, and the add-on does not know where this one stands | look for the vendor in that zone, and please report it |
-| `No waypoint. Not enough Resonance Crystals: 300 of 750` | you clicked a vendor where you cannot buy anything yet. A few decor texts name a higher price than the vendor asks (see Known gaps in [How it works](how-it-works.md)) | collect more of that currency or item, or look at the price at the vendor |
-| `No waypoint. Requires Council of Dornogal: Renown 10` | your reputation is too low | raise it first |
-| `No waypoint. Requires Farmer Fung: Friendly (cannot be checked)` | the add-on cannot compare this reputation need, so it sends you nowhere | check it in your reputation window and go there yourself |
-| `No waypoint. Requires achievement: Explorer` | your account does not have this achievement | earn it first |
-| `No waypoint. Requires achievement: Explorer (cannot be checked)` | the add-on did not find this achievement by its name in the category the text names, for example because the achievement window does not show the other faction's achievements, or it found it several times with only some done | look it up in the achievement window and go there yourself |
-| `No waypoint. Requires quest: The Prophet's Final Message` | the vendor sells this decor only after this quest, and the character you play has not done it | do the quest first |
-| `No waypoint. Requires quest: The Prophet's Final Message (done by another of your characters)` | another of your characters has done the quest, this one has not. Players report that vendors then often refuse to sell, although the game calls the quest done for the whole account | log in with the character that did the quest and buy with it |
-| `No waypoint. Requires achievement: Prepared for a Showdown (done by another of your characters)` | every character earns this achievement alone, and this one has not | log in with the character that has it, or earn it with this one |
-| `No waypoint. Only for: Monk` | only a character of this class or race reaches the vendor or may buy there, for example in a class hall | log in with such a character. For `Dracthyr`, Exalted with the Dark Talons (Horde) or the Obsidian Warders (Alliance) does as well |
-| `No waypoint. Only for players who own one already` | this decor came with a promotion, and the vendor sells further copies only | nothing: without the first one you cannot buy it |
-| `No waypoint. Not for: Rogue` | players report that this vendor is gone for characters of this class | log in with a character of another class |
-| `No waypoint. The vendor asks for something more (cannot be checked)` | the vendor has a condition an add-on cannot see, for example a run through the Group Finder | look at the decor at the vendor, its tooltip names the condition |
-| `No waypoint. Quest: ... (cannot be checked)` | a later patch than 12.1.7 brought this decor. Its text names a quest, or a renown rank (`Renown: ...`), and the add-on does not know whether the vendor asks for it | look it up and go there yourself |
-| `No waypoint. Shop (cannot be checked)` | a vendor sells this decor only after you got it from the in-game shop or a promotion | if you have it from there, go there yourself |
-| `No waypoint. Building: Enchanter's Study (cannot be checked)` | the vendor stands in a garrison building, and the add-on does not look into your garrison | if you have that building, go there yourself |
-| `No waypoint. Available to purchase just before Hallow's End (cannot be checked)` | the game's text sells this decor shortly before a holiday; the calendar does not say how long before | go there shortly before the holiday |
-| `No waypoint. Vendor only there during its event` | a holiday vendor, and the game's calendar shows that its holiday does not run now | go there while the holiday runs |
-| `No waypoint. Vendor only there during its event (cannot be checked)` | a Timewalking vendor (Timewarped Badges), a trader of a neighbourhood Endeavor (Community Coupons), one of three decor of the housing zones' holiday vendors whose text names no holiday, or a holiday vendor while the calendar has not loaded, is locked (in a dungeon, raid, battleground or arena, or during a boss fight), or its filter **Holidays** is off | Timewalking, Endeavor: go there while it runs. Holiday: turn on **Holidays** under **Filters** in the game's calendar, then click **Search again** outside an instance |
-| `No waypoint. Price could not be read.` | the add-on did not find the price, so it cannot check it | look at the price in the catalog and go there yourself |
+| `Gronthul (Razorwind Shores): 54.1, 59.1` | TomTom is not installed, and for the decor of this vendor the game would lead to another one, mostly in the other faction's housing zone. So the chat gives the vendor's spot on the zone's map, in percent from the left and from the top | go to that spot, or install TomTom and click again |
+| `No decor here passed every check. Requires Council of Dornogal: Renown 10` | as far as the add-on can tell, you cannot buy anything at the vendor you clicked; the reason after it stands in the next table. The way there comes all the same, in a line of its own | see the next table |
+| `No waypoint. Gronthul (Razorwind Shores)` | for the decor of this vendor the game would lead to another one, and the add-on does not know where this one stands | look for the vendor in that zone, and please report it |
 | `No waypoint. The tracking limit has been reached` | you track 15 collection items (appearances and decor) already; quests and achievements do not count | stop tracking one in the **Collections** part of the objective tracker (Shift-click it) and click again |
 | `No waypoint. This item can't be tracked` | the game will not track this decor | look for the vendor yourself |
 | `/hv opens the list. /hv debug shows what the add-on found.` | you typed an unknown command | use `/hv` or `/hv debug` |
+
+## Why you cannot buy
+
+The first reason stands in red in the vendor's row, and in the chat after `No decor here passed every check.`
+
+| Reason | Meaning | What to do |
+| --- | --- | --- |
+| `Not enough Resonance Crystals: 300 of 750` | you have too little of that currency or item. A few decor texts name a higher price than the vendor asks (see Known gaps in [How it works](how-it-works.md)) | collect more of it, or look at the price at the vendor |
+| `Requires Council of Dornogal: Renown 10` | your reputation is too low | raise it first |
+| `Requires Farmer Fung: Friendly (cannot be checked)` | the add-on cannot compare this reputation need | check it in your reputation window |
+| `Requires achievement: Explorer` | your account does not have this achievement | earn it first |
+| `Requires achievement: Explorer (cannot be checked)` | the add-on did not find this achievement by its name in the category the text names, for example because the achievement window does not show the other faction's achievements, or it found it several times with only some done | look it up in the achievement window |
+| `Requires quest: The Prophet's Final Message` | the vendor sells this decor only after this quest, and the character you play has not done it | do the quest first |
+| `Requires quest: The Prophet's Final Message (done by another of your characters)` | another of your characters has done the quest, this one has not. Players report that vendors then often refuse to sell, although the game calls the quest done for the whole account | log in with the character that did the quest and buy with it |
+| `Requires achievement: Prepared for a Showdown (done by another of your characters)` | every character earns this achievement alone, and this one has not | log in with the character that has it, or earn it with this one |
+| `Requires treasure: Triple-Locked Safebox` or `Requires a Deed of Patronage` | the vendor sells this decor only after the character you play has found this treasure or used such a deed | find the treasure or get the deed first |
+| `Only for: Monk` | only a character of this class or race reaches the vendor or may buy there, for example in a class hall | log in with such a character. For `Dracthyr`, Exalted with the Dark Talons (Horde) or the Obsidian Warders (Alliance) does as well |
+| `Only for players who own one already` | this decor came with a promotion, and the vendor sells further copies only | nothing: without the first one you cannot buy it |
+| `Not for: Rogue` | players report that this vendor is gone for characters of this class | log in with a character of another class |
+| `The vendor asks for something more (cannot be checked)` | the vendor has a condition an add-on cannot see, for example a run through the Group Finder | look at the decor at the vendor, its tooltip names the condition |
+| `Quest: ... (cannot be checked)` | a later patch than 12.1.7 brought this decor. Its text names a quest, or a renown rank (`Renown: ...`), and the add-on does not know whether the vendor asks for it | look at the decor at the vendor |
+| `Shop (cannot be checked)` | a vendor sells this decor only after you got it from the in-game shop or a promotion | if you have it from there, buy it at the vendor |
+| `Building: Enchanter's Study (cannot be checked)` | the vendor stands in a garrison building, and the add-on does not look into your garrison | if you have that building, go there |
+| `Available to purchase just before Hallow's End (cannot be checked)` | the game's text sells this decor shortly before a holiday; the calendar does not say how long before | go there shortly before the holiday |
+| `Vendor only there during its event` | a holiday vendor, and the game's calendar shows that its holiday does not run now | go there while the holiday runs |
+| `Vendor only there during its event (cannot be checked)` | a Timewalking vendor (Timewarped Badges), a trader of a neighbourhood Endeavor (Community Coupons), one of three decor of the housing zones' holiday vendors whose text names no holiday, or a holiday vendor while the calendar has not loaded, is locked (in a dungeon, raid, battleground or arena, or during a boss fight), or its filter **Holidays** is off | Timewalking, Endeavor: go there while it runs. Holiday: turn on **Holidays** under **Filters** in the game's calendar, then click **Search again** outside an instance |
+| `Price could not be read.` | the add-on did not find the price, so it cannot check it | look at the price in the catalog |
 
 ## Marks in the tooltip
 
 | Mark | Meaning |
 | --- | --- |
-| `Price could not be read.` | the add-on did not find the price for this vendor in the decor's text, so it sends you nowhere for this decor |
-| `(cannot be checked)` | a need the add-on cannot compare (reputation, an achievement it cannot find or finds several times, a quest or renown rank only the text names, a garrison building, a holiday or shop line, a Timewalking or Endeavor vendor, a calendar it cannot read or that hides holidays), so it sends you nowhere for this decor |
+| `Price could not be read.` | the add-on did not find the price for this vendor in the decor's text, so the decor does not count as buyable |
+| `(cannot be checked)` | a need the add-on cannot compare (reputation, an achievement it cannot find or finds several times, a quest or renown rank only the text names, a garrison building, a holiday or shop line, a Timewalking or Endeavor vendor, a calendar it cannot read or that hides holidays), so the decor does not count as buyable |
 | `(done by another of your characters)` | this character has not done the quest or earned the achievement, and the vendor may refuse to sell to it |
 | red `300/750` | you have 300 of the 750 needed |
 | `Item 12345`, `Currency 3008` or `Requires quest: 37322` instead of a name | the game has not sent the name yet. Hover the row again; the red reason in the list follows after **Search again** |

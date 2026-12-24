@@ -37,7 +37,8 @@ Hover a row to see:
 - the decor you are missing there (up to 12; the rest is counted as `and 8 more`), decor you can buy first,
 - next to each decor its price: `750` and the currency icon. In red as `300/750` when you have too little,
 - below a decor its needs: quests, achievements, reputation and class green when you meet them, red when not,
-  grey with `(cannot be checked)` when the add-on cannot compare them; such decor gets no waypoint.
+  grey with `(cannot be checked)` when the add-on cannot compare them; such decor does not count
+  as buyable.
   Examples: `Requires quest: The Prophet's Final Message`, `Only for: Monk`,
   `Requires Council of Dornogal: Renown 10 (you: Renown 7)`, `Requires achievement: Explorer`.
   When only another of your characters has done a quest, the line adds `(done by another of your characters)`
@@ -47,36 +48,37 @@ Hover a row to see:
   Endeavors, and a quest or renown rank that only the decor's text names. A holiday vendor is green while its
   holiday runs, red when it does not, and grey when the calendar cannot tell (see
   [Troubleshooting](troubleshooting.md)),
-- `Price could not be read.` in grey when the add-on could not find the price. Such decor gets no waypoint,
-- at the bottom `Click to set a waypoint.`, or `No decor here passed every check.` in red.
+- `Price could not be read.` in grey when the add-on could not find the price. Such decor does not count as
+  buyable,
+- at the bottom `Click to set a waypoint.`, and above it, in red, `No decor here passed every check.` when you
+  cannot buy anything there.
 
 Gold is never checked and never shown.
 
 ## Set a waypoint
 
 Click a row. The add-on checks your currencies, items, quests, reputation, achievements and holidays again at
-that moment.
+that moment and leads you to the vendor, whether you can buy there or not.
 
-- If you can buy at least one decor there, the game's own navigation leads you to the vendor, also across
-  continents, where the game knows a route. With TomTom you also get its arrow while you are on the vendor's
-  continent and outside instances (`Waypoint set: Jorid (Dornogal).`); without TomTom the chat says
+- The game's own navigation leads you to the vendor, also across continents, where the game knows a route.
+  With TomTom you also get its arrow while you are on the vendor's continent and outside instances
+  (`Waypoint set: Jorid (Dornogal).`); without TomTom the chat says
   `The game leads you to Jorid (Dornogal) if it knows the way.` A new waypoint from this add-on replaces its
   previous one.
+- If you cannot buy anything there, the chat says so first and names what blocks, for example
+  `No decor here passed every check. Requires Council of Dornogal: Renown 10`. Decor whose price or need the
+  add-on cannot check does not count as buyable (see [Troubleshooting](troubleshooting.md)).
 - For some vendors, mostly in your faction's housing zone, the game would lead to the other faction's vendor.
   There the add-on tracks nothing: TomTom leads alone, and without TomTom the chat gives the spot on the
   zone's map, for example `Gronthul (Razorwind Shores): 54.1, 59.1`.
-- For the game's navigation the add-on tracks one decor you can buy there, as a Shift-click in the Decor
-  Catalog does: one you track already if there is one, as it takes no new tracking slot. You see it in the
-  game's objective tracker. A click on another vendor you can buy from lets go of it, a click that
-  leads to the same decor keeps it; decor you tracked yourself before the click stays tracked. Decor the
-  add-on tracked stays its own, also when you turn that tracking off and on again: its next click lets go
+- For the game's navigation the add-on tracks one decor of the vendor, as a Shift-click in the Decor Catalog
+  does: one you track already if there is one, as it takes no new tracking slot, otherwise one you can buy
+  before one you cannot. You see it in the game's objective tracker. A click on another vendor lets go of it, a
+  click that leads to the same decor keeps it; decor you tracked yourself before the click stays tracked. Decor
+  the add-on tracked stays its own, also when you turn that tracking off and on again: its next click lets go
   of it as usual (see [How it works](how-it-works.md)).
-- If you cannot buy anything there, you get no waypoint, and the add-on takes its previous one away. The
-  chat says why, for example
-  `No waypoint. Requires Council of Dornogal: Renown 10` or `No waypoint. Requires quest: The Prophet's Final Message`.
-  Decor whose price or need the add-on cannot check does not count.
-- If the game will not track the decor, the chat says so, for example
-  `No waypoint. The tracking limit has been reached`.
+- If the game will not track the decor, you get no waypoint, and the add-on takes its previous one away. The
+  chat says why, for example `No waypoint. The tracking limit has been reached`.
 
 ## When the list is searched
 

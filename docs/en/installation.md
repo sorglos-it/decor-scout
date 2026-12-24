@@ -4,7 +4,8 @@
 
 - World of Warcraft **Retail**, patch 12.0.5 or later (interface numbers 120005 to 120107 are declared).
 - Optional: the add-on **TomTom**. With it you also get TomTom's arrow to the vendor while you are on
-  its continent and outside instances; the game's own navigation leads either way, where it knows a route.
+  its continent and outside instances; the game's own navigation leads to most vendors either way, where it
+  knows a route.
 
 ## Install with the script
 

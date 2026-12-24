@@ -4,14 +4,15 @@
 
 - First version: a window lists the vendors that sell decor you do not own yet.
 - Checks the special currencies and items the decor costs and the quests, achievements, reputation and class
-  its vendor asks for, when you click and before it sets a waypoint; gold is not checked. What the decor's
+  its vendor asks for, at every search and again at every click; gold is not checked. What the decor's
   catalog text leaves out comes from a list in the add-on, made from the game's data of 12.1.7. A quest counts
   only when this character has done it; the list says when only another of your characters has.
-- Holiday vendors count only while the game's calendar shows their holiday. What it cannot check gets no
-  waypoint, for example decor from a garrison building or the in-game shop, an achievement it cannot find or
+- Holiday vendors count only while the game's calendar shows their holiday. What it cannot check does not count
+  as buyable, for example decor from a garrison building or the in-game shop, an achievement it cannot find or
   finds several times with only some done, and the vendors of Timewalking and of neighbourhood Endeavors.
 - Lists only vendors of your own faction in the two housing zones, in Orgrimmar, Stormwind City and six more
   places where only one faction shops.
+- A click leads to every vendor of the list. Where nothing can be bought yet, the chat says what is missing.
 - A click tracks one decor of the vendor, or uses one you track already, and turns the game's own navigation
   to it; with TomTom it also sets a TomTom waypoint there. Where the game would lead to the other faction's
   vendor, only TomTom leads, or the chat gives the spot. A click that sets no waypoint takes the add-on's

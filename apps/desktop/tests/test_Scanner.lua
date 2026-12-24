@@ -531,3 +531,14 @@ test("a vendor whose name is written in two ways is one row", function()
     eq(#vendors[1].items, 2, "decor")
     eq(vendors[1].items[2].costs[1].amount, 20, "each with its own text's price")
 end)
+
+test("an entry whose text cannot be read leaves no row without decor", function()
+    atJorid(1)
+    ns.SourceText.Offer = function() error("broken text") end
+    searcher({ decor(1) }, true)
+    local found, counts
+    S.Start(function() end, function(vendors, stats) found, counts = vendors, stats end)
+    runTimers()
+    eq(counts.failed, 1, "counted as unreadable")
+    eq(#found, 0, "no row: a click on it would have no decor and no reason")
+end)

@@ -3,10 +3,11 @@
 Housing Vendors is an add-on for World of Warcraft Retail. It shows which vendors still sell decor
 (furniture and other items for your house) that you do not own yet, and it points you to them.
 
-Before it sends you to a vendor, it checks that you have enough of the special currencies and items the
+It also says whether you can buy there: it checks that you have enough of the special currencies and items the
 decor costs and that you meet what the vendor asks: quests, achievements, reputation, your class, and for
 holiday vendors that their holiday runs. Gold is not checked. What it cannot check, such as a Timewalking
-vendor, gets no waypoint; see the known gaps in [How it works](how-it-works.md).
+vendor, does not count as buyable; see the known gaps in [How it works](how-it-works.md). It points you to
+such vendors all the same.
 
 | Page | What you find there |
 | --- | --- |

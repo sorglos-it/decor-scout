@@ -7,7 +7,7 @@
 -- player's standing, renown or friendship rank, an achievement need with the
 -- account's achievements, a holiday vendor with the game's calendar.
 -- A need that cannot be checked, or a price that cannot be read, blocks
--- too: the add-on sends the player nowhere it could not check.
+-- too: the add-on calls nothing buyable that it could not check.
 -- ============================================================
 local _, ns = ...
 local L = ns.L

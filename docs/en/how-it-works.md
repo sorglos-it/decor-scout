@@ -79,7 +79,7 @@ category, quest, renown and faction, so they read alike in every language. No wo
 garrison building label in every language, so the add-on's language files hold it; in a client language
 the add-on does not translate, such a line is not read.
 
-If no part fits, the price stays unread, and the decor gets no waypoint.
+If no part fits, the price stays unread, and the decor does not count as buyable.
 
 ## 4. Check whether you can buy it
 
@@ -112,8 +112,8 @@ A decor can be bought when nothing above is missing. A need the add-on cannot co
 name, a faction line it cannot read, a friendship rank given by name that is not your current rank while
 you are below the top rank, an achievement it cannot find or finds several times with only some done, the
 last row of the table, or a calendar that has not loaded, is locked or hides holidays) or a price it cannot
-read counts as missing: the add-on sends you nowhere it could not check. A vendor row is grey when no decor
-there passed every check; it then names the reason of the first decor its tooltip lists.
+read counts as missing: the add-on calls nothing buyable that it could not check. A vendor row is grey when no
+decor there passed every check; it then names the reason of the first decor its tooltip lists.
 
 Faction names are compared without letter case, with a no-break space read as a space. A name the list
 does not know is tried once more without a leading article, as some texts write `The Golden Lotus` or
@@ -123,21 +123,22 @@ each; otherwise it cannot be checked. The achievements are read at the first che
 one the list did not show, and once more when the game sends your account's achievement list.
 
 When you click a vendor, the check runs again with your current currencies, items, quests, reputation,
-achievements and holidays. If nothing there can be bought then, the add-on sets no waypoint and takes its
-previous one away, so no arrow leads where the chat says no.
+achievements and holidays. If nothing there can be bought then, the chat says so with the first reason, and the
+click leads you to the vendor all the same.
 
 ## 5. Set the waypoint
 
 Blizzard's own map pins and objective tracker ask for a vendor's spot only while the decor is tracked.
-So a click tracks one decor you can buy there, as a Shift-click in the Decor Catalog does; it then shows in the
+So a click tracks one decor of the vendor, as a Shift-click in the Decor Catalog does; it then shows in the
 game's objective tracker. A decor of the vendor you track already comes first: it takes no new tracking slot,
-and the game tracks at most 15 collectables at once.
+and the game tracks at most 15 collectables at once. Otherwise it is the first the tooltip lists, so one you
+can buy comes before one you cannot.
 The click also turns the game's own navigation to it, which leads across continents and through portals
 where the game knows a route; where it knows none, its objective tracker says so.
 With TomTom, the add-on asks for the vendor's map and the spot of that decor on it, and gives both to
 TomTom. If the answer is still on its way, it asks again up to 6 times, every half second. A spot on the
-way, such as a portal, is not given to TomTom. A click on another vendor you can buy from lets go of the decor
-the add-on tracked for the last one, and of its TomTom waypoint; a click that leads to the same decor keeps it.
+way, such as a portal, is not given to TomTom. A click on another vendor lets go of the decor the add-on
+tracked for the last one, and of its TomTom waypoint; a click that leads to the same decor keeps it.
 A click that sets no waypoint lets go of both as well, and ends the game's navigation the add-on turned on;
 navigation you turned on yourself stays. Decor you tracked yourself stays tracked. One exception: the
 add-on remembers what it turned on at its last click, not who turned it on last. If you turn that tracking
@@ -145,7 +146,7 @@ or navigation off and on again, the add-on's next click that leads to other deco
 ends it.
 
 For some decor the list shows another vendor than the one the game names (see 2.), and tracking it would lead
-to the game's. So a click uses decor for which the game names the clicked vendor, if you can buy any there.
+to the game's. So a click uses decor for which the game names the clicked vendor.
 If there is none, the add-on tracks nothing and gives TomTom the vendor's spot from its own list; without
 TomTom, the chat shows that spot, for example `Gronthul (Razorwind Shores): 54.1, 59.1`. The list also steps
 in when the game gives TomTom no spot for one of these vendors, or a spot on another map.
@@ -172,14 +173,14 @@ in when the game gives TomTom no spot for one of these vendors, or a spot on ano
 - The add-on's list holds one entry per decor, not per vendor. `Bolt Chair` and `Nightborne Lantern` need a
   quest at Second Chair Pawdo, and another vendor sells them without it. The add-on asks for the quest at both.
 - Timewalking vendors and Endeavor traders: the add-on cannot see which Timewalking or which neighbourhood
-  Endeavor runs, so their decor gets no waypoint. Whether some of the traders stand there all year is not
-  known.
+  Endeavor runs, so their decor does not count as buyable. Whether some of the traders stand there all year is
+  not known.
 - Decor with a `Shop` line (40) is sold by a vendor only after you bought it in the in-game shop or got it from
-  a promotion. The add-on cannot see that, so it gets no waypoint. Another 64 decor came with promotions, a
-  chess set and cuddly toys; their vendors sell further copies only, so they get none either.
+  a promotion. The add-on cannot see that, so it does not count as buyable. Another 64 decor came with
+  promotions, a chess set and cuddly toys; their vendors sell further copies only, so they do not count either.
 - The holiday vendors of the housing zones, Holly Twinklebright and Jolli Maxiboom, have three decor whose text
-  names no holiday, for example the `Traditional Brewfest Stein`. When they are sold is not known, so they get no
-  waypoint.
+  names no holiday, for example the `Traditional Brewfest Stein`. When they are sold is not known, so they do not
+  count as buyable.
 - Holiday vendors are checked against the game's calendar. It loads when the window opens, so right after
   login they may show as `cannot be checked` until you click **Search again**. In dungeons, raids,
   battlegrounds and arenas, and during boss fights, the calendar is locked, and they cannot be checked
@@ -190,9 +191,9 @@ in when the game gives TomTom no spot for one of these vendors, or a spot on ano
 - Whether a vendor stands there right now (phases, quest lines, spawns) is known only to the game server.
 - The add-on's list of what vendors ask is that of 12.1.7; it comes from data about the game, not from a visit
   to each vendor. Decor a later patch brings is read from its text alone until a new version of the add-on, so
-  it may send you to a vendor before you can buy there. If a vendor refuses you, please report the decor. Three
+  it may call decor buyable before you can buy it. If a vendor refuses you such decor, please report it. Three
   decor ask for something an add-on cannot see, for example the `Horrific Head of the Horseman`, which needs
-  the Headless Horseman defeated through the Group Finder; they get no waypoint.
+  the Headless Horseman defeated through the Group Finder; they do not count as buyable.
 - Some texts name a higher price than the vendor asks. In the game's data (12.1.7) this is the Honor at
   Riica and Joruh, the War Resources at Caspian and the Echoes of Ny'alotha at MOTHER. The add-on then says
   you lack it although you could buy there.
@@ -202,8 +203,10 @@ in when the game gives TomTom no spot for one of these vendors, or a spot on ano
 - The spots in the add-on's own list are those of 12.1.7. If a patch moves such a vendor, the waypoint leads
   to the old spot; if it brings a new one the game does not lead you to, the chat says `No waypoint.` with
   the vendor's name and zone. Please report both.
+- For 20 decor of the housing zones the text calls the vendor `Cursed Keepsake`, and so may the list. The Last
+  Architect sells them, and the click leads there.
 - Val'zuun in the Underbelly of Dalaran does not count for a rogue: players report that he is gone for rogues,
-  probably once their class quests have gone far enough. A rogue who still sees him gets no waypoint either.
+  probably once their class quests have gone far enough. To a rogue who still sees him the add-on says no, too.
   The game's data still names a second vendor for his 17 decor, Domelius of a past event. If the list shows
   Domelius, go to Val'zuun.
 - An achievement the add-on cannot find by its name cannot be checked. In the game's data (12.1.7) this is
@@ -218,7 +221,7 @@ in when the game gives TomTom no spot for one of these vendors, or a spot on ano
   A standing written as a phrase or as a wrong word cannot be checked either, for example French
   `relation honorée` for `Honoré`, or `Gilnéas - Région` for `Révéré` (1 decor each).
 - A garrison building need cannot be checked: the add-on does not look into your garrison, so such decor
-  gets no waypoint even when you have the building. In the game's data these are 2 decor.
+  does not count as buyable even when you have the building. In the game's data these are 2 decor.
 - The decor the add-on tracked is forgotten at `/reload` and logout: it stays in the objective tracker
   until you stop tracking it, and a click that sets no waypoint does not end the game's navigation to it.
   Buying it does not end the tracking either; the game ends it when the decor reaches your House Chest.

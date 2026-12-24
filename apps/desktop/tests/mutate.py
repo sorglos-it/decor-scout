@@ -161,7 +161,7 @@ MUTANTS = [
     ("classes/Waypoint.lua", "    letGo()\n    dropTomTom()\nend", "    dropTomTom()\nend"),
     ("classes/Waypoint.lua", "    letGo()\n    dropTomTom()\nend", "    letGo()\nend"),
     ("classes/Waypoint.lua", "    letGo()\n    if C_ContentTracking.IsTracking(DECOR, decorID) then return end", "    if C_ContentTracking.IsTracking(DECOR, decorID) then return end"),
-    ("views/VendorList.lua", "        ns.Waypoint.Stop()   -- no arrow may still lead where the chat says no\n", ""),
+    ("views/VendorList.lua", 'if vendor.buyable == 0 then ns.Print(L.TIP_BLOCKED .. " " .. vendor.reason) end', ""),
     # third review round
     ("classes/Waypoint.lua", "if kind ~= DECOR or id ~= decorID then ourGuide = decorID end", "ourGuide = decorID"),
     ("classes/Waypoint.lua", "if kind ~= DECOR or id ~= decorID then ourGuide = decorID end", ""),
@@ -252,8 +252,8 @@ MUTANTS = [
     ('classes/Requirements.lua', 'local _, side = UnitFactionGroup("player")', 'local side = UnitFactionGroup("player")'),
     ('classes/Requirements.lua', 'C_Calendar.GetDayEvent(offset, now.monthDay, i)', 'C_Calendar.GetDayEvent(0, now.monthDay, i)'),
     ('classes/Requirements.lua', 'C_Calendar.GetDayEvent(offset, now.monthDay, i)', 'C_Calendar.GetDayEvent(offset, 1, i)'),
-    ('views/VendorList.lua', 'if vendor.buyable == 0 then', 'if vendor.reason then'),
-    ('views/VendorList.lua', 'if not item.reason and not item.moved then', 'if not item.moved then'),
+    ('views/VendorList.lua', 'if vendor.buyable == 0 then ns.Print(', 'if vendor.reason then ns.Print('),
+    ('views/VendorList.lua', 'if not item.moved then', 'if not item.reason and not item.moved then'),
     ('Core.lua', 'SLASH_HOUSINGVENDORS1 = "/hv"', 'SLASH_HOUSINGVENDORS1 = "/hvx"'),
     ('Core.lua', 'SLASH_HOUSINGVENDORS2 = "/housingvendors"', 'SLASH_HOUSINGVENDORS2 = "/housingvendor"'),
     ('Core.lua', 'function HousingVendors_OnCompartmentClick()\n    ns.VendorList.Toggle()\nend', 'function HousingVendors_OnCompartmentClick()\nend'),
@@ -297,7 +297,7 @@ MUTANTS = [
     ('views/VendorList.lua', 'pick = pick or item', 'pick = item'),
     # round 7: pins the seventh review found missing
     ('views/VendorList.lua',
-     '        if not item.reason and not item.moved then\n'
+     '        if not item.moved then\n'
      '            if C_ContentTracking.IsTracking(Enum.ContentTrackingType.Decor, item.decorID) then\n'
      '                pick = item\n'
      '                break\n'
@@ -308,7 +308,7 @@ MUTANTS = [
      '            pick = item\n'
      '            break\n'
      '        end\n'
-     '        if not item.reason and not item.moved then\n'
+     '        if not item.moved then\n'
      '            pick = pick or item\n'
      '        end\n'),
     ('classes/Requirements.lua', 'UnitSex("player") == 3', 'UnitSex("target") == 3'),
@@ -507,7 +507,7 @@ MUTANTS = [
     ('classes/Waypoint.lua', 'elseif TomTom and TomTom.AddWaypoint then', 'elseif TomTom.AddWaypoint then'),
     ('classes/Waypoint.lua', 'place(vendor), x * 100, y * 100', 'place(vendor), x, y'),
     ('classes/Waypoint.lua', 'ns.Print(L.NOT_SENT:format(place(vendor)))', 'ns.Print(L.GUIDE_SET:format(place(vendor)))'),
-    ('views/VendorList.lua', 'if not item.reason and not item.moved then', 'if not item.reason then'),
+    ('views/VendorList.lua', 'if not item.moved then', 'if true then'),
     ('views/VendorList.lua', ' else ns.Waypoint.GoToSpot(vendor) end', ' end'),
     ('views/VendorList.lua', 'if pick then ns.Waypoint.Go(vendor, pick.decorID) else ns.Waypoint.GoToSpot(vendor) end',
      'ns.Waypoint.GoToSpot(vendor)'),
@@ -565,6 +565,10 @@ MUTANTS = [
     ("classes/Scanner.lua", 'elseif foreign or zone == "" or needs and needs[1] and needs[1][1] == "class" then', 'elseif foreign or zone == "" or needs and needs[1][1] == "class" then'),
     ("classes/VendorNeeds.lua", '[8240] = { { "quest", 37322 } },', '[8240] = {},'),
     ("classes/VendorNeeds.lua", '[1269] = 6546,', '[1269] = "x",'),
+    # a click leads there though nothing can be bought
+    ("views/VendorList.lua", '" " .. vendor.reason) end', '" " .. vendor.reason) return end'),
+    ("views/VendorList.lua", 'ns.Print(L.TIP_BLOCKED .. " " .. vendor.reason)', "ns.Print(L.TIP_BLOCKED)"),
+    ("views/VendorList.lua", 'ns.Print(L.TIP_BLOCKED .. " " .. vendor.reason)', "ns.Print(vendor.reason)"),
 ]
 
 

@@ -137,6 +137,11 @@ function Scanner.Add(entry, groups, vendors, stats)
     end
     stats[how] = stats[how] + 1
 
+    -- before the row: an entry that cannot be read must not leave one without decor
+    local offer = ns.SourceText.Offer(info.sourceText, name, zone, needs ~= nil)
+    needs = needs or {}
+    for _, need in ipairs(needs) do ns.Requirements.VendorNeed(need) end   -- asks the game for its quest's name in time
+
     -- folded: the game and the texts may write one name in two ways, such as Botaniste and botaniste
     local key = ns.Requirements.Fold(name) .. "\n" .. zone
     local vendor = groups[key]
@@ -145,9 +150,6 @@ function Scanner.Add(entry, groups, vendors, stats)
         groups[key] = vendor
         vendors[#vendors + 1] = vendor
     end
-    local offer = ns.SourceText.Offer(info.sourceText, name, zone, needs ~= nil)
-    needs = needs or {}
-    for _, need in ipairs(needs) do ns.Requirements.VendorNeed(need) end   -- asks the game for its quest's name in time
     vendor.items[#vendor.items + 1] = {
         decorID  = decorID,
         name     = info.name,

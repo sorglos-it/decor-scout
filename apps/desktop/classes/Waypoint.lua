@@ -30,6 +30,7 @@ local SPOTS = {
     { 520,   Horde = { 2351, 40.8, 73.1 }, Alliance = { 2352, 53.5, 40.9 } },   -- "Yen" Malone / Trevor Grenner
     { 721,   Horde = { 2351, 68.3, 75.5 }, Alliance = { 2352, 58.3, 61.7 } },   -- Lonomia / Klasa
     { 986,   Horde = { 2351, 53.5, 58.5 }, Alliance = { 2352, 52.2, 37.8 } },   -- Lefton Farrer / Argan Hammerfist
+    { 1430,  Horde = { 2351, 53.7, 57.4 }, Alliance = { 2352, 52.7, 37.5 } },   -- Cursed Keepsake, in the game The Last Architect
     { 1436,  Horde = { 2351, 54.1, 59.0 }, Alliance = { 2352, 61.6, 79.0 } },   -- Shon'ja / "Len" Splinthoof
     { 1693,  Horde = { 85, 52.9, 89.0 }, Alliance = { 84, 56.1, 77.0 } },   -- Second Chair Pawdo
     { 2453,  Horde = { 2351, 54.4, 56.1 }, Alliance = { 2352, 53.0, 38.0 } },   -- Brother Dovetail
@@ -55,6 +56,7 @@ local SPOTS = {
     { 768,   Horde = { 85, 58.6, 50.3 } },   -- Lonalo
     { 3880,  Horde = { 85, 38.8, 71.9 } },   -- Joruh
     { 4402,  Alliance = { 84, 67.8, 73.1 } },   -- Captain Lancy Revshon
+    { 9242,  Horde = { 85, 50.0, 58.4 } },   -- Stone Guard Nargol
     { 9419,  Alliance = { 2352, 53.0, 38.2 } },   -- Hesta Forlath
     { 10339, Alliance = { 2352, 52.8, 37.8 } },   -- Pascal-K1N6
     { 16227, Horde = { 2351, 54.2, 56.2 } },   -- Harlowe Marl
@@ -208,7 +210,7 @@ function Waypoint.GoToSpot(vendor)
     end
 end
 
----A click that sends nowhere: nothing of the previous click leads on, and its retry stops.
+---Nothing of the previous click leads on, and its retry stops.
 function Waypoint.Stop()
     clicks = clicks + 1
     letGo()
