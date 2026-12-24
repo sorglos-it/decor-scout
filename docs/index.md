@@ -1,4 +1,4 @@
-# Housing Vendors: documentation
+# Missing Decor Vendors: documentation
 
 - [English](en/index.md)
 

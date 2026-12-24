@@ -17,6 +17,8 @@
 | `apps/desktop/lang/` | texts in English, German, French, Italian and Spanish |
 | `apps/desktop/tests/` | offline tests and `mutate.py`, which plants faults; not copied into the game |
 | `tools/install.ps1` | copies the add-on into the game |
+| `tools/icons/logo.py` | draws `assets/logo.png`, the picture of the project page (needs `python -m pip install pillow`) |
+| `docs/curseforge.md` | the text of the project page on CurseForge, in five languages |
 
 ## Tests
 
@@ -68,8 +70,38 @@ French `vous`, Italian `tu`, Spanish `tú`. The tests stop on a missing key or a
 
 ## Version number
 
-Four parts, `0.0.1.0`. A new feature counts up the third part. `VERSION` and `## Version` in the TOC must be
-equal; the tests check it.
+Four parts, `0.1.0.0`. A release counts up the second part, a new feature the third, a build the fourth; the
+parts to the right start at 0 again. `VERSION` and `## Version` in the TOC must be equal; the tests check it.
+
+## Release on CurseForge
+
+1. Count up the version, write it into `CHANGELOG.md` and run the tests.
+2. Build the ZIP from the repository folder. It holds the folder `housing-vendors` with the add-on and the
+   licence:
+
+   ```powershell
+   New-Item -ItemType Directory -Force dist | Out-Null
+   powershell -ExecutionPolicy Bypass -File .\tools\install.ps1 -AddOns dist
+   Copy-Item LICENSE dist\housing-vendors
+   python -m zipfile -c "dist\Missing-Decor-Vendors-v$(Get-Content apps\desktop\VERSION).zip" dist\housing-vendors
+   ```
+
+3. Upload it on the project's page under **Files**. CurseForge checks every file before players get it.
+
+What the project page holds:
+
+| Field | Value |
+| --- | --- |
+| Name | Missing Decor Vendors |
+| Summary | Find the vendors that sell the housing decor you are still missing, see if you can buy it, and get a waypoint to them. |
+| Description | all of `docs/curseforge.md`, as Markdown |
+| Main category, further category | Housing, Map & Minimap |
+| Licence | MIT |
+| Logo | `assets/logo.png` |
+| Game version of the file | 12.1.7 |
+| Release type of the file | Release |
+| Related project of the file | TomTom, optional dependency |
+| Changelog of the file | First release. Erste Veröffentlichung. Première version publiée. Prima versione pubblicata. Primera versión publicada. |
 
 ## Decisions
 
@@ -83,6 +115,7 @@ equal; the tests check it.
 | a vendor in a place where only the other faction shops gives way to the one the decor's text names in the player's own; without one the decor counts as elsewhere | reported from the game: the list mixed the vendors of Razorwind Shores and Founder's Point. In 12.1.7 nearly all vendor rows of both zones (`CollectableSourceVendor`) are marked for both factions, so the game may name any of them to either. The ten places are known by their area id, their names come from the game (`C_Map.GetAreaInfo`). Checked on the 12.1.7 data for both factions in five languages, with every vendor the game may name for every decor: none in a place of the other faction is listed. `C_Housing.DoesFactionMatchNeighborhood` does not help: it asks for a neighbourhood, not for a vendor or a zone |
 | the same way out for a vendor neither the text nor one of its zones confirms | the data names visitors and test vendors for some decor of the housing zones, such as T.J. Jinglepocket in Gates of Ironforge. Where the text names the vendor's zone, the game's vendor stays: some names differ only in spelling, and `The Last Architect` sells what the text calls `Cursed Keepsake` |
 | the way to such a vendor comes from `SPOTS` in `Waypoint.lua`, without tracking | tracking the decor leads to the vendor the game names. The spots are the positions in `CollectableSourceVendorSparse` of 12.1.7, turned into map percent with `UiMapAssignment`; five vendors have no row there, theirs are from Wowhead. Of the other 61 spots, 52 lie within 1 percent of the one Wowhead shows; 9 could not be compared. A line holds a decor, not a name: the decor's text names the vendor in every language. Checked for both factions in five languages: every such vendor gets the spot of its row. The texts call The Last Architect `Cursed Keepsake`. Price: a patch that moves such a vendor or brings a new one needs a new line |
+| the add-on is called Missing Decor Vendors and opens with `/mdv`; its folder and this repository stay `housing-vendors` | CurseForge already has a Housing Vendor, which opens with `/hv`. CurseForge wants names that stand apart, and with two add-ons on one command the game picks either. The folder clashes with nobody. Price: the game's error messages show the folder, not the name |
 | gold is not checked | wish of the user; gold is rarely the limit |
 | a need or price that cannot be checked counts as missing | when in doubt, the safer side: the list says no, and the player can still go and look |
 | a click leads to every vendor of the list, also where nothing can be bought; the chat then names the first reason | wish of the user, who also did not want a sentence that says so; the row and the tooltip name what is missing before the click. Checked on the 12.1.7 data for both factions in five languages: no vendor the list may show is without a way |
@@ -114,8 +147,8 @@ equal; the tests check it.
 | the chat says the game leads "if it knows the way" | the add-on does not ask the game whether it knows a route: `C_ContentTracking.IsNavigable` is untested in game. Where it knows none, the game's objective tracker says so |
 | an answer the text does not confirm and that has no zone counts as elsewhere, unless the text names a vendor in a place of the player's faction | in 12.1.7 the data lists five vendors of no zone for 83 decor, a test vendor (`Decor Z. Tauren`) as the only one for 19 of them; listed, they would lead where nobody stands. For 34 the text names a vendor in each housing zone. Price: a real vendor of no zone whose decor's text names another one is left out too (2 decor in 12.1.7, if the game picks that vendor), and so are the other 30 decor, which a vendor with a place sells too, when the game answers with the vendor of no place and the lookup by the decor's own number does not name the other one |
 | a search reads 100 catalog entries per frame; the achievement list is read in one frame | measured offline on the 12.1.7 data: 6 to 14 ms of Lua per frame for about 27 frames, and once a session 80 to 130 ms for the achievement list. Spreading the list over frames would need a second walk beside the catalog's; one known long frame is the smaller risk |
-| the vendor lookup tries two numbers; when the decor's text names neither vendor, only the answer to the tracking's number counts | the game does not document which one it expects; the decor's text decides. The decor's own number may belong to another collectable, whose vendor the list would show. Drop the other once `/hv debug` shows the answer in game |
+| the vendor lookup tries two numbers; when the decor's text names neither vendor, only the answer to the tracking's number counts | the game does not document which one it expects; the decor's text decides. The decor's own number may belong to another collectable, whose vendor the list would show. Drop the other once `/mdv debug` shows the answer in game |
 
 ## Debugging in the game
 
-`/hv debug` prints the counters of the last search; see [Troubleshooting](troubleshooting.md).
+`/mdv debug` prints the counters of the last search; see [Troubleshooting](troubleshooting.md).

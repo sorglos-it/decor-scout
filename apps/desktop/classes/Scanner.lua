@@ -30,7 +30,7 @@ end
 -- shortcut: the API names its argument only "collectableEntryID", so both IDs at hand are
 -- tried and the answer whose vendor the decor's own source text names wins. When the text names
 -- neither, only the target's answer stands: the decor's own number may be another collectable's.
--- Once /hv debug shows in game which one answers, drop the other.
+-- Once /mdv debug shows in game which one answers, drop the other.
 ---@return table|nil seller  VendorTrackingInfo
 ---@return string|nil how    "byTarget", "byDecor" or "unconfirmed"
 function Scanner.Seller(targetID, decorID, sourceText)
@@ -130,7 +130,7 @@ function Scanner.Add(entry, groups, vendors, stats)
             -- decor only a test vendor at 0,0 in no zone, and its waypoint would lead where nobody stands.
             -- Four decor of a class hall it gives a vendor in another class's hall as well.
             -- shortcut: this also drops a real vendor of no zone that the text does not name (2 decor in 12.1.7);
-            -- test the answer's place instead once /hv debug shows what the game gives such vendors.
+            -- test the answer's place instead once /mdv debug shows what the game gives such vendors.
             stats.other = stats.other + 1
             return
         end

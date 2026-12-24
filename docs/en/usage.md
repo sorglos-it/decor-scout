@@ -2,9 +2,9 @@
 
 ## Open and close
 
-- Type `/hv` (or `/housingvendors`) in the chat, or click **Housing Vendors** in the add-on menu next to the
-  minimap.
-- Close it with `Esc`, with the X in the corner, or with `/hv` again.
+- Type `/mdv` (or `/missingdecor`) in the chat, or click **Missing Decor Vendors** in the add-on menu next to
+  the minimap.
+- Close it with `Esc`, with the X in the corner, or with `/mdv` again.
 - Drag the window by its frame to move it. It stays there until you log out or type `/reload`; then it
   opens in the middle again.
 
@@ -96,6 +96,6 @@ open the window again or press **Search again**. When the window is closed, the 
 
 | Command | What it does |
 | --- | --- |
-| `/hv` or `/housingvendors` | opens or closes the window |
-| `/hv debug` | prints what the add-on found, for error reports (see [Troubleshooting](troubleshooting.md)) |
-| `/hv` with anything else | prints a short help |
+| `/mdv` or `/missingdecor` | opens or closes the window |
+| `/mdv debug` | prints what the add-on found, for error reports (see [Troubleshooting](troubleshooting.md)) |
+| `/mdv` with anything else | prints a short help |

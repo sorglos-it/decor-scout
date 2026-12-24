@@ -97,9 +97,9 @@ local function debugLines()
     if s.error then ns.Print(L.DEBUG_ERROR:format(s.error)) end
 end
 
-SLASH_HOUSINGVENDORS1 = "/hv"
-SLASH_HOUSINGVENDORS2 = "/housingvendors"
-SlashCmdList.HOUSINGVENDORS = function(input)
+SLASH_MISSINGDECORVENDORS1 = "/mdv"
+SLASH_MISSINGDECORVENDORS2 = "/missingdecor"
+SlashCmdList.MISSINGDECORVENDORS = function(input)
     local command = strtrim(input or ""):lower()
     if command == "" then
         ns.VendorList.Toggle()
@@ -111,6 +111,6 @@ SlashCmdList.HOUSINGVENDORS = function(input)
 end
 
 -- the add-on button next to the minimap (TOC: AddonCompartmentFunc)
-function HousingVendors_OnCompartmentClick()
+function MissingDecorVendors_OnCompartmentClick()
     ns.VendorList.Toggle()
 end

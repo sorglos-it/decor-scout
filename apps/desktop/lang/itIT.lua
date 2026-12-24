@@ -39,7 +39,7 @@ ns.AddTexts({
     WAYPOINT_SET     = "Punto di destinazione impostato: %s.",
     GUIDE_SET        = "Il gioco ti guida fino a %s, se conosce la strada.",
     NOT_SENT         = "Nessun punto di destinazione. %s",
-    HELP             = "/hv apre l'elenco. /hv debug mostra cosa ha trovato l'addon.",
+    HELP             = "/mdv apre l'elenco. /mdv debug mostra cosa ha trovato l'add-on.",
     DEBUG            = "Catalogo %d, mancanti %d, presso mercanti %d, altrove %d, in caricamento %d, illeggibili %d. Mercanti %d, prezzo illeggibile %d, requisiti non verificati %d. Tracciamento %s, TomTom %s.",
     DEBUG_LOOKUP     = "Ricerca mercanti: %d tramite obiettivo, %d tramite decorazione, %d non confermati.",
     DEBUG_ERROR      = "Primo errore: %s",

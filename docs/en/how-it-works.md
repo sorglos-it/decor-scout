@@ -156,7 +156,7 @@ in when the game gives TomTom no spot for one of these vendors, or a spot on ano
 - The game does not document which number its vendor lookup expects. The add-on tries two, the number the
   game's tracking gives and the decor's own, and keeps the answer whose vendor name appears in the decor's
   text. If the text names neither vendor (for example `Draenor World Vendors`), it keeps the tracking's
-  answer, unless the text names a vendor in a place of your faction (see 2.), and `/hv debug` counts it as
+  answer, unless the text names a vendor in a place of your faction (see 2.), and `/mdv debug` counts it as
   unconfirmed. An answer without a zone then counts as elsewhere, as a waypoint there would lead where
   nobody stands: the game's data (12.1.7) lists five vendors of no place for 83 decor. For 34 of them the
   text names a vendor in each housing zone, so they are listed there. For 19 the tracking names a test
@@ -164,7 +164,7 @@ in when the game gives TomTom no spot for one of these vendors, or a spot on ano
   other 30 are sold by Botanist Taania or the Stolen Royal Vendorbot too; when the game answers with the
   vendor of no place, they count as elsewhere unless the lookup by the decor's own number names the other
   one. The decor's own number alone is not trusted, as another collectable may have the same
-  number: without the tracking's answer, such decor counts as still loading. `/hv debug` shows which way
+  number: without the tracking's answer, such decor counts as still loading. `/mdv debug` shows which way
   worked.
 - Quests done by another character: the game marks most of these quests as done for the whole account, and
   its quest window then says `Warband completed`. Players report vendors that refuse to sell all the same, and

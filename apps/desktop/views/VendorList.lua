@@ -121,7 +121,7 @@ local function initRow(row, vendor)
 end
 
 local function create()
-    frame = CreateFrame("Frame", "HousingVendorsFrame", UIParent, "ButtonFrameTemplate")
+    frame = CreateFrame("Frame", "MissingDecorVendorsFrame", UIParent, "ButtonFrameTemplate")
     frame:Hide()
     ButtonFrameTemplate_HidePortrait(frame)
     frame:SetTitle(L.TITLE)

@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.1.0.0 (2026-12-24)
+
+- First release.
+- New name **Missing Decor Vendors** and new command `/mdv` (or `/missingdecor`): another add-on, Housing
+  Vendor, already opens with `/hv`, and two add-ons with one command get in each other's way.
+
 ## 0.0.1.0 (2026-12-17)
 
 - First version: a window lists the vendors that sell decor you do not own yet.

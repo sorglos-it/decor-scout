@@ -1,6 +1,6 @@
 # Troubleshooting
 
-In the game, not every vendor has been visited yet. If something does not work, type `/hv debug` and send the
+In the game, not every vendor has been visited yet. If something does not work, type `/mdv debug` and send the
 lines it prints together with a description as an [issue](https://github.com/sorglos-it/housing-vendors/issues).
 
 ## Messages in the status line
@@ -10,8 +10,8 @@ lines it prints together with a description as an [issue](https://github.com/sor
 | `Searching the catalog... 40%` | the search runs | wait |
 | `Vendors: 12, missing decor: 154.` | the search is done | nothing |
 | `..., still loading: 30.` | the game has not sent the vendor of 30 decor yet, or sent one the add-on cannot confirm; the add-on searches again by itself, up to 3 times | wait, or press **Search again**. If the number stays, see the vendor lookup in [How it works](how-it-works.md), Known gaps |
-| `Vendors: 0, missing decor: 0, still loading: 30.`, also after **Search again** | the game named no vendor for any decor. It may answer only for decor you track; then the add-on cannot list vendors | send the lines of `/hv debug` |
-| `Unreadable catalog entries: 2.` | 2 catalog entries caused an error and were skipped | `/hv debug` shows the first error; please report it |
+| `Vendors: 0, missing decor: 0, still loading: 30.`, also after **Search again** | the game named no vendor for any decor. It may answer only for decor you track; then the add-on cannot list vendors | send the lines of `/mdv debug` |
+| `Unreadable catalog entries: 2.` | 2 catalog entries caused an error and were skipped | `/mdv debug` shows the first error; please report it |
 | `Housing is not available in this game version.` | the game lacks the housing catalog or the collection tracking | use World of Warcraft Retail, patch 12.0.5 or later |
 | `The Decor Catalog did not answer. Try again in a moment.` | no answer within 10 seconds | press **Search again** |
 
@@ -24,7 +24,7 @@ lines it prints together with a description as an [issue](https://github.com/sor
 
 ## Messages in the chat
 
-Each line starts with `Housing Vendors:` in blue; the table leaves that out.
+Each line starts with `Missing Decor Vendors:` in blue; the table leaves that out.
 
 | Message | Meaning | What to do |
 | --- | --- | --- |
@@ -35,7 +35,7 @@ Each line starts with `Housing Vendors:` in blue; the table leaves that out.
 | `No waypoint. Gronthul (Razorwind Shores)` | for the decor of this vendor the game would lead to another one, and the add-on does not know where this one stands | look for the vendor in that zone, and please report it |
 | `No waypoint. The tracking limit has been reached` | you track 15 collection items (appearances and decor) already; quests and achievements do not count | stop tracking one in the **Collections** part of the objective tracker (Shift-click it) and click again |
 | `No waypoint. This item can't be tracked` | the game will not track this decor | look for the vendor yourself |
-| `/hv opens the list. /hv debug shows what the add-on found.` | you typed an unknown command | use `/hv` or `/hv debug` |
+| `/mdv opens the list. /mdv debug shows what the add-on found.` | you typed an unknown command | use `/mdv` or `/mdv debug` |
 
 ## Why you cannot buy
 
@@ -74,9 +74,9 @@ The first reason stands in red in the vendor's row, and after a click in the cha
 | red `300/750` | you have 300 of the 750 needed |
 | `Item 12345`, `Currency 3008` or `Requires quest: 37322` instead of a name | the game has not sent the name yet. Hover the row again; the red reason in the list follows after **Search again** |
 
-## What `/hv debug` prints
+## What `/mdv debug` prints
 
-Two lines, and a third after an error, each after `Housing Vendors:` like every chat line of the add-on.
+Two lines, and a third after an error, each after `Missing Decor Vendors:` like every chat line of the add-on.
 The numbers below are made up; they only show the form.
 
 1. `Catalog 2088, missing 920, at vendors 640, elsewhere 250, loading 30, unreadable 0. Vendors 85, price unread 4, unchecked needs 2. Tracking yes, TomTom yes.`

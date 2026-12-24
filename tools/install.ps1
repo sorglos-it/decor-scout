@@ -1,6 +1,6 @@
 <#
 .SYNOPSIS
-    Copies the Housing Vendors add-on into the game's AddOns folder.
+    Copies the Missing Decor Vendors add-on into the game's AddOns folder.
 .DESCRIPTION
     Copies apps\desktop to <AddOns>\housing-vendors. The tests and the VERSION file stay behind.
     Running it again updates the add-on: files that no longer exist in the add-on are removed
@@ -26,4 +26,4 @@ robocopy $source $target /MIR /XD tests /XF VERSION /NFL /NDL /NJH /NJS /NP | Ou
 if ($LASTEXITCODE -ge 8) {
     throw "robocopy failed with exit code $LASTEXITCODE"
 }
-Write-Host "Housing Vendors installed to $target"
+Write-Host "Missing Decor Vendors installed to $target"

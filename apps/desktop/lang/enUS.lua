@@ -2,7 +2,7 @@
 local _, ns = ...
 
 ns.AddTexts({
-    TITLE            = "Housing Vendors",
+    TITLE            = "Missing Decor Vendors",
     SEARCHING        = "Searching the catalog... %d%%",
     STATUS           = "Vendors: %d, missing decor: %d.",
     STATUS_LOADING   = "Vendors: %d, missing decor: %d, still loading: %d.",
@@ -38,7 +38,7 @@ ns.AddTexts({
     WAYPOINT_SET     = "Waypoint set: %s.",
     GUIDE_SET        = "The game leads you to %s if it knows the way.",
     NOT_SENT         = "No waypoint. %s",
-    HELP             = "/hv opens the list. /hv debug shows what the add-on found.",
+    HELP             = "/mdv opens the list. /mdv debug shows what the add-on found.",
     DEBUG            = "Catalog %d, missing %d, at vendors %d, elsewhere %d, loading %d, unreadable %d. Vendors %d, price unread %d, unchecked needs %d. Tracking %s, TomTom %s.",
     DEBUG_LOOKUP     = "Vendor lookup: %d by target, %d by decor, %d unconfirmed.",
     DEBUG_ERROR      = "First error: %s",

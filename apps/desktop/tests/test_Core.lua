@@ -21,7 +21,7 @@ local function counts(loading)
     return { entries = 10, missing = 5, atVendor = 3, other = 1, loading = loading or 0, failed = 0,
              byTarget = 3, byDecor = 0, unconfirmed = 0 }
 end
-local PREFIX = "|cff1786c5Housing Vendors:|r "
+local PREFIX = "|cff1786c5Missing Decor Vendors:|r "
 
 test("opening searches once and asks for the calendar", function()
     ns.OnShow()
@@ -144,16 +144,16 @@ test("no answer from the catalog is shown", function()
     eq(statuses[#statuses], "The Decor Catalog did not answer. Try again in a moment.", "status")
 end)
 
-test("/hv opens, /hv debug reports, anything else explains", function()
-    eq(SLASH_HOUSINGVENDORS1, "/hv", "slash command")
-    eq(SLASH_HOUSINGVENDORS2, "/housingvendors", "long slash command")
-    SlashCmdList.HOUSINGVENDORS("")
+test("/mdv opens, /mdv debug reports, anything else explains", function()
+    eq(SLASH_MISSINGDECORVENDORS1, "/mdv", "slash command")
+    eq(SLASH_MISSINGDECORVENDORS2, "/missingdecor", "long slash command")
+    SlashCmdList.MISSINGDECORVENDORS("")
     eq(toggled, 1, "toggled")
-    SlashCmdList.HOUSINGVENDORS("  DEBUG ")
+    SlashCmdList.MISSINGDECORVENDORS("  DEBUG ")
     eq(#printed, 2, "two debug lines")
     ok(printed[1]:find("Tracking yes, TomTom no.", 1, true), "debug line")
-    SlashCmdList.HOUSINGVENDORS("what")
-    ok(printed[3]:find("/hv opens the list.", 1, true), "help")
+    SlashCmdList.MISSINGDECORVENDORS("what")
+    ok(printed[3]:find("/mdv opens the list.", 1, true), "help")
 end)
 
 test("a search that answers twice leaves one waiting search, and closing drops it", function()
@@ -166,28 +166,28 @@ test("a search that answers twice leaves one waiting search, and closing drops i
     eq(searches, 1, "nothing searched after closing")
 end)
 
-test("/hv debug counts every need it could not check", function()
+test("/mdv debug counts every need it could not check", function()
     ns.OnShow()
     finish({ { name = "Jorid", zone = "", items = { { decorID = 1, name = "Chair", needs = { { "other" } }, costs = {},
         factions = {}, achievements = { { name = "Explorer" } }, unchecked = { "Quest: A Quest" },
         holiday = { ids = {}, icons = {} }, found = true } } } }, counts(0))
-    SlashCmdList.HOUSINGVENDORS("debug")
+    SlashCmdList.MISSINGDECORVENDORS("debug")
     ok(printed[1]:find("unchecked needs 4.", 1, true), printed[1])
 end)
 
 test("the add-on button next to the minimap opens the list", function()
-    HousingVendors_OnCompartmentClick("housing-vendors", "LeftButton")
+    MissingDecorVendors_OnCompartmentClick("housing-vendors", "LeftButton")
     eq(toggled, 1, "toggled")
 end)
 
-test("/hv debug prints every count in its place", function()
+test("/mdv debug prints every count in its place", function()
     ns.OnShow()
     finish({ { name = "Jorid", zone = "", items = { { decorID = 1, name = "Chair", needs = {}, costs = {}, factions = {},
         achievements = {}, unchecked = {}, found = false }, { decorID = 2, name = "Lamp", needs = {}, costs = {},
         factions = {}, achievements = {}, unchecked = {}, found = true } } } },
         { entries = 10, missing = 9, atVendor = 8, other = 7, loading = 6, failed = 5,
           byTarget = 3, byDecor = 2, unconfirmed = 1 })
-    SlashCmdList.HOUSINGVENDORS("debug")
+    SlashCmdList.MISSINGDECORVENDORS("debug")
     eq(printed[1], PREFIX .. "Catalog 10, missing 9, at vendors 8, elsewhere 7, loading 6, unreadable 5. "
         .. "Vendors 1, price unread 1, unchecked needs 0. Tracking yes, TomTom no.", "counts")
     eq(printed[2], PREFIX .. "Vendor lookup: 3 by target, 2 by decor, 1 unconfirmed.", "lookups")
@@ -219,25 +219,25 @@ test("a search starts at 0%, and the window gets the list checked and in reading
     eq(handed.buyable, 0, "checked before it is shown")
 end)
 
-test("/hv debug says when tracking is off and TomTom is loaded, and names the first error", function()
+test("/mdv debug says when tracking is off and TomTom is loaded, and names the first error", function()
     TomTom, trackingOn = {}, false
     ns.OnShow()
     local c = counts(0)
     c.error = "Scanner.lua:54: broken entry"
     finish({}, c)
-    SlashCmdList.HOUSINGVENDORS("debug")
+    SlashCmdList.MISSINGDECORVENDORS("debug")
     ok(printed[1]:find("Tracking no, TomTom yes.", 1, true), printed[1])
-    eq(printed[3], "|cff1786c5Housing Vendors:|r First error: Scanner.lua:54: broken entry", "the first error")
+    eq(printed[3], "|cff1786c5Missing Decor Vendors:|r First error: Scanner.lua:54: broken entry", "the first error")
 end)
 
 test("the chat prefix takes the colon as the client's language writes it", function()
     HEADER_COLON = "\194\160:"   -- French: a no-break space before the colon
     ns.Print("Hello")
-    eq(printed[1], "|cff1786c5Housing Vendors\194\160:|r Hello", "French")
+    eq(printed[1], "|cff1786c5Missing Decor Vendors\194\160:|r Hello", "French")
 end)
 
-test("/hv debug before any search prints zeros", function()
-    SlashCmdList.HOUSINGVENDORS("debug")
+test("/mdv debug before any search prints zeros", function()
+    SlashCmdList.MISSINGDECORVENDORS("debug")
     eq(printed[1], PREFIX .. "Catalog 0, missing 0, at vendors 0, elsewhere 0, loading 0, unreadable 0. "
         .. "Vendors 0, price unread 0, unchecked needs 0. Tracking yes, TomTom no.", "counts")
     eq(printed[2], PREFIX .. "Vendor lookup: 0 by target, 0 by decor, 0 unconfirmed.", "lookups")
