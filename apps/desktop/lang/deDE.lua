@@ -17,7 +17,6 @@ ns.AddTexts({
     TIP_MISSING      = "Dekorationen, die Euch fehlen:",
     TIP_MORE         = "und %d weitere",
     TIP_CLICK        = "Klicken setzt einen Wegpunkt.",
-    TIP_BLOCKED      = "Keine Dekoration hier hat alle Prüfungen bestanden.",
     TIP_PRICE_UNREAD = "Preis nicht lesbar.",
     TIP_UNSURE       = "nicht prüfbar",
     TIP_STANDING     = "%s (Ihr: %s)",

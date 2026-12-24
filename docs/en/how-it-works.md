@@ -123,8 +123,8 @@ each; otherwise it cannot be checked. The achievements are read at the first che
 one the list did not show, and once more when the game sends your account's achievement list.
 
 When you click a vendor, the check runs again with your current currencies, items, quests, reputation,
-achievements and holidays. If nothing there can be bought then, the chat says so with the first reason, and the
-click leads you to the vendor all the same.
+achievements and holidays. If nothing there can be bought then, the chat names the first reason, and the click
+leads you to the vendor all the same.
 
 ## 5. Set the waypoint
 

@@ -161,7 +161,7 @@ MUTANTS = [
     ("classes/Waypoint.lua", "    letGo()\n    dropTomTom()\nend", "    dropTomTom()\nend"),
     ("classes/Waypoint.lua", "    letGo()\n    dropTomTom()\nend", "    letGo()\nend"),
     ("classes/Waypoint.lua", "    letGo()\n    if C_ContentTracking.IsTracking(DECOR, decorID) then return end", "    if C_ContentTracking.IsTracking(DECOR, decorID) then return end"),
-    ("views/VendorList.lua", 'if vendor.buyable == 0 then ns.Print(L.TIP_BLOCKED .. " " .. vendor.reason) end', ""),
+    ("views/VendorList.lua", 'if vendor.buyable == 0 then ns.Print(vendor.reason) end', ""),
     # third review round
     ("classes/Waypoint.lua", "if kind ~= DECOR or id ~= decorID then ourGuide = decorID end", "ourGuide = decorID"),
     ("classes/Waypoint.lua", "if kind ~= DECOR or id ~= decorID then ourGuide = decorID end", ""),
@@ -566,9 +566,7 @@ MUTANTS = [
     ("classes/VendorNeeds.lua", '[8240] = { { "quest", 37322 } },', '[8240] = {},'),
     ("classes/VendorNeeds.lua", '[1269] = 6546,', '[1269] = "x",'),
     # a click leads there though nothing can be bought
-    ("views/VendorList.lua", '" " .. vendor.reason) end', '" " .. vendor.reason) return end'),
-    ("views/VendorList.lua", 'ns.Print(L.TIP_BLOCKED .. " " .. vendor.reason)', "ns.Print(L.TIP_BLOCKED)"),
-    ("views/VendorList.lua", 'ns.Print(L.TIP_BLOCKED .. " " .. vendor.reason)', "ns.Print(vendor.reason)"),
+    ("views/VendorList.lua", 'ns.Print(vendor.reason) end', 'ns.Print(vendor.reason) return end'),
 ]
 
 

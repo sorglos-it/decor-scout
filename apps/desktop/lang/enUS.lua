@@ -16,7 +16,6 @@ ns.AddTexts({
     TIP_MISSING      = "Decor you are missing:",
     TIP_MORE         = "and %d more",
     TIP_CLICK        = "Click to set a waypoint.",
-    TIP_BLOCKED      = "No decor here passed every check.",
     TIP_PRICE_UNREAD = "Price could not be read.",
     TIP_UNSURE       = "cannot be checked",
     TIP_STANDING     = "%s (you: %s)",

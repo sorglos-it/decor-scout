@@ -31,7 +31,7 @@ Each line starts with `Housing Vendors:` in blue; the table leaves that out.
 | `Waypoint set: Jorid (Dornogal).` | TomTom has the waypoint. The game's own navigation leads too where it knows a route, except for a vendor it would not lead to, mostly in your faction's housing zone: there TomTom leads alone. Where it knows no route, its objective tracker says `Route unavailable`. TomTom's arrow shows while you are on the vendor's continent and outside instances | follow TomTom's arrow, and the game's when it shows one |
 | `The game leads you to Jorid (Dornogal) if it knows the way.` | TomTom is not installed, or the game gave no spot for TomTom; the game's own navigation leads where it knows a route. Where it knows none, its objective tracker says `Location unavailable` or `Route unavailable` | follow the game's arrow. If TomTom is installed and this comes for every vendor, please report it |
 | `Gronthul (Razorwind Shores): 54.1, 59.1` | TomTom is not installed, and for the decor of this vendor the game would lead to another one, mostly in the other faction's housing zone. So the chat gives the vendor's spot on the zone's map, in percent from the left and from the top | go to that spot, or install TomTom and click again |
-| `No decor here passed every check. Requires Council of Dornogal: Renown 10` | as far as the add-on can tell, you cannot buy anything at the vendor you clicked; the reason after it stands in the next table. The way there comes all the same, in a line of its own | see the next table |
+| `Requires Council of Dornogal: Renown 10`, or another reason from the next table | as far as the add-on can tell, you cannot buy anything at the vendor you clicked. The way there comes all the same, in a line of its own | see the next table |
 | `No waypoint. Gronthul (Razorwind Shores)` | for the decor of this vendor the game would lead to another one, and the add-on does not know where this one stands | look for the vendor in that zone, and please report it |
 | `No waypoint. The tracking limit has been reached` | you track 15 collection items (appearances and decor) already; quests and achievements do not count | stop tracking one in the **Collections** part of the objective tracker (Shift-click it) and click again |
 | `No waypoint. This item can't be tracked` | the game will not track this decor | look for the vendor yourself |
@@ -39,7 +39,7 @@ Each line starts with `Housing Vendors:` in blue; the table leaves that out.
 
 ## Why you cannot buy
 
-The first reason stands in red in the vendor's row, and in the chat after `No decor here passed every check.`
+The first reason stands in red in the vendor's row, and after a click in the chat.
 
 | Reason | Meaning | What to do |
 | --- | --- | --- |

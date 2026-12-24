@@ -17,7 +17,6 @@ ns.AddTexts({
     TIP_MISSING      = "Decorazioni che ti mancano:",
     TIP_MORE         = "e altre %d",
     TIP_CLICK        = "Fai clic per impostare un punto di destinazione.",
-    TIP_BLOCKED      = "Nessuna decorazione qui ha superato tutti i controlli.",
     TIP_PRICE_UNREAD = "Prezzo non leggibile.",
     TIP_UNSURE       = "non verificabile",
     TIP_STANDING     = "%s (tu: %s)",

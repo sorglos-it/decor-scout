@@ -17,7 +17,6 @@ ns.AddTexts({
     TIP_MISSING      = "Éléments de décoration qui vous manquent\194\160:",
     TIP_MORE         = "et %d de plus",
     TIP_CLICK        = "Cliquez pour placer un point de passage.",
-    TIP_BLOCKED      = "Aucun élément ici n’a passé toutes les vérifications.",
     TIP_PRICE_UNREAD = "Prix illisible.",
     TIP_UNSURE       = "non vérifiable",
     TIP_STANDING     = "%s (vous\194\160: %s)",

@@ -2,7 +2,7 @@
 -- housing-vendors / views/VendorList.lua
 -- The window: one row per vendor that sells decor the player is
 -- missing. Hovering a row lists that decor with its price; a click
--- sets the waypoint, and says so when nothing there can be bought.
+-- sets the waypoint, and says what blocks when nothing can be bought.
 -- ============================================================
 local _, ns = ...
 local L = ns.L
@@ -75,7 +75,6 @@ local function showTooltip(row)
         end
     end
     GameTooltip:AddLine(" ")
-    if vendor.buyable == 0 then GameTooltip:AddLine(L.TIP_BLOCKED, RED_FONT_COLOR:GetRGB()) end
     GameTooltip:AddLine(L.TIP_CLICK, GREEN_FONT_COLOR:GetRGB())
     GameTooltip:Show()
 end
@@ -192,7 +191,7 @@ end
 ---A click on a row: waypoint to the vendor, and what blocks when nothing there can be bought.
 function VendorList.OnClick(vendor)
     ns.Requirements.Evaluate(vendor)   -- check again: currencies, reputation, achievements or the holiday may have changed
-    if vendor.buyable == 0 then ns.Print(L.TIP_BLOCKED .. " " .. vendor.reason) end
+    if vendor.buyable == 0 then ns.Print(vendor.reason) end
     -- decor the player tracks already takes no new tracking slot, and the game allows only 15
     local pick
     for _, item in ipairs(vendor.items) do

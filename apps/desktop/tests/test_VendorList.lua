@@ -1,5 +1,5 @@
 -- housing-vendors / tests/test_VendorList.lua
--- A click leads to the vendor, and says when nothing there can be bought.
+-- A click leads to the vendor, and says what blocks when nothing there can be bought.
 local _, ns = ...
 
 local have = 800
@@ -35,7 +35,7 @@ test("a click leads to a vendor where nothing can be bought too, and says what b
     ns.VendorList.OnClick(v)
     eq(sent, 7, "sent")
     eq(sentTo, v, "to the clicked vendor")
-    eq(printed[1], PREFIX .. "No decor here passed every check. Not enough Crystals: 50 of 750", "reason")
+    eq(printed[1], PREFIX .. "Not enough Crystals: 50 of 750", "reason")
 end)
 
 test("a click leads to a vendor where something can be bought, and says nothing of its own", function()
@@ -93,7 +93,7 @@ test("a click names in chat what its row names", function()
     local row = v.reason
     eq(row, "Not enough Crystals: 5 of 750", "the row names the tooltip's first decor")
     ns.VendorList.OnClick(v)
-    eq(printed[1], PREFIX .. "No decor here passed every check. " .. row, "the chat names what the row names")
+    eq(printed[1], PREFIX .. row, "the chat names what the row names")
 end)
 
 test("a click names the reason as it stands at the click, not at the search", function()
@@ -103,7 +103,7 @@ test("a click names the reason as it stands at the click, not at the search", fu
     eq(v.reason, "Not enough Crystals: 5 of 750", "the reason at the search")
     have = 600
     ns.VendorList.OnClick(v)
-    eq(printed[1], PREFIX .. "No decor here passed every check. Not enough Crystals: 600 of 750", "the reason at the click")
+    eq(printed[1], PREFIX .. "Not enough Crystals: 600 of 750", "the reason at the click")
 end)
 
 -- decor for which the game names another vendor than the list does: its tracking would lead there
@@ -145,7 +145,7 @@ test("a click goes to the add-on's own spot of a vendor where nothing can be bou
     ns.VendorList.OnClick(v)
     eq(spotted, v, "to the clicked vendor")
     eq(sent, nil, "nothing tracked")
-    eq(printed[1], PREFIX .. "No decor here passed every check. Price could not be read.", "reason")
+    eq(printed[1], PREFIX .. "Price could not be read.", "reason")
 end)
 
 test("among several decor the game leads here for, the first one or a tracked one is taken", function()

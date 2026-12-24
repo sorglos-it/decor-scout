@@ -50,8 +50,7 @@ Hover a row to see:
   [Troubleshooting](troubleshooting.md)),
 - `Price could not be read.` in grey when the add-on could not find the price. Such decor does not count as
   buyable,
-- at the bottom `Click to set a waypoint.`, and above it, in red, `No decor here passed every check.` when you
-  cannot buy anything there.
+- at the bottom `Click to set a waypoint.`
 
 Gold is never checked and never shown.
 
@@ -65,9 +64,9 @@ that moment and leads you to the vendor, whether you can buy there or not.
   (`Waypoint set: Jorid (Dornogal).`); without TomTom the chat says
   `The game leads you to Jorid (Dornogal) if it knows the way.` A new waypoint from this add-on replaces its
   previous one.
-- If you cannot buy anything there, the chat says so first and names what blocks, for example
-  `No decor here passed every check. Requires Council of Dornogal: Renown 10`. Decor whose price or need the
-  add-on cannot check does not count as buyable (see [Troubleshooting](troubleshooting.md)).
+- If you cannot buy anything there, the chat first names what blocks, for example
+  `Requires Council of Dornogal: Renown 10`. Decor whose price or need the add-on cannot check does not count
+  as buyable (see [Troubleshooting](troubleshooting.md)).
 - For some vendors, mostly in your faction's housing zone, the game would lead to the other faction's vendor.
   There the add-on tracks nothing: TomTom leads alone, and without TomTom the chat gives the spot on the
   zone's map, for example `Gronthul (Razorwind Shores): 54.1, 59.1`.
