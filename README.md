@@ -7,9 +7,8 @@
 A World of Warcraft add-on for player housing. It lists the vendors that still sell decor you do not own
 and shows you the way to the one you click: the game's own navigation, and with TomTom also its arrow
 while you are on the vendor's continent.
-Before it sends you there, it checks what the decor's catalog text names: that you have enough
-of the special currencies and items the decor costs, the reputation the vendor asks for and the achievements
-the decor needs; gold is not checked.
+Before it sends you there, it checks that you have enough of the special currencies and items the decor costs,
+and that you meet what the vendor asks: quests, achievements, reputation, your class. Gold is not checked.
 
 | Folder | Purpose | Language | Start | Build |
 | --- | --- | --- | --- | --- |
@@ -43,17 +42,22 @@ the decor needs; gold is not checked.
   and relies on the game to name one of yours. Decor that only the other faction's vendors sell counts as
   elsewhere or still loading.
 - Decor whose price or need the add-on cannot check does not count: a vendor gets a waypoint only for
-  decor there that passes every check. This holds, for example, for decor that needs a quest, a renown rank
-  on a line of its own or a garrison building, for an achievement the add-on cannot find or finds several
-  times with only some done, and for Timewalking vendors: an add-on cannot see quests by name or which
-  Timewalking runs. Holiday vendors (Feast of Winter Veil, Brewfest, Hallow's End) count only while the
-  game's calendar shows their holiday.
-- The add-on knows only what the decor's catalog text names. Some vendors ask for more, for example an
-  achievement the text leaves out; the add-on may then send you to a vendor where you cannot buy yet. A few
-  texts name a higher price than the vendor asks, for example the Honor at Riica and Joruh; the add-on then
-  says you lack it although you could buy.
+  decor there that passes every check. This holds, for example, for decor from a garrison building
+  or the in-game shop, for an achievement the add-on cannot find or finds several times with only some done,
+  and for the vendors of Timewalking and of neighbourhood Endeavors: an add-on cannot see which of these
+  stand there now. Holiday vendors (Feast of Winter Veil, Brewfest, Hallow's End) count only while the game's
+  calendar shows their holiday.
+- A quest counts only when the character you play has done it. If another of your characters has, the list
+  says so and sets no waypoint: players report vendors that then refuse to sell, although the game calls the
+  quest done for the whole account. Some vendors may sell to you all the same.
+- The decor's catalog text often leaves out what the vendor asks, and no answer of the game names it to an
+  add-on. So the add-on brings a list of it, made from the data of 12.1.7. For decor a later patch brings, it
+  knows only the text until a new version: it may then send you to a vendor where you cannot buy yet.
+- A few texts name a higher price than the vendor asks, for example the Honor at Riica and Joruh; the add-on
+  then says you lack it although you could buy.
 - Whether a vendor stands there right now (phases, spawns) is known only to the game server.
-- Some vendors stand in a class hall that only one class can enter; the add-on does not know which.
+- The vendors in the class halls count only for a character of that class. Val'zuun in Dalaran does not count
+  for a rogue: players report that he is gone for rogues, though a few may still see him.
 - A click on a vendor you can buy from turns on the game's own navigation; TomTom adds its arrow while you
   are on the vendor's continent, outside instances. Where the game knows no route, its objective tracker
   says so. A click that sets no waypoint takes the add-on's previous one away.

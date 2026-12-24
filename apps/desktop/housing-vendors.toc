@@ -26,6 +26,7 @@ lang\frFR.lua
 lang\itIT.lua
 lang\esES.lua
 classes\SourceText.lua
+classes\VendorNeeds.lua
 classes\Requirements.lua
 classes\Scanner.lua
 classes\Waypoint.lua

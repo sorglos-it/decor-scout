@@ -9,9 +9,10 @@
 --   value with |Hcurrency: / |Hitem: links or a gold icon -> the price
 --   label with the game's word for achievement             -> an achievement need;
 --                                                            the next line names its category
---   label with the game's word for quest or renown          -> a need that cannot be checked
---   label with the word for a garrison building (lang/)     -> the same
---   coloured line without a value, other than the shop     -> a notice such as a holiday,
+--   label with the game's word for quest or renown          -> a need that cannot be checked, unless
+--                                                            VendorNeeds.lua lists what the vendor asks
+--   label with the word for a garrison building (lang/)     -> a need that cannot be checked
+--   coloured line without a value                          -> a notice such as a holiday or the shop,
 --                                                            which cannot be checked unless a
 --                                                            holiday price lets the calendar decide
 --   value "<faction> - <standing>" after the vendor line   -> a reputation need
@@ -26,9 +27,9 @@ local L = ns.L
 local SourceText = {}
 ns.SourceText = SourceText
 
--- Only Timewalking vendors take this badge, and they stand there only while their
--- expansion's Timewalking runs; which expansion that is, the text does not say.
-local TIMEWALKING_BADGE = 1166
+-- Only vendors who come and go take these: Timewalking vendors stand there while their expansion's
+-- Timewalking runs, an endeavor's traders while it does. Which one that is, the text does not say.
+local EVENT_CURRENCIES = { [1166] = true, [3363] = true }   -- Timewarped Badge, Community Coupons
 
 -- Only holiday vendors take these, and they stand there only while their holiday runs.
 -- The calendar knows a holiday by its id and by its icons, which regional copies share.
@@ -119,12 +120,12 @@ local function readNeed(lines, i, offer, factions)
     local label, value = parts(lines[i])
     if label then
         if has(label, CATEGORY) then return end   -- belongs to the achievement above it
-        if has(label, LOOT_JOURNAL_LEGENDARIES_SOURCE_QUEST) or has(label, LANDING_PAGE_RENOWN_LABEL)
-            or has(label, L.BUILDING_LABEL) then   -- no game string is this word in every language
-            offer.unchecked[#offer.unchecked + 1] = plain(lines[i])
+        local listed = has(label, LOOT_JOURNAL_LEGENDARIES_SOURCE_QUEST) or has(label, LANDING_PAGE_RENOWN_LABEL)
+        if listed or has(label, L.BUILDING_LABEL) then   -- no game string is this word in every language
+            if not (listed and offer.known) then offer.unchecked[#offer.unchecked + 1] = plain(lines[i]) end
             return
         end
-        if plain(value) == "" and label ~= "" and label ~= BLIZZARD_STORE then
+        if plain(value) == "" and label ~= "" then
             offer.notices[#offer.notices + 1] = plain(lines[i])
             return
         end
@@ -192,10 +193,11 @@ end
 ---@param text string|nil     catalog sourceText
 ---@param vendorName string   name from the content tracking
 ---@param zoneName string|nil zone from the content tracking
+---@param known boolean|nil   VendorNeeds.lua lists what the vendor asks: the text's quests and renown do not count
 ---@return table offer  { found = bool, costs = {...}, factions = { {name, standing}, ... },
 ---                       achievements = { {name, category}, ... }, unchecked = { text, ... },
 ---                       holiday = { ids = {[id] = true}, icons = {[fileID] = true} } or nil }
-function SourceText.Offer(text, vendorName, zoneName)
+function SourceText.Offer(text, vendorName, zoneName, known)
     local named, zoned, priced, general = nil, nil, {}, {}
     for _, lines in ipairs(blocksOf(text)) do
         local hasPrice, vendorAt, zoneAt = false, nil, nil
@@ -221,7 +223,7 @@ function SourceText.Offer(text, vendorName, zoneName)
     local pick = named or zoned or (#priced == 1 and { lines = priced[1], from = 1 }) or nil
     local offer = { found = pick ~= nil, costs = {}, factions = {}, achievements = {}, unchecked = {} }
     if not pick then return offer end
-    offer.notices = {}
+    offer.notices, offer.known = {}, known
     for i, line in ipairs(pick.lines) do
         local _, value = parts(line)
         if i >= pick.from and isPrice(value) then
@@ -244,7 +246,7 @@ function SourceText.Offer(text, vendorName, zoneName)
         end
     end
     for _, cost in ipairs(offer.costs) do
-        if cost.kind == "currency" and cost.id == TIMEWALKING_BADGE then
+        if cost.kind == "currency" and EVENT_CURRENCIES[cost.id] then
             offer.unchecked[#offer.unchecked + 1] = L.EVENT_VENDOR
         elseif cost.kind == "item" and HOLIDAY_PRICES[cost.id] then
             local holiday = HOLIDAY_PRICES[cost.id]
@@ -257,6 +259,6 @@ function SourceText.Offer(text, vendorName, zoneName)
     if not offer.holiday then
         for _, notice in ipairs(offer.notices) do offer.unchecked[#offer.unchecked + 1] = notice end
     end
-    offer.notices = nil
+    offer.notices, offer.known = nil, nil
     return offer
 end

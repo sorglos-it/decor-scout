@@ -3,11 +3,13 @@
 ## 0.0.1.0 (2026-12-17)
 
 - First version: a window lists the vendors that sell decor you do not own yet.
-- Checks the special currencies, items, reputation and achievements that the decor's catalog text names,
-  when you click and before it sets a waypoint; gold is not checked. Holiday vendors count only while the
-  game's calendar shows their holiday. What it cannot check gets no waypoint, for example decor that needs a
-  quest, a renown rank on a line of its own or a garrison building, an achievement it cannot find or finds
-  several times with only some done, and Timewalking vendors.
+- Checks the special currencies and items the decor costs and the quests, achievements, reputation and class
+  its vendor asks for, when you click and before it sets a waypoint; gold is not checked. What the decor's
+  catalog text leaves out comes from a list in the add-on, made from the game's data of 12.1.7. A quest counts
+  only when this character has done it; the list says when only another of your characters has.
+- Holiday vendors count only while the game's calendar shows their holiday. What it cannot check gets no
+  waypoint, for example decor from a garrison building or the in-game shop, an achievement it cannot find or
+  finds several times with only some done, and the vendors of Timewalking and of neighbourhood Endeavors.
 - Lists only vendors of your own faction in the two housing zones, in Orgrimmar, Stormwind City and six more
   places where only one faction shops.
 - A click tracks one decor of the vendor, or uses one you track already, and turns the game's own navigation

@@ -108,6 +108,23 @@ test("an answer the text does not confirm and that has no zone counts as elsewhe
     eq(stats.unconfirmed, 0, "no answer taken")
 end)
 
+test("a class hall's decor is not sent to a vendor its text does not name: that one stands in another hall", function()
+    atJorid(20)
+    atJorid(21)
+    atJorid(22)
+    atJorid(23)
+    sellers[900020].creatureName, sellers[900020].zoneName = "Kelsey Steelspark", "The Hall of Shadows"
+    sellers[900021], sellers[900023] = sellers[900020], sellers[900020]
+    ns.VendorNeeds[20], ns.VendorNeeds[21], ns.VendorNeeds[22] = { { "class", 7 } }, { { "quest", 5 } }, { { "class", 7 } }
+    ns.VendorNeeds[23] = {}
+    local vendors, stats = add(decor(20), decor(21), decor(22), decor(23))
+    eq(#vendors, 2, "vendors")
+    eq(vendors[1].items[1].decorID, 21, "one of no hall stays")
+    eq(vendors[1].items[2].decorID, 23, "one whose vendor asks for nothing stays")
+    eq(vendors[2].items[1].decorID, 22, "a vendor the text names stays")
+    eq(stats.other, 1, "elsewhere")
+end)
+
 test("a room in the catalog is no decor", function()
     atJorid(14)
     local room = decor(14)
@@ -182,6 +199,21 @@ test("each decor carries the price read from its source text", function()
     eq(item.decorID, 9, "decor")
     ok(item.factions and item.achievements and item.unchecked, "every list of needs")
     eq(item.holiday, nil, "no holiday price, no holiday need")
+end)
+
+test("the vendor's own needs stand in for the quest the text names, and the quest's name is asked for at once", function()
+    atJorid(9)
+    atJorid(10)
+    ns.VendorNeeds[9] = { { "quest", 5 } }
+    local known, unknown = decor(9), decor(10)
+    known.sourceText = SOURCE .. "|n|n|cFFFFD200Quest: |rDecor Treasure Hunt"
+    unknown.sourceText = known.sourceText
+    local items = add(known, unknown)[1].items
+    eq(items[1].needs[1][2], 5, "the vendor's quest")
+    eq(#items[1].unchecked, 0, "the text's quest no longer counts")
+    eq(questsAsked[1], 5, "its name is asked for")
+    eq(#items[2].needs, 0, "a decor the list does not know")
+    eq(items[2].unchecked[1], "Quest: Decor Treasure Hunt", "keeps the text's quest")
 end)
 
 test("a holiday price gives the decor a holiday need", function()

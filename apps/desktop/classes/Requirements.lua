@@ -1,10 +1,11 @@
 -- ============================================================
 -- housing-vendors / classes/Requirements.lua
 -- Decides whether the player can buy a decor right now.
--- Gold is never checked. Currencies and items are counted; a reputation
--- need is compared with the player's standing, renown or friendship rank,
--- an achievement need with the account's achievements, a holiday vendor
--- with the game's calendar.
+-- Gold is never checked. What the vendor asks beyond the decor's text
+-- (VendorNeeds.lua) goes first: who can get there, quests, renown.
+-- Currencies and items are counted; a reputation need is compared with the
+-- player's standing, renown or friendship rank, an achievement need with the
+-- account's achievements, a holiday vendor with the game's calendar.
 -- A need that cannot be checked, or a price that cannot be read, blocks
 -- too: the add-on sends the player nowhere it could not check.
 -- ============================================================
@@ -164,6 +165,8 @@ end
 
 -- One faction against one reputation need: "ok", "low" or "unknown", and the player's standing.
 local function standing(id, need)
+    local exalted = ns.ExaltedAchievements[id]
+    if exalted and select(4, GetAchievementInfo(exalted)) then return "ok" end
     local friend = C_GossipInfo.GetFriendshipReputation(id)
     local isFriend = friend and friend.friendshipFactionID and friend.friendshipFactionID > 0
     local level = tonumber(need.standing:match("%d+"))
@@ -176,7 +179,7 @@ local function standing(id, need)
         if isFriend then
             local ranks = C_GossipInfo.GetFriendshipReputationRanks(id)
             local current = ranks and ranks.currentLevel or 0
-            return current >= level and "ok" or "low", friend.reaction
+            return current >= level and "ok" or "low", L.RANK:format(current)
         end
         return "unknown"
     end
@@ -291,10 +294,83 @@ function Requirements.Holiday(need)
     return ok and state or "unknown"
 end
 
+-- A quest by its name; Core.lua shows the list once more when a name asked for has had time to arrive.
+local asked = {}   -- each is asked for once: the answer may never come
+local function questText(id)
+    local hidden = rawget(L, "QUEST_" .. id)   -- one the game has no name for
+    if hidden then return hidden end
+    local name = C_QuestLog.GetTitleForQuestID(id)
+    if not name and not asked[id] then
+        asked[id] = true
+        C_QuestLog.RequestLoadQuestByID(id)
+    end
+    return L.REASON_QUEST:format(name or id)
+end
+
+---Compares one need of VendorNeeds.lua, which explains the kinds, with the player.
+---@return string text    what the vendor asks
+---@return string state   "ok", "low" or "unknown"
+---@return string|nil current  the player's own standing as text
+function Requirements.VendorNeed(need)
+    local kind, id, level = unpack(need)
+    local horde = UnitFactionGroup("player") == "Horde"
+    if kind == "class" or kind == "notclass" or kind == "race" then
+        local byRace, hidden, names, listed = kind == "race", kind == "notclass", {}, false
+        local own = select(3, (byRace and UnitRace or UnitClass)("player"))
+        for i = 2, #need do
+            local info = (byRace and C_CreatureInfo.GetRaceInfo or C_CreatureInfo.GetClassInfo)(need[i])
+            local name = info and (info.raceName or info.className) or tostring(need[i])
+            if names[#names] ~= name then names[#names + 1] = name end   -- the Dracthyr of each side have a number
+            listed = listed or need[i] == own
+        end
+        listed = listed or need.exalted ~= nil
+            and standing(need.exalted[horde and 2 or 1], { standing = FACTION_STANDING_LABEL8 }) == "ok"
+        return (hidden and L.REASON_NOT or L.REASON_ONLY):format(table.concat(names, ", ")),
+            listed ~= hidden and "ok" or "low"
+    elseif kind == "quest" then
+        -- The game marks most of these quests as done for the whole account, yet players report vendors
+        -- that refuse all the same when only another character has done it: just this one's own counts.
+        local here, account = false, false
+        for i = 2, #need do
+            here = here or C_QuestLog.IsQuestFlaggedCompleted(need[i])
+            account = account or C_QuestLog.IsQuestFlaggedCompletedOnAccount(need[i])
+        end
+        local text = questText(horde and need[3] or id)
+        if account and not here then text = text .. " (" .. L.OTHER_CHARACTER .. ")" end
+        return text, here and "ok" or "low"
+    elseif kind == "achievement" then
+        local _, name, _, done, _, _, _, _, flags, _, _, _, own = GetAchievementInfo(id)
+        local text = L.REASON_ACHIEVEMENT:format(name or id)
+        -- done by any character: enough for an account achievement alone
+        if done and not own and bit.band(flags, ACHIEVEMENT_FLAGS_ACCOUNT) == 0 then
+            text, done = text .. " (" .. L.OTHER_CHARACTER .. ")", false
+        end
+        return text, done and "ok" or name and "low" or "unknown"
+    elseif kind == "other" then
+        return L.OTHER_NEED, "unknown"
+    elseif kind == "event" then
+        return L.EVENT_VENDOR, "unknown"
+    elseif kind == "owner" then
+        return L.OWNERS_ONLY, "low"   -- the list holds only decor the player lacks
+    end
+    id = horde and need[4] or id
+    local data = C_Reputation.GetFactionDataByID(id) or C_MajorFactions.GetMajorFactionData(id)
+    local goal = kind == "renown" and L.RENOWN:format(level) or kind == "rank" and L.RANK:format(level)
+        or _G["FACTION_STANDING_LABEL" .. level]
+    return L.REASON_FACTION:format(data and data.name or id, goal), standing(id, { standing = goal })
+end
+
+-- A need that is not met gives the reason, unless an earlier one has.
+local function block(item, state, text)
+    if state == "ok" or item.reason then return end
+    item.reason = state == "unknown" and text .. " (" .. L.TIP_UNSURE .. ")" or text
+end
+
 ---Marks every decor of a vendor and the vendor itself.
+---  need.text      what the vendor asks, for the needs of VendorNeeds.lua
 ---  cost.have      how many of that price part the player owns
----  need.state     "ok", "low" or "unknown", for reputation and achievement needs (item.holiday.state
----                 likewise); unchecked lines always block. need.current = the player's standing (reputation)
+---  need.state     "ok", "low" or "unknown", for every kind of need (item.holiday.state likewise);
+---                 unchecked lines always block. need.current = the player's standing (reputation)
 ---  item.reason    why it cannot be bought now; nil = it can
 ---  vendor.buyable how many decor can be bought now
 ---  vendor.reason  the first thing that blocks, in the decor's current order: a click prints it;
@@ -303,6 +379,10 @@ function Requirements.Evaluate(vendor)
     vendor.buyable, vendor.reason = 0, nil
     for _, item in ipairs(vendor.items) do
         item.reason = not item.found and L.TIP_PRICE_UNREAD or nil
+        for _, need in ipairs(item.needs) do
+            need.text, need.state, need.current = Requirements.VendorNeed(need)
+            block(item, need.state, need.text)
+        end
         for _, cost in ipairs(item.costs) do
             cost.have = Requirements.Have(cost)
             if cost.have < cost.amount and not item.reason then
@@ -312,28 +392,17 @@ function Requirements.Evaluate(vendor)
         end
         for _, need in ipairs(item.factions) do
             need.state, need.current = Requirements.Faction(need)
-            if need.state ~= "ok" and not item.reason then
-                item.reason = L.REASON_FACTION:format(need.name, need.standing)
-                if need.state == "unknown" then item.reason = item.reason .. " (" .. L.TIP_UNSURE .. ")" end
-            end
+            block(item, need.state, L.REASON_FACTION:format(need.name, need.standing))
         end
         for _, need in ipairs(item.achievements) do
             need.state = Requirements.Achievement(need)
-            if need.state ~= "ok" and not item.reason then
-                item.reason = L.REASON_ACHIEVEMENT:format(need.name)
-                if need.state == "unknown" then item.reason = item.reason .. " (" .. L.TIP_UNSURE .. ")" end
-            end
+            block(item, need.state, L.REASON_ACHIEVEMENT:format(need.name))
         end
         if item.holiday then
             item.holiday.state = Requirements.Holiday(item.holiday)
-            if item.holiday.state ~= "ok" and not item.reason then
-                item.reason = L.EVENT_VENDOR
-                if item.holiday.state == "unknown" then item.reason = item.reason .. " (" .. L.TIP_UNSURE .. ")" end
-            end
+            block(item, item.holiday.state, L.EVENT_VENDOR)
         end
-        if item.unchecked[1] and not item.reason then
-            item.reason = item.unchecked[1] .. " (" .. L.TIP_UNSURE .. ")"
-        end
+        if item.unchecked[1] then block(item, "unknown", item.unchecked[1]) end
         if item.reason then
             vendor.reason = vendor.reason or item.reason
         else

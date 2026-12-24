@@ -119,14 +119,16 @@ function Scanner.Add(entry, groups, vendors, stats)
     local name, zone, moved = seller.creatureName, seller.zoneName or "", false
     local place = placeNamed(zone)
     local foreign = place ~= nil and place.side ~= UnitFactionGroup("player")
+    local needs = ns.VendorNeeds[decorID]
     local zoneSaid = zone ~= "" and (info.sourceText or ""):lower():find(zone:lower(), 1, true) ~= nil
     if foreign or how == "unconfirmed" and not zoneSaid then
         local ownName, ownZone = Scanner.OwnSeller(info.sourceText)
         if ownName then
             name, zone, moved = ownName, ownZone, true
-        elseif foreign or zone == "" then
+        elseif foreign or zone == "" or needs and needs[1] and needs[1][1] == "class" then
             -- An answer the text does not confirm and that has no zone has no place either: 12.1.7 gives some
             -- decor only a test vendor at 0,0 in no zone, and its waypoint would lead where nobody stands.
+            -- Four decor of a class hall it gives a vendor in another class's hall as well.
             -- shortcut: this also drops a real vendor of no zone that the text does not name (2 decor in 12.1.7);
             -- test the answer's place instead once /hv debug shows what the game gives such vendors.
             stats.other = stats.other + 1
@@ -143,13 +145,16 @@ function Scanner.Add(entry, groups, vendors, stats)
         groups[key] = vendor
         vendors[#vendors + 1] = vendor
     end
-    local offer = ns.SourceText.Offer(info.sourceText, name, zone)
+    local offer = ns.SourceText.Offer(info.sourceText, name, zone, needs ~= nil)
+    needs = needs or {}
+    for _, need in ipairs(needs) do ns.Requirements.VendorNeed(need) end   -- asks the game for its quest's name in time
     vendor.items[#vendor.items + 1] = {
         decorID  = decorID,
         name     = info.name,
         icon     = info.iconTexture,
         atlas    = info.iconAtlas,
         moved    = moved,   -- the game names another vendor for it, so its tracking would lead there
+        needs        = needs,
         costs        = offer.costs,
         factions     = offer.factions,
         achievements = offer.achievements,

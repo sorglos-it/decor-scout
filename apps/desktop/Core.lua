@@ -10,7 +10,7 @@ local RETRY = 2     -- seconds before searching again while vendor data still ar
 local RESCANS = 3   -- such searches after each opening or "Search again"
 
 local vendors, stats      -- result of the last finished search
-local timer               -- the next search while vendor data still arrives
+local timer               -- the next search while vendor data still arrives, or the second look at a finished one
 local rescans = 0
 
 function ns.Print(text)
@@ -53,13 +53,13 @@ local function search()
         showList()
         -- shortcut: retries on a timer, not on the game's tracking events; if "still loading"
         -- outlasts the retries in game, wait for the event that reports the data instead
-        if stats.loading > 0 and rescans < RESCANS then
-            if timer then timer:Cancel() end   -- one search can answer twice; keep one waiting search
-            timer = C_Timer.NewTimer(RETRY, function()
-                rescans = rescans + 1   -- a try counts when it runs: a search that answers twice is one try
-                search()
-            end)
-        end
+        local again = stats.loading > 0 and rescans < RESCANS
+        if timer then timer:Cancel() end   -- one search can answer twice; keep one waiting search
+        timer = C_Timer.NewTimer(RETRY, function()
+            if not again then return showList() end   -- once more, with the quest names that have arrived since
+            rescans = rescans + 1   -- a try counts when it runs: a search that answers twice is one try
+            search()
+        end)
     end)
 end
 
@@ -82,7 +82,7 @@ local function debugLines()
     for _, vendor in ipairs(list) do
         for _, item in ipairs(vendor.items) do
             if not item.found then unread = unread + 1 end
-            for _, needs in ipairs({ item.factions, item.achievements, { item.holiday } }) do
+            for _, needs in ipairs({ item.needs, item.factions, item.achievements, { item.holiday } }) do
                 for _, need in ipairs(needs) do
                     if need.state == "unknown" then unsure = unsure + 1 end
                 end

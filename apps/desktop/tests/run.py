@@ -169,6 +169,9 @@ def static_checks(toc, files):
     for name in files:
         if not name.startswith("lang/"):
             used |= set(re.findall(r"\bL\.([A-Z_]+)", read(APP / name)))
+    # the words for a hidden quest are looked up by its number
+    hidden = re.findall(r'"quest", ([\d, ]+)', read(APP / "classes/VendorNeeds.lua"))
+    used |= {f"QUEST_{number}" for numbers in hidden for number in re.findall(r"\d+", numbers)} & set(english)
     check(not used - set(english), f"texts used but not in enUS: {sorted(used - set(english))}")
     check(not set(english) - used, f"texts in enUS nobody uses: {sorted(set(english) - used)}")
 

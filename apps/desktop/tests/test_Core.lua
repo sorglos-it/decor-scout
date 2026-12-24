@@ -10,7 +10,8 @@ ns.Scanner.Stop = function() stopped = stopped + 1 end
 ns.VendorList.SetStatus = function(text) statuses[#statuses + 1] = text end
 ns.VendorList.SetVendors = function(list, text)
     empty = text
-    handed = list[1] and { name = list[1].name, zone = list[1].zone, buyable = list[1].buyable }   -- the first row as the window gets it
+    handed = list[1] and { name = list[1].name, zone = list[1].zone, buyable = list[1].buyable,
+                           reason = list[1].reason }   -- the first row as the window gets it
 end
 ns.VendorList.Toggle = function() toggled = toggled + 1 end
 C_ContentTracking = { GetCollectableSourceTrackingEnabled = function() return trackingOn end }
@@ -45,6 +46,26 @@ test("when nothing loads it does not search again", function()
     finish({}, counts(0))
     runTimers()
     eq(searches, 1, "searches")
+end)
+
+test("a finished search is shown once more with the names that arrived since, without a new search", function()
+    quests[5] = {}
+    ns.OnShow()
+    finish({ { name = "Jorid", zone = "", items = { { decorID = 1, name = "Chair", needs = { { "quest", 5 } }, costs = {},
+        factions = {}, achievements = {}, unchecked = {}, found = true } } } }, counts(0))
+    eq(handed.reason, "Requires quest: 5", "the game has no name yet")
+    quests[5].name = "A Quest"
+    eq(timers[1].seconds, 2, "two seconds later")
+    eq(runTimers(), 1, "one more look")
+    eq(handed.reason, "Requires quest: A Quest", "the name")
+    eq(searches, 1, "searches")
+end)
+
+test("closing the window drops the second look", function()
+    ns.OnShow()
+    finish({}, counts(0))
+    ns.OnHide()
+    eq(runTimers(), 0, "nothing runs any more")
 end)
 
 test("closing drops the waiting search", function()
@@ -147,11 +168,11 @@ end)
 
 test("/hv debug counts every need it could not check", function()
     ns.OnShow()
-    finish({ { name = "Jorid", zone = "", items = { { decorID = 1, name = "Chair", costs = {}, factions = {},
-        achievements = { { name = "Explorer" } }, unchecked = { "Quest: A Quest" },
+    finish({ { name = "Jorid", zone = "", items = { { decorID = 1, name = "Chair", needs = { { "other" } }, costs = {},
+        factions = {}, achievements = { { name = "Explorer" } }, unchecked = { "Quest: A Quest" },
         holiday = { ids = {}, icons = {} }, found = true } } } }, counts(0))
     SlashCmdList.HOUSINGVENDORS("debug")
-    ok(printed[1]:find("unchecked needs 3.", 1, true), printed[1])
+    ok(printed[1]:find("unchecked needs 4.", 1, true), printed[1])
 end)
 
 test("the add-on button next to the minimap opens the list", function()
@@ -161,8 +182,8 @@ end)
 
 test("/hv debug prints every count in its place", function()
     ns.OnShow()
-    finish({ { name = "Jorid", zone = "", items = { { decorID = 1, name = "Chair", costs = {}, factions = {},
-        achievements = {}, unchecked = {}, found = false }, { decorID = 2, name = "Lamp", costs = {},
+    finish({ { name = "Jorid", zone = "", items = { { decorID = 1, name = "Chair", needs = {}, costs = {}, factions = {},
+        achievements = {}, unchecked = {}, found = false }, { decorID = 2, name = "Lamp", needs = {}, costs = {},
         factions = {}, achievements = {}, unchecked = {}, found = true } } } },
         { entries = 10, missing = 9, atVendor = 8, other = 7, loading = 6, failed = 5,
           byTarget = 3, byDecor = 2, unconfirmed = 1 })

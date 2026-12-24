@@ -33,6 +33,10 @@ printed = {}
 print = function(text) printed[#printed + 1] = text end
 strtrim = function(s) return (s:gsub("^%s+", ""):gsub("%s+$", "")) end
 InCombatLockdown = function() return false end
+ACHIEVEMENT_FLAGS_ACCOUNT = 0x20000
+bit = { band = function(a, b)   -- enough for a mask of one bit, as the add-on uses it
+    return math.floor(a / b) % 2 == 1 and b or 0
+end }
 ---As the game's own function in an English client: a comma between thousands.
 function BreakUpLargeNumbers(n)
     local text, count = tostring(n), 1
@@ -52,6 +56,22 @@ Enum = {
 
 UnitSex = function(unit) return unit == "player" and 2 or nil end   -- the player's character: 2 male, 3 female
 UnitFactionGroup = function(unit) if unit == "player" then return "Alliance", "Alliance" end end
+UnitClass = function(unit) if unit == "player" then return "Monk", "MONK", 10 end end
+UnitRace = function(unit) if unit == "player" then return "Human", "Human", 1 end end
+local classes = { [8] = "Mage", [10] = "Monk" }
+local races = { [1] = "Human", [3] = "Dwarf", [7] = "Gnome", [52] = "Dracthyr", [70] = "Dracthyr" }
+C_CreatureInfo = {
+    GetClassInfo = function(id) return classes[id] and { className = classes[id], classID = id } end,
+    GetRaceInfo = function(id) return races[id] and { raceName = races[id], raceID = id } end,
+}
+-- quests by id: name, once the game has it; here = done by this character, account = the game's answer for the account
+quests, questsAsked = {}, {}
+C_QuestLog = {
+    GetTitleForQuestID = function(id) return quests[id] and quests[id].name end,
+    RequestLoadQuestByID = function(id) questsAsked[#questsAsked + 1] = id end,
+    IsQuestFlaggedCompleted = function(id) return quests[id] ~= nil and quests[id].here == true end,
+    IsQuestFlaggedCompletedOnAccount = function(id) return quests[id] ~= nil and quests[id].account == true end,
+}
 -- places by area id (enUS names, 12.1.7)
 areas = { [15524] = "Razorwind Shores", [16105] = "Founder's Point", [1637] = "Orgrimmar", [1519] = "Stormwind City",
           [7333] = "Warspear", [7332] = "Stormshield", [8499] = "Zuldazar", [8717] = "Boralus Harbor",

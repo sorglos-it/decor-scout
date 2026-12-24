@@ -227,12 +227,26 @@ test("quest and renown lines are needs that cannot be checked, kept as written",
     eq(offer.unchecked[2], "Quest: Decor Treasure Hunt", "then the blocks without a price")
 end)
 
-test("a holiday line cannot be checked, the shop line is no need", function()
+test("with the vendor's own needs known, only the text's quest and renown lines no longer count", function()
+    local text = source(block(line("Quest: ", "Decor Treasure Hunt")), block("|cFFFFD200Only at night|r"),
+        block(line("Vendor: ", "Jorid"), line("Renown: ", "Ritual Sites Rank 3"), line("Building: ", "Enchanter's Study"),
+            line("Faction: ", "Stormwind - Honored"), line("Cost: ", "5" .. CRYSTAL)))
+    eq(#ST.Offer(text, "Jorid", "").unchecked, 4, "not known: every line counts")
+    local offer = ST.Offer(text, "Jorid", "", true)
+    eq(#offer.unchecked, 2, "known")
+    eq(offer.unchecked[1], "Building: Enchanter's Study", "the building stays")
+    eq(offer.unchecked[2], "Only at night", "a notice stays")
+    eq(#offer.factions, 1, "the reputation stays")
+    eq(#offer.costs, 1, "the price stays")
+end)
+
+test("a holiday line and the shop line cannot be checked", function()
     local text = source(block("|cFF20FF20Available to purchase just before Hallow's End|r"),
         block(line("Vendor: ", "Jorid"), line("Cost: ", "5" .. GOLD)), block("|cFFFFD200Shop|r"), "")
     local offer = ST.Offer(text, "Jorid", "")
-    eq(#offer.unchecked, 1, "notices")
+    eq(#offer.unchecked, 2, "notices")
     eq(offer.unchecked[1], "Available to purchase just before Hallow's End", "as written")
+    eq(offer.unchecked[2], "Shop", "decor that must be bought in the shop first")
 end)
 
 test("with a holiday price the calendar decides, so the holiday's own line is no need", function()
@@ -274,6 +288,13 @@ test("a price in Timewarped Badges means a Timewalking vendor, which cannot be c
     eq(offer.holiday, nil, "no holiday to look up")
     eq(#sold("5|Hitem:1166|h|T1:0|t|h").unchecked, 0, "item 1166 is no badge")
     eq(#ST.Offer(TWO_VENDORS, "Jorid", "Dornogal").unchecked, 0, "other prices are no event")
+end)
+
+test("a price in Community Coupons means an endeavour's vendor, which cannot be checked", function()
+    local offer = sold("30|Hcurrency:3363|h|T1:0|t|h")
+    eq(offer.unchecked[1], "Vendor only there during its event", "unchecked")
+    eq(#offer.costs, 1, "the price is still read")
+    eq(#sold("5|Hitem:3363|h|T1:0|t|h").unchecked, 0, "item 3363 is no coupon")
 end)
 
 test("a price only a holiday vendor takes names its holiday for the calendar", function()

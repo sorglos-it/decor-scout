@@ -62,6 +62,7 @@ local function showTooltip(row)
         end
         local r, g, b = (item.reason and DISABLED_FONT_COLOR or HIGHLIGHT_FONT_COLOR):GetRGB()
         GameTooltip:AddDoubleLine(item.name or "", priceText(item), r, g, b, 1, 1, 1)
+        for _, need in ipairs(item.needs) do GameTooltip:AddLine("   " .. needText(need.text, need)) end
         for _, need in ipairs(item.factions) do
             GameTooltip:AddLine("   " .. needText(L.REASON_FACTION:format(need.name, need.standing), need))
         end

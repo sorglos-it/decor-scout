@@ -36,12 +36,17 @@ Hover a row to see:
 - the vendor and its zone,
 - the decor you are missing there (up to 12; the rest is counted as `and 8 more`), decor you can buy first,
 - next to each decor its price: `750` and the currency icon. In red as `300/750` when you have too little,
-- below a decor its needs: reputation and achievements green when you have them, red when not, grey with
-  `(cannot be checked)` when the add-on cannot compare them; such decor gets no waypoint.
-  Example: `Requires Council of Dornogal: Renown 10 (you: Renown 7)`, `Requires achievement: Explorer`.
-  Quest, renown rank, garrison building and holiday lines and Timewalking vendors are always grey: the
-  add-on cannot check them. A holiday vendor is green while its holiday runs, red when it does not, and
-  grey when the calendar cannot tell (see [Troubleshooting](troubleshooting.md)),
+- below a decor its needs: quests, achievements, reputation and class green when you meet them, red when not,
+  grey with `(cannot be checked)` when the add-on cannot compare them; such decor gets no waypoint.
+  Examples: `Requires quest: The Prophet's Final Message`, `Only for: Monk`,
+  `Requires Council of Dornogal: Renown 10 (you: Renown 7)`, `Requires achievement: Explorer`.
+  When only another of your characters has done a quest, the line adds `(done by another of your characters)`
+  and stays red: the vendor may refuse to sell to this one. Always red is `Only for players who own one already`:
+  the vendor sells further copies only.
+  Always grey are garrison building, holiday and shop lines, the vendors of Timewalking and of neighbourhood
+  Endeavors, and a quest or renown rank that only the decor's text names. A holiday vendor is green while its
+  holiday runs, red when it does not, and grey when the calendar cannot tell (see
+  [Troubleshooting](troubleshooting.md)),
 - `Price could not be read.` in grey when the add-on could not find the price. Such decor gets no waypoint,
 - at the bottom `Click to set a waypoint.`, or `No decor here passed every check.` in red.
 
@@ -49,7 +54,7 @@ Gold is never checked and never shown.
 
 ## Set a waypoint
 
-Click a row. The add-on checks your currencies, items, reputation, achievements and holidays again at
+Click a row. The add-on checks your currencies, items, quests, reputation, achievements and holidays again at
 that moment.
 
 - If you can buy at least one decor there, the game's own navigation leads you to the vendor, also across
@@ -68,7 +73,7 @@ that moment.
   of it as usual (see [How it works](how-it-works.md)).
 - If you cannot buy anything there, you get no waypoint, and the add-on takes its previous one away. The
   chat says why, for example
-  `No waypoint. Requires Council of Dornogal: Renown 10` or `No waypoint. Quest: Revamping the Recoil (cannot be checked)`.
+  `No waypoint. Requires Council of Dornogal: Renown 10` or `No waypoint. Requires quest: The Prophet's Final Message`.
   Decor whose price or need the add-on cannot check does not count.
 - If the game will not track the decor, the chat says so, for example
   `No waypoint. The tracking limit has been reached`.
@@ -79,6 +84,9 @@ that moment.
 - when you press **Search again**,
 - by itself while the status line shows `still loading`: after 2 seconds,
   at most 3 times after each opening or **Search again**.
+
+Two seconds after the last search the list is drawn once more, without a search: by then the game has sent the
+names of the quests.
 
 The list does not follow changes while it is open. After you buy decor or earn currency or reputation,
 open the window again or press **Search again**. When the window is closed, the add-on does nothing.

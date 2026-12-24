@@ -51,7 +51,7 @@ C_GossipInfo = {
 }
 
 local function item(name, costs, needs, found, achievements, unchecked)
-    return { decorID = 1, name = name, costs = costs or {}, factions = needs or {}, found = found ~= false,
+    return { decorID = 1, name = name, needs = {}, costs = costs or {}, factions = needs or {}, found = found ~= false,
              achievements = achievements or {}, unchecked = unchecked or {} }
 end
 local function vendor(name, items) return { name = name, zone = "Dornogal", items = items } end
@@ -80,6 +80,7 @@ local achievements = {
     [70] = { "Drum Circle", true },
     [80] = { "Set Sail", true }, [81] = { "Shipwright", false }, [85] = { "Tidesage", false }, [86] = { "Shipwright", true },
     [90] = { "Delve In", true }, [91] = { "Delve In", false }, [92] = { "Deep Dive", true },
+    [94] = { "Showdown", false, own = false },   -- own: no account achievement, true once this character has it
     [95] = { "Valley's End", false }, [96] = { "Valley\226\128\153s End", true }, [97] = { "Far Shore", true },
 }
 local categoryOf = { [40] = 1, [42] = 1, [51] = 1, [62] = 6, [70] = 1, [81] = 99 }
@@ -112,7 +113,9 @@ GetCategoryNumAchievements = function(id, all)
 end
 GetAchievementInfo = function(a, b)
     local id = b and inCategory[a][b] or a
-    return id, achievements[id][1], 10, achievements[id][2]
+    local row = achievements[id]
+    if not row then return end   -- an id it does not know: nothing, as the game
+    return id, row[1], 10, row[2], nil, nil, nil, "", row.own == nil and 0x20000 + 1 or 1, nil, nil, false, row.own == true
 end
 
 test("currencies and items are counted", function()
@@ -244,7 +247,7 @@ test("friendship ranks: the same name passes, another is unknown", function()
     eq(select(2, R.Faction(need("Brann", "Buddy"))), "Buddy", "the player's rank, met by name")
     eq((R.Faction(need("Brann", "Best Friend"))), "unknown", "other rank")
     eq((R.Faction(need("Brann", "Rank 3"))), "ok", "rank number reached")
-    eq(select(2, R.Faction(need("Brann", "Rank 3"))), "Buddy", "the player's rank, for the tooltip")
+    eq(select(2, R.Faction(need("Brann", "Rank 3"))), "Rank 3", "the player's rank by its number, as the need names it")
     eq((R.Faction(need("Brann", "Rank 4"))), "low", "rank number missed")
 end)
 
@@ -629,4 +632,186 @@ test("a vendor where nothing can be bought names the reason its tooltip lists fi
     R.EvaluateAll({ v })
     eq(v.items[1].name, "Chair", "the tooltip's first decor")
     eq(v.reason, "Not enough Tokens: 300 of 750", "its reason")
+end)
+
+-- What the vendor asks beyond the decor's text (classes/VendorNeeds.lua).
+local function asks(...)
+    local v = vendor("V", { item("Chair") })
+    v.items[1].needs = { ... }
+    R.Evaluate(v)
+    return v.items[1]
+end
+
+test("a vendor's quest counts when this character has done it, and the reason says when only another has", function()
+    quests[37322] = { name = "The Prophet's Final Message" }
+    local emblem = asks({ "quest", 37322 })
+    eq(emblem.reason, "Requires quest: The Prophet's Final Message", "nobody has done it")
+    eq(emblem.needs[1].state, "low", "state, for the tooltip")
+    eq(emblem.needs[1].text, emblem.reason, "text, for the tooltip")
+    quests[37322].account = true
+    eq(asks({ "quest", 37322 }).reason,
+        "Requires quest: The Prophet's Final Message (done by another of your characters)", "another one has")
+    quests[37322].here = true
+    emblem = asks({ "quest", 37322 })
+    eq(emblem.reason, nil, "this one has")
+    eq(emblem.needs[1].text, "Requires quest: The Prophet's Final Message", "then without the note")
+    eq(#questsAsked, 0, "a name the game has is not asked for")
+end)
+
+test("of several quests a vendor takes any", function()
+    quests[47432] = { name = "The Bargain is Struck" }
+    eq(asks({ "quest", 47432, 48897 }).reason, "Requires quest: The Bargain is Struck", "none done")
+    quests[48897] = { account = true }
+    eq(asks({ "quest", 47432, 48897 }).reason,
+        "Requires quest: The Bargain is Struck (done by another of your characters)", "the second one by another character")
+    quests[48897] = { here = true }
+    eq(asks({ "quest", 47432, 48897 }).reason, nil, "the second one by this one")
+    quests[48897], quests[47432].account = nil, true
+    eq(asks({ "quest", 47432, 48897 }).reason,
+        "Requires quest: The Bargain is Struck (done by another of your characters)", "the first one by another character")
+    quests[47432].here = true
+    eq(asks({ "quest", 47432, 48897 }).reason, nil, "the first one by this one")
+end)
+
+test("a quest with a number for each side has the name of the player's own side", function()
+    quests[54992], quests[55651] = { name = "The Start of Something Bigger" }, { name = "To Mechagon!" }
+    eq(asks({ "quest", 54992, 55651 }).reason, "Requires quest: The Start of Something Bigger", "Alliance")
+    UnitFactionGroup = function() return "Horde", "Horde" end
+    eq(asks({ "quest", 54992, 55651 }).reason, "Requires quest: To Mechagon!", "Horde")
+    eq(asks({ "quest", 54992 }).reason, "Requires quest: The Start of Something Bigger", "one number for both sides")
+end)
+
+test("a quest the game has not named yet is asked for once and shows its number, a hidden one the add-on's words", function()
+    eq(asks({ "quest", 37322 }).reason, "Requires quest: 37322", "number")
+    eq(questsAsked[1], 37322, "asked for")
+    eq(asks({ "quest", 92710 }).reason, "Requires a Deed of Patronage", "hidden")
+    asks({ "quest", 37322 })
+    eq(#questsAsked, 1, "once, and never for a hidden one")
+end)
+
+test("a vendor only one class reaches names the class, before any price", function()
+    local monk = asks({ "class", 10 })
+    eq(monk.reason, nil, "a monk")
+    eq(monk.needs[1].text, "Only for: Monk", "the tooltip says it to a monk too")
+    UnitClass = function() return "Mage", "MAGE", 8 end
+    local v = vendor("Caydori Brightstar", { item("Gong", { tokens(750) }) })
+    v.items[1].needs = { { "class", 10 } }
+    R.Evaluate(v)
+    eq(v.reason, "Only for: Monk", "a mage")
+    eq(asks({ "class", 99 }).reason, "Only for: 99", "a class the game does not know")
+end)
+
+test("a vendor who hides from one class names it and serves every other", function()
+    eq(asks({ "notclass", 10 }).reason, "Not for: Monk", "a monk")
+    local chair = asks({ "notclass", 8 })
+    eq(chair.reason, nil, "a monk where mages find nobody")
+    eq(chair.needs[1].text, "Not for: Mage", "the tooltip says it all the same")
+end)
+
+test("a vendor may sell to several races", function()
+    eq(asks({ "race", 3, 7 }).reason, "Only for: Dwarf, Gnome", "a human")
+    UnitRace = function() return "Gnome", "Gnome", 7 end
+    eq(asks({ "race", 3, 7 }).reason, nil, "a gnome")
+    eq(asks({ "race", 7, 3 }).reason, nil, "in any order")
+    UnitClass = function() return "Gnome", "GNOME", 3 end   -- class 3 is no race 3
+    eq(asks({ "race", 3 }).reason, "Only for: Dwarf", "the class does not count")
+end)
+
+test("a race with a number for each side is named once", function()
+    eq(asks({ "race", 52, 70 }).reason, "Only for: Dracthyr", "a human")
+    UnitRace = function() return "Dracthyr", "Dracthyr", 70 end
+    eq(asks({ "race", 52, 70 }).reason, nil, "a Dracthyr of the Horde")
+end)
+
+test("a vendor of one race may serve those exalted with it as well, on each side with its own faction", function()
+    local dracthyr = { "race", 52, 70, exalted = { 2590, 1133 } }
+    eq(asks(dracthyr).reason, "Only for: Dracthyr", "Alliance: friendly with its faction")
+    UnitFactionGroup = function() return "Horde", "Horde" end
+    eq(asks(dracthyr).reason, nil, "Horde: exalted with its own")
+    dracthyr.exalted[2] = 2673
+    eq(asks(dracthyr).reason, "Only for: Dracthyr", "Horde: honored")
+end)
+
+test("a vendor's achievement is looked up by its number", function()
+    eq(asks({ "achievement", 11 }).reason, "Requires achievement: Cook", "not earned")
+    eq(asks({ "achievement", 10 }).reason, nil, "earned")
+    eq(asks({ "achievement", 99999 }).reason, "Requires achievement: 99999 (cannot be checked)", "unknown to the game")
+end)
+
+test("an achievement each character earns alone counts when this one has it", function()
+    eq(asks({ "achievement", 94 }).reason, "Requires achievement: Showdown", "nobody has it")
+    achievements[94][2] = true
+    eq(asks({ "achievement", 94 }).reason,
+        "Requires achievement: Showdown (done by another of your characters)", "another one has it")
+    achievements[94].own = true
+    eq(asks({ "achievement", 94 }).reason, nil, "this one has it")
+end)
+
+test("a vendor's renown, rank and standing are looked up by the faction's number", function()
+    eq(asks({ "renown", 2590, 10 }).reason, "Requires Council of Dornogal: Renown 10", "renown")
+    eq(asks({ "renown", 2590, 7 }).reason, nil, "renown reached")
+    local chair = asks({ "rank", 2640, 4 })
+    eq(chair.reason, "Requires Brann: Rank 4", "rank")
+    eq(chair.needs[1].current, "Rank 3", "the player's rank, for the tooltip")
+    eq(asks({ "rank", 2640, 3 }).reason, nil, "rank reached")
+    eq(asks({ "standing", 2590, 6 }).reason, "Requires Council of Dornogal: Honored", "standing")
+    eq(asks({ "standing", 2510, 7 }).reason, nil, "standing reached")
+    eq(asks({ "renown", 4999, 3 }).reason, "Requires 4999: Renown 3 (cannot be checked)", "a faction the game does not know")
+    C_MajorFactions.GetMajorFactionData = function(id) return id == 2742 and { name = "Delver's Journey" } or nil end
+    eq(asks({ "renown", 2742, 4 }).reason, "Requires Delver's Journey: Renown 4", "one that only the renown list knows")
+end)
+
+test("a faction with a number for each side is asked by the player's own", function()
+    eq(asks({ "rank", 2640, 3, 4999 }).reason, nil, "Alliance")
+    eq(asks({ "rank", 4999, 3, 2640 }).reason, "Requires 4999: Rank 3 (cannot be checked)", "Alliance, not the Horde's")
+    UnitFactionGroup = function() return "Horde", "Horde" end
+    eq(asks({ "rank", 4999, 3, 2640 }).reason, nil, "Horde")
+    eq(asks({ "rank", 2640, 3 }).reason, nil, "one number for both sides")
+end)
+
+test("a faction the account has been exalted with meets every standing, whoever is logged in", function()
+    ns.ExaltedAchievements[2590] = 11
+    eq(asks({ "standing", 2590, 8 }).reason, "Requires Council of Dornogal: Exalted", "not earned")
+    eq((R.Faction(need("Council of Dornogal", "Honored"))), "low", "not earned: a need from the text")
+    ns.ExaltedAchievements[2590] = 10
+    eq(asks({ "standing", 2590, 8 }).reason, nil, "earned")
+    eq((R.Faction(need("Council of Dornogal", "Honored"))), "ok", "earned: a need from the text")
+end)
+
+test("what the add-on cannot check blocks and says so", function()
+    eq(asks({ "other" }).reason, "The vendor asks for something more (cannot be checked)", "reason")
+    eq(asks({ "event" }).reason, "Vendor only there during its event (cannot be checked)", "an event's vendor")
+end)
+
+test("a vendor of further copies sells nothing the player lacks", function()
+    eq(asks({ "owner" }).reason, "Only for players who own one already", "reason")
+end)
+
+test("every need of every vendor passes, unless one of them does not", function()
+    eq(asks({ "class", 10 }, { "achievement", 11 }).reason, "Requires achievement: Cook", "the second one")
+    eq(asks({ "class", 8 }, { "achievement", 11 }).reason, "Only for: Mage", "the first one names the reason")
+end)
+
+test("the list holds the decor players reported", function()
+    local emblem, rack, tome = ns.VendorNeeds[8240][1], ns.VendorNeeds[5112][1], ns.VendorNeeds[7610][1]
+    eq(emblem[1] .. " " .. emblem[2], "quest 37322", "Emblem of the Naaru's Blessing, Trader Caerel")
+    eq(rack[1] .. " " .. rack[2], "class 10", "Five Dawns Weapon Rack, Caydori Brightstar")
+    eq(tome[1] .. " " .. tome[2], "notclass 4", "Tome of the Corrupt, Val'zuun: gone for rogues")
+end)
+
+test("each need in the shipped list is one the check knows", function()
+    GetAchievementInfo = function(id) return id, "A" .. id, 10, false end
+    local decor = 0
+    for decorID, needs in pairs(ns.VendorNeeds) do
+        decor = decor + 1
+        for _, need in ipairs(needs) do
+            local text, state = R.VendorNeed(need)
+            ok(need[1] == "other" or text ~= ns.L.OTHER_NEED, decorID .. ": kind " .. need[1])
+            ok(state ~= "ok" or need[1]:find("class"), decorID .. ": " .. text)   -- nothing done: only a class may fit
+        end
+    end
+    ok(decor > 500, "decor in the list: " .. decor)
+    for faction, achievement in pairs(ns.ExaltedAchievements) do
+        ok(type(achievement) == "number", faction .. ": an achievement's number")
+    end
 end)

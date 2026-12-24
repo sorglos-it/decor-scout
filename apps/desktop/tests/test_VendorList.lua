@@ -18,7 +18,7 @@ C_ContentTracking = {
 
 local function vendor()
     return { name = "Jorid", zone = "Dornogal", items = {
-        { decorID = 7, name = "Chair", costs = { { kind = "currency", id = 3316, amount = 750 } },
+        { decorID = 7, name = "Chair", needs = {}, costs = { { kind = "currency", id = 3316, amount = 750 } },
           factions = {}, achievements = {}, unchecked = {}, found = true },
     } }
 end
@@ -45,7 +45,7 @@ end)
 test("a click sends to the decor that can be bought, though another one there cannot", function()
     have = 100
     local v = vendor()
-    v.items[2] = { decorID = 8, name = "Table", costs = { { kind = "currency", id = 3316, amount = 10 } },
+    v.items[2] = { decorID = 8, name = "Table", needs = {}, costs = { { kind = "currency", id = 3316, amount = 10 } },
                    factions = {}, achievements = {}, unchecked = {}, found = true }
     tracking[7] = true   -- the player tracks the one that cannot be bought
     ns.VendorList.OnClick(v)
@@ -54,7 +54,7 @@ test("a click sends to the decor that can be bought, though another one there ca
 end)
 
 local function table8()
-    return { decorID = 8, name = "Table", costs = {}, factions = {}, achievements = {}, unchecked = {}, found = true }
+    return { decorID = 8, name = "Table", needs = {}, costs = {}, factions = {}, achievements = {}, unchecked = {}, found = true }
 end
 
 test("a click sends once, to the first decor that can be bought", function()
@@ -78,7 +78,7 @@ end)
 test("a click names in chat what its row names", function()
     have = 5
     local v = vendor()
-    table.insert(v.items, 1, { decorID = 8, name = "Table", costs = { { kind = "currency", id = 3316, amount = 10 } },
+    table.insert(v.items, 1, { decorID = 8, name = "Table", needs = {}, costs = { { kind = "currency", id = 3316, amount = 10 } },
                                factions = {}, achievements = {}, unchecked = {}, found = true })
     ns.Requirements.EvaluateAll({ v })
     local row = v.reason
