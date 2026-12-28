@@ -12,7 +12,7 @@
 ## Notes-esES: Muestra los vendedores de adornos que te faltan y fija un punto de ruta hacia ellos.
 ## Notes-esMX: Muestra los vendedores de adornos que te faltan y fija un punto de ruta hacia ellos.
 ## Author: Sorglos Thomas Weirich
-## Version: 0.1.1.1
+## Version: 0.1.1.2
 ## X-License: MIT
 ## IconTexture: Interface\Icons\INV_Misc_Map_01
 ## OptionalDeps: TomTom
@@ -31,4 +31,5 @@ classes\Requirements.lua
 classes\Scanner.lua
 classes\Waypoint.lua
 views\VendorList.lua
+views\TrackerEntry.lua
 Core.lua

@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.1.1.2 (2026-12-28)
+
+- A click shows under your quests again. Where the game's own way does not lead to the vendor, the add-on adds
+  an entry of its own below the objective tracker: the decor, the vendor and the zone. To end it, right-click it
+  and choose **Untrack**.
+
 ## 0.1.1.1 (2026-12-28)
 
 - `/hv` opens the window again, as before 0.1.0.0, unless another add-on uses that command.

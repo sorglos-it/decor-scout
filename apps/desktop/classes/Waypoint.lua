@@ -10,7 +10,8 @@
 -- map; its arrow cannot lead across continents, the game's can.
 --
 -- The game leads to one vendor of a decor only. To the others leads the
--- spot VendorSpots has for them, without tracking any decor.
+-- spot VendorSpots has for them, without tracking any decor; the add-on's
+-- own entry stands under the quests for them.
 -- ============================================================
 local _, ns = ...
 local L = ns.L
@@ -56,7 +57,7 @@ local function ownSpot(vendor)
     if spot then return spot[1], spot[2] / 100, spot[3] / 100 end
 end
 
--- Lets go of the decor tracked for the previous click, and of the guidance and the map pin the add-on set.
+-- Lets go of the decor tracked for the previous click, and of the guidance, the map pin and the entry the add-on set.
 local function letGo()
     local DECOR = Enum.ContentTrackingType.Decor
     if ourTrack and C_ContentTracking.IsTracking(DECOR, ourTrack) then
@@ -69,6 +70,7 @@ local function letGo()
         C_Map.ClearUserWaypoint()
         C_SuperTrack.SetSuperTrackedUserWaypoint(false)
     end
+    ns.TrackerEntry.Hide()
     ourTrack, ourGuide, ourPin = nil, nil, nil
 end
 
@@ -165,6 +167,7 @@ function Waypoint.GoToSpot(vendor)
         local map = C_Map.GetMapInfo(mapID)
         ns.Print(("%s: %s %.1f, %.1f"):format(place(vendor), map and map.name or "", x * 100, y * 100))
     end
+    ns.TrackerEntry.Show(vendor)   -- last: should a patch break the entry, the waypoint is set all the same
 end
 
 ---Nothing of the previous click leads on, and its retry stops.

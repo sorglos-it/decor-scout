@@ -67,7 +67,8 @@ checked.
 - To show the way, the add-on tracks one decor of the vendor, as a Shift-click in the Decor Catalog does,
   or uses one you track already. Decor it tracked shows in the game's objective tracker until another click
   of the add-on lets go of it or the decor reaches your House Chest; after `/reload` or logout, until you
-  stop tracking it. Decor you tracked yourself stays tracked.
+  stop tracking it. Decor you tracked yourself stays tracked. For a vendor the game does not lead to, an entry
+  of the add-on's own stands below the tracker instead.
 
 Full documentation: [docs/index.md](docs/index.md)
 

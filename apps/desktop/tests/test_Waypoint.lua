@@ -67,6 +67,10 @@ end
 C_Map.GetUserWaypointHyperlink = function() return pin end
 C_Map.ClearUserWaypoint = function() pin = nil end
 
+-- the add-on's own entry below the game's list under the quests, and for whom it stands
+local entry
+ns.TrackerEntry = { Show = function(v) entry = v end, Hide = function() entry = nil end }
+
 local vendor = { name = "Jorid", zone = "Dornogal" }
 local PREFIX = "|cff1786c5Missing Decor Vendors:|r "
 
@@ -145,6 +149,7 @@ test("no spot on the vendor's map hands over to the game's navigation", function
     eq(mapAsked, 1, "not asked again")
     eq(#TomTom.added, 0, "no TomTom waypoint")
     eq(guided, 1, "guided")
+    eq(entry, nil, "the game's list has the decor")
 end)
 
 test("the spot is the clicked decor's, not that of other tracked decor", function()
@@ -458,9 +463,10 @@ local REN = { name = "\"High Tides\" Ren", zone = "Founder's Point", spot = { 23
 
 local function spotOf(waypoint) return ("%d %.3f %.3f"):format(waypoint.mapID, waypoint.x, waypoint.y) end
 
-test("the way to the add-on's own spot tracks nothing", function()
+test("the way to the add-on's own spot tracks nothing: the add-on's own entry stands under the quests", function()
     withTomTom()
     W.GoToSpot(REN)
+    eq(entry, REN, "entry")
     eq(spotOf(TomTom.added[1]), "2352 0.624 0.801", "spot")
     eq(TomTom.added[1].options.title, "\"High Tides\" Ren", "title")
     eq(printed[1], PREFIX .. "Waypoint set: \"High Tides\" Ren (Founder's Point).", "message")
@@ -476,6 +482,7 @@ test("without TomTom, or with a stand-in that takes no waypoints, the game's own
     eq(pin, "2352 0.624 0.801", "pin")
     eq(toPin, true, "guided to")
     for i = 1, 2 do eq(printed[i], PREFIX .. "Waypoint set: \"High Tides\" Ren (Founder's Point).", "message") end
+    eq(entry, REN, "entry")
 end)
 
 test("where the game allows no pin the spot is said in chat, with the name of its map", function()
@@ -484,6 +491,7 @@ test("where the game allows no pin the spot is said in chat, with the name of it
     W.GoToSpot({ name = "Kil'rip", zone = "Frostfire Ridge", spot = { 590, 51.4, 61, 0 } })
     eq(toPin, nil, "not guided")
     eq(printed[1], PREFIX .. "Kil'rip (Frostfire Ridge): Frostwall 51.4, 61.0", "message")
+    eq(entry.name, "Kil'rip", "entry")
     W.GoToSpot({ name = "Kil'rip", zone = "", spot = { 1, 51.4, 61, 0 } })
     eq(printed[2], PREFIX .. "Kil'rip:  51.4, 61.0", "a map the client does not know")
 end)
@@ -512,6 +520,28 @@ test("a vendor without a spot gets no waypoint, and the last one is gone", funct
     eq(#TomTom.added, 1, "no new waypoint")
     eq(TomTom.removed[1], 1, "the last one is gone")
     eq(printed[2], PREFIX .. "No waypoint. Somebody (Founder's Point)", "message")
+    eq(entry.name, "Somebody", "the entry says where to look")
+end)
+
+test("a click the game leads for needs no entry of the add-on's, and takes the last one away", function()
+    W.Go(vendor, 1)
+    eq(entry, nil, "the game's list has the decor")
+    W.GoToSpot(REN)
+    W.Go(vendor, 1)
+    eq(entry, nil, "gone with the next click")
+    W.GoToSpot(REN)
+    W.Stop()
+    eq(entry, nil, "gone when nothing leads on")
+end)
+
+test("an entry that fails after a patch takes neither the waypoint nor the next click along", function()
+    withTomTom()
+    ns.TrackerEntry.Show = function() error("no such region") end
+    pcall(W.GoToSpot, REN)
+    eq(#TomTom.added, 1, "the waypoint is set")
+    eq(#printed, 1, "and said")
+    W.Go(vendor, 1)
+    eq(#TomTom.added, 2, "the next click")
 end)
 
 test("the way to such a vendor ends what the last click started", function()
@@ -550,6 +580,7 @@ test("a vendor the game gives no spot for gets the add-on's, when it has one", f
     W.Go(REN, 1)
     eq(spotOf(TomTom.added[1]), "2352 0.624 0.801", "spot")
     eq(guided, 1, "the game's navigation leads too")
+    eq(entry, nil, "the game's list has the decor")
     eq(printed[1], PREFIX .. "Waypoint set: \"High Tides\" Ren (Founder's Point).", "message")
 end)
 
@@ -565,6 +596,7 @@ test("where the game refuses to track, the add-on's own spot leads the way", fun
     answers.refuse = Enum.ContentTrackingError.MaxTracked
     W.Go(REN, 1)
     eq(spotOf(TomTom.added[1]), "2352 0.624 0.801", "spot")
+    eq(entry, REN, "a full tracking list keeps no click out of the list under the quests")
     eq(#printed, 1, "one message")
     eq(printed[1], PREFIX .. "Waypoint set: \"High Tides\" Ren (Founder's Point).", "message")
 end)
