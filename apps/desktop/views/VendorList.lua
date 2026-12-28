@@ -195,7 +195,7 @@ function VendorList.OnClick(vendor)
     -- decor the player tracks already takes no new tracking slot, and the game allows only 15
     local pick
     for _, item in ipairs(vendor.items) do
-        if not item.moved then
+        if ns.Scanner.LeadsTo(item.decorID, vendor) then
             if C_ContentTracking.IsTracking(Enum.ContentTrackingType.Decor, item.decorID) then
                 pick = item
                 break

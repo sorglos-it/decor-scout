@@ -6,6 +6,12 @@ local have = 800
 C_CurrencyInfo = { GetCurrencyInfo = function() return { name = "Crystals", quantity = have, iconFileID = 1 } end }
 ns.Waypoint.Go = function(v, decorID) sentTo, sent = v, decorID end
 ns.Waypoint.GoToSpot = function(v) spotted = v end
+-- decor for which the game's tracking leads to another vendor who sells it too
+local elsewhere = {}
+ns.Scanner.LeadsTo = function(decorID, v)
+    ok(v.items, "asked for the clicked vendor")
+    return not elsewhere[decorID]
+end
 local tracking = {}
 C_ContentTracking = {
     IsTracking = function(kind, id)
@@ -106,10 +112,9 @@ test("a click names the reason as it stands at the click, not at the search", fu
     eq(printed[1], PREFIX .. "Not enough Crystals: 600 of 750", "the reason at the click")
 end)
 
--- decor for which the game names another vendor than the list does: its tracking would lead there
 local function moved(id)
     local item = table8()
-    item.decorID, item.moved = id, true
+    item.decorID, elsewhere[id] = id, true
     return item
 end
 

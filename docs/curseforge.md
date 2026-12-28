@@ -24,8 +24,8 @@ For World of Warcraft Retail. TomTom is optional, and there are no settings.
 - A quest counts only when the character you are playing has done it.
 - What the add-on cannot check, such as Timewalking vendors or the traders of Endeavors, does not count as buyable.
 - The add-on cannot see whether a vendor is there right now. Some appear only after certain quests.
-- For some vendors, mostly in the housing zones, the game would lead to the other faction's vendor. There only TomTom leads you; without it, the chat gives you the coordinates.
-- Only decor from vendors is listed. Some of it is missing, because the game does not tell add-ons who sells it: about 230 decor in patch 12.1.7.
+- To about one vendor in three the game knows no way of its own. There the add-on sets the waypoint itself: in TomTom, or without TomTom as a pin on the game's map, which replaces a pin of yours. Where you cannot place a pin on a map, the chat gives you the coordinates.
+- Only decor from vendors is listed, not decor from quests, achievements, drops or professions. If a vendor is missing, please leave a comment with the vendor's name.
 - Decor in your bags counts as missing until you use it.
 - The add-on knows what the vendors asked for in patch 12.1.7. Until it is updated, it may say that you can buy decor from a later patch although you cannot yet.
 - Not every vendor has been visited. If one is wrong, please leave a comment with the vendor's name and the lines `/mdv debug` prints.
@@ -60,8 +60,8 @@ Für World of Warcraft Retail. TomTom ist nicht nötig, und Einstellungen gibt e
 - Eine Quest zählt nur, wenn der Charakter sie abgeschlossen hat, den Ihr gerade spielt.
 - Was das Addon nicht prüfen kann, zum Beispiel Händler der Zeitwanderungen oder der Unterfangen, zählt nicht als kaufbar.
 - Das Addon sieht nicht, ob ein Händler gerade da ist. Manche erscheinen erst nach bestimmten Quests.
-- Bei einigen Händlern, vor allem in den Nachbarschaften, würde das Spiel zum Händler der anderen Fraktion führen. Dort führt Euch nur TomTom; ohne TomTom nennt der Chat die Koordinaten.
-- In der Liste stehen nur Dekorationen von Händlern. Einige fehlen, weil das Spiel den Addons nicht sagt, wer sie verkauft: rund 230 in Patch 12.1.7.
+- Zu etwa jedem dritten Händler kennt das Spiel selbst keinen Weg. Dort setzt das Addon den Wegpunkt selbst: in TomTom oder ohne TomTom als Markierung auf der Karte des Spiels, die Eure eigene ersetzt. Wo sich auf einer Karte keine Markierung platzieren lässt, nennt der Chat die Koordinaten.
+- In der Liste stehen nur Dekorationen von Händlern, keine aus Quests, Erfolgen, Beute oder Berufen. Fehlt ein Händler, schreibt bitte einen Kommentar mit seinem Namen.
 - Dekorationen in Euren Taschen gelten als fehlend, bis Ihr sie benutzt.
 - Das Addon weiß, was die Händler in Patch 12.1.7 verlangen. Bis es aktualisiert ist, sagt es bei Dekorationen aus einem späteren Patch vielleicht, dass Ihr sie kaufen könnt, obwohl das noch nicht geht.
 - Nicht jeder Händler wurde besucht. Stimmt bei einem etwas nicht, schreibt bitte einen Kommentar mit dem Namen des Händlers und den Zeilen, die `/mdv debug` ausgibt.
@@ -96,8 +96,8 @@ Pour World of Warcraft Retail. TomTom est facultatif et il n’y a aucun réglag
 - Une quête ne compte que si le personnage que vous jouez l’a terminée.
 - Ce que l’add-on ne peut pas vérifier, comme les vendeurs des Marcheurs du temps ou ceux des initiatives, ne compte pas comme achetable.
 - L’add-on ne voit pas si un vendeur est présent en ce moment. Certains n’apparaissent qu’après certaines quêtes.
-- Pour certains vendeurs, surtout dans les zones de logis, le jeu vous guiderait vers le vendeur de l’autre faction. Là, seul TomTom vous guide ; sans lui, la fenêtre de discussion indique les coordonnées.
-- Seuls les éléments de décoration des vendeurs sont listés. Certains manquent, car le jeu ne dit pas aux add-ons qui les vend : environ 230 dans la version 12.1.7.
+- Pour environ un vendeur sur trois, le jeu ne connaît pas lui-même le chemin. Là, l’add-on place lui-même le point de passage : dans TomTom ou, sans TomTom, sous forme de repère sur la carte du jeu, qui remplace le vôtre. Si une carte n’accepte pas de repère, la fenêtre de discussion indique les coordonnées.
+- Seuls les éléments de décoration des vendeurs sont listés, pas ceux des quêtes, des hauts faits, du butin ou des métiers. S’il manque un vendeur, laissez un commentaire avec son nom.
 - Un élément de décoration dans vos sacs compte comme manquant tant que vous ne l’avez pas utilisé.
 - L’add-on sait ce que les vendeurs demandaient dans la version 12.1.7. Tant qu’il n’est pas mis à jour, il peut dire que vous pouvez acheter des éléments de décoration d’une version ultérieure alors que ce n’est pas encore le cas.
 - Tous les vendeurs n’ont pas été visités. Si quelque chose ne va pas chez l’un d’eux, laissez un commentaire avec le nom du vendeur et les lignes affichées par `/mdv debug`.
@@ -132,8 +132,8 @@ Per World of Warcraft Retail. TomTom è facoltativo e non ci sono impostazioni.
 - Una missione conta solo se l’ha completata il personaggio con cui stai giocando.
 - Quello che l’add-on non può controllare, come i mercanti dei Viaggi nel Tempo o quelli delle Iniziative, non conta come acquistabile.
 - L’add-on non vede se un mercante è presente in questo momento. Alcuni compaiono solo dopo certe missioni.
-- Per alcuni mercanti, soprattutto nelle zone degli alloggi, il gioco ti porterebbe dal mercante dell’altra fazione. Lì ti guida solo TomTom; senza TomTom la chat indica le coordinate.
-- Compaiono solo le decorazioni dei mercanti. Alcune mancano, perché il gioco non dice agli add-on chi le vende: circa 230 nella patch 12.1.7.
+- Per circa un mercante su tre il gioco non conosce da sé la strada. Lì è l’add-on a impostare il punto di destinazione: in TomTom oppure, senza TomTom, come punto sulla mappa del gioco, che sostituisce il tuo. Se su una mappa non si può segnalare un punto, la chat indica le coordinate.
+- Compaiono solo le decorazioni dei mercanti, non quelle di missioni, imprese, bottino o professioni. Se manca un mercante, lascia un commento con il suo nome.
 - Una decorazione nelle tue borse conta come mancante finché non la usi.
 - L’add-on sa cosa chiedevano i mercanti nella patch 12.1.7. Finché non viene aggiornato, può dire che puoi comprare decorazioni di una patch successiva anche se non puoi ancora.
 - Non tutti i mercanti sono stati visitati. Se qualcosa non torna con uno di loro, lascia un commento con il nome del mercante e le righe mostrate da `/mdv debug`.
@@ -168,8 +168,8 @@ Para World of Warcraft Retail. TomTom es opcional y no hay ajustes.
 - Una misión solo cuenta si la ha completado el personaje con el que juegas.
 - Lo que el addon no puede comprobar, como los vendedores de Paseo en el tiempo o los de los proyectos, no cuenta como comprable.
 - El addon no puede ver si un vendedor está allí en este momento. Algunos solo aparecen después de ciertas misiones.
-- Con algunos vendedores, sobre todo en las zonas de hogares, el juego te llevaría al vendedor de la otra facción. Allí solo te guía TomTom; sin él, el chat indica las coordenadas.
-- Solo aparecen los adornos de los vendedores. Faltan algunos, porque el juego no dice a los addons quién los vende: unos 230 en el parche 12.1.7.
+- Para uno de cada tres vendedores, más o menos, el juego no conoce por sí mismo el camino. Allí es el addon el que fija el punto de ruta: en TomTom o, sin TomTom, como marca en el mapa del juego, que sustituye a la tuya. Si en un mapa no se puede colocar una marca, el chat indica las coordenadas.
+- Solo aparecen los adornos de los vendedores, no los de misiones, logros, botín o profesiones. Si falta un vendedor, deja un comentario con su nombre.
 - Un adorno que llevas en las bolsas cuenta como no conseguido hasta que lo usas.
 - El addon sabe lo que pedían los vendedores en el parche 12.1.7. Hasta que se actualice, puede decir que puedes comprar adornos de un parche posterior aunque todavía no sea así.
 - No se ha visitado a todos los vendedores. Si algo no cuadra con alguno, deja un comentario con el nombre del vendedor y las líneas que muestra `/mdv debug`.

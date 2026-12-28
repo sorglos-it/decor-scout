@@ -28,8 +28,7 @@ end
 
 local function showList()
     ns.Requirements.EvaluateAll(vendors)
-    local tracking = C_ContentTracking.GetCollectableSourceTrackingEnabled()
-    ns.VendorList.SetVendors(vendors, tracking and L.EMPTY or L.EMPTY_TRACKING)
+    ns.VendorList.SetVendors(vendors, L.EMPTY)
     ns.VendorList.SetStatus(statusLine())
 end
 

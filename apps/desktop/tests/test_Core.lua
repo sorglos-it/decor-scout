@@ -128,14 +128,10 @@ test("the status line shows the search's progress, and no loading part when noth
     eq(statuses[#statuses], "Vendors: 1, missing decor: 3.", "status")
 end)
 
-test("an empty list says why: nothing missing, or collection tracking off", function()
+test("an empty list says what it is for", function()
     ns.OnShow()
     finish({}, counts(0))
-    eq(empty, ns.L.EMPTY, "tracking on")
-    trackingOn = false
-    ns.Rescan()
-    finish({}, counts(0))
-    eq(empty, ns.L.EMPTY_TRACKING, "tracking off")
+    eq(empty, ns.L.EMPTY)
 end)
 
 test("no answer from the catalog is shown", function()

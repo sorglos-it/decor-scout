@@ -335,6 +335,7 @@ function Requirements.VendorNeed(need)
             here = here or C_QuestLog.IsQuestFlaggedCompleted(need[i])
             account = account or C_QuestLog.IsQuestFlaggedCompletedOnAccount(need[i])
         end
+        here = here or need.account and account
         local text = questText(horde and need[3] or id)
         if account and not here then text = text .. " (" .. L.OTHER_CHARACTER .. ")" end
         return text, here and "ok" or "low"
@@ -346,6 +347,8 @@ function Requirements.VendorNeed(need)
             text, done = text .. " (" .. L.OTHER_CHARACTER .. ")", false
         end
         return text, done and "ok" or name and "low" or "unknown"
+    elseif kind == "building" then
+        return L.REASON_BUILDING:format(select(2, C_Garrison.GetBuildingInfo(id)) or id), "unknown"
     elseif kind == "other" then
         return L.OTHER_NEED, "unknown"
     elseif kind == "event" then

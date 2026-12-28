@@ -159,60 +159,65 @@ function SourceText.Costs(value)
     end
 end
 
----The first vendor the text names at one of the places asked for. A block names its vendor in the line
----above its zones; a vendor may have several, each a line with the same label.
+-- The label of a place: the game's word for zone, or that of another language, as some texts have it.
+local function isZone(label)
+    local said = label:lower()
+    return said:find("^zon") ~= nil or LFG_TYPE_ZONE ~= nil and said:find(LFG_TYPE_ZONE:lower(), 1, true) == 1
+end
+
+---Every vendor the text names with a price, once for each of their places. A block names its vendor in
+---the line above its places; a block without a price is no vendor's: a quest or a treasure has places too.
 ---@param text string|nil  catalog sourceText
----@param wanted fun(zone: string): string|nil  the place's name if it is one of those asked for
----@return string|nil vendorName
----@return string|nil zoneName  as `wanted` gave it
-function SourceText.SellerAt(text, wanted)
+---@return table vendors  { { name, zone }, ... } in the text's order
+function SourceText.Vendors(text)
+    local vendors = {}
     for _, lines in ipairs(blocksOf(text)) do
-        local first = parts(lines[1])
-        if not (first and has(first, LOOT_JOURNAL_LEGENDARIES_SOURCE_QUEST)) then   -- a quest's places are no vendor's
-            for i, line in ipairs(lines) do
-                local label, value = parts(line)
-                local zone = wanted(plain(value))
-                if zone then
-                    local above = i - 1
-                    while above > 0 and parts(lines[above]) == label do above = above - 1 end
-                    if above > 0 then
-                        -- 8 Spanish texts put the price's icon in front of the vendor line's label
-                        local _, vendor = parts((lines[above]:gsub("^|T.-|t", "")))
-                        return plain(vendor), zone
-                    end
-                end
+        local above, priced, found = nil, false, {}
+        for _, line in ipairs(lines) do
+            priced = priced or isPrice(line)
+            -- 8 Spanish texts put the price's icon in front of the vendor line's label
+            local label, value = parts((line:gsub("^|T.-|t", "")))
+            if not (label and isZone(label)) then
+                above = plain(value)
+            elseif above then
+                found[#found + 1] = { above, plain(value) }
             end
         end
+        for _, vendor in ipairs(priced and found or {}) do vendors[#vendors + 1] = vendor end
     end
+    return vendors
 end
 
 ---What one vendor asks for a decor, read from the catalog's source text.
 ---The vendor's block is a block with a price: the first one that names the
 ---vendor, failing that the first one that names its zone, failing that the
----only block with a price, also when the vendor's own block names none.
+---first of all when every one asks the same price.
 ---@param text string|nil     catalog sourceText
----@param vendorName string   name from the content tracking
----@param zoneName string|nil zone from the content tracking
+---@param vendorName string
+---@param zoneName string|nil
 ---@param known boolean|nil   VendorNeeds.lua lists what the vendor asks: the text's quests and renown do not count
 ---@return table offer  { found = bool, costs = {...}, factions = { {name, standing}, ... },
 ---                       achievements = { {name, category}, ... }, unchecked = { text, ... },
 ---                       holiday = { ids = {[id] = true}, icons = {[fileID] = true} } or nil }
 function SourceText.Offer(text, vendorName, zoneName, known)
     local named, zoned, priced, general = nil, nil, {}, {}
+    local first, alike = nil, true   -- the first block's price, and whether every block asks the same
     for _, lines in ipairs(blocksOf(text)) do
-        local hasPrice, vendorAt, zoneAt = false, nil, nil
+        local price, vendorAt, zoneAt = "", nil, nil
         for i, line in ipairs(lines) do
             local _, value = parts(line)
             if isPrice(value) then
-                hasPrice = true
+                price = price .. strtrim(value)   -- one text has a blank behind its last price
             else
                 local readable = plain(value)
                 if readable == vendorName and not vendorAt then vendorAt = i end
                 if zoneName and zoneName ~= "" and readable == zoneName and not zoneAt then zoneAt = i end
             end
         end
-        if hasPrice then
+        if price ~= "" then
             priced[#priced + 1] = lines
+            first = first or price
+            alike = alike and price == first
             if vendorAt and not named then named = { lines = lines, from = vendorAt + 1 } end
             if zoneAt and not zoned then zoned = { lines = lines, from = zoneAt + 1 } end
         else
@@ -220,7 +225,7 @@ function SourceText.Offer(text, vendorName, zoneName, known)
         end
     end
 
-    local pick = named or zoned or (#priced == 1 and { lines = priced[1], from = 1 }) or nil
+    local pick = named or zoned or (first and alike and { lines = priced[1], from = 1 }) or nil
     local offer = { found = pick ~= nil, costs = {}, factions = {}, achievements = {}, unchecked = {} }
     if not pick then return offer end
     offer.notices, offer.known = {}, known

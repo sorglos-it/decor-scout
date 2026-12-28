@@ -12,12 +12,13 @@
 
 **Status line** (top): while the search runs it shows `Searching the catalog... 40%`. Afterwards it shows how
 many vendors were found and how much decor you are missing there, for example
-`Vendors: 12, missing decor: 154.` If the game has not sent the vendor of some decor yet, or sent one
-the add-on cannot confirm, it adds `still loading: 30`.
+`Vendors: 12, missing decor: 154.` If the game has not said yet where some decor comes from, it adds
+`still loading: 30`.
 
-**List:** one row per vendor that sells decor you do not own yet. Decor both housing zones sell is listed at
-the vendor of your faction: in Razorwind Shores for the Horde, in Founder's Point for the Alliance. A decor
-item still in your bags counts as not owned until you use it.
+**List:** one row per vendor that sells decor you do not own yet. Decor that several vendors sell stands in
+the row of each; the status line counts it once. Vendors who serve only the other faction are left out: of the
+two housing zones, the Horde sees the vendors of Razorwind Shores, the Alliance those of Founder's Point. A
+decor item still in your bags counts as not owned until you use it.
 
 - Left: the picture of a decor this vendor sells.
 - First line: the vendor's name. Grey when no decor there passed every check.
@@ -67,17 +68,20 @@ that moment and leads you to the vendor, whether you can buy there or not.
 - If you cannot buy anything there, the chat first names what blocks, for example
   `Requires Council of Dornogal: Renown 10`. Decor whose price or need the add-on cannot check does not count
   as buyable (see [Troubleshooting](troubleshooting.md)).
-- For some vendors, mostly in your faction's housing zone, the game would lead to the other faction's vendor.
-  There the add-on tracks nothing: TomTom leads alone, and without TomTom the chat gives the spot on the
-  zone's map, for example `Gronthul (Razorwind Shores): 54.1, 59.1`.
+- The game's own way leads to one vendor of a decor only. For the others, about one vendor in three, the
+  add-on brings the spot itself and tracks nothing: TomTom gets it, and without TomTom the game's map gets a
+  pin, which replaces a pin of yours. Where that map takes no pin, the chat gives the spot, for example
+  `Kil'rip (Frostfire Ridge): Frostwall 51.4, 61.0`: on the map of Frostwall, 51.4 percent from the left and
+  61.0 percent from the top.
 - For the game's navigation the add-on tracks one decor of the vendor, as a Shift-click in the Decor Catalog
   does: one you track already if there is one, as it takes no new tracking slot, otherwise one you can buy
   before one you cannot. You see it in the game's objective tracker. A click on another vendor lets go of it, a
   click that leads to the same decor keeps it; decor you tracked yourself before the click stays tracked. Decor
   the add-on tracked stays its own, also when you turn that tracking off and on again: its next click lets go
   of it as usual (see [How it works](how-it-works.md)).
-- If the game will not track the decor, you get no waypoint, and the add-on takes its previous one away. The
-  chat says why, for example `No waypoint. The tracking limit has been reached`.
+- If the game will not track the decor and the add-on does not know the vendor's spot either, you get no
+  waypoint, and the add-on takes its previous one away. The chat says why, for example
+  `No waypoint. The tracking limit has been reached`.
 
 ## When the list is searched
 

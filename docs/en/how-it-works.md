@@ -1,10 +1,11 @@
 # How it works
 
-Which vendor sells what, where and at what price comes from the game while you play, so it is always current
-and in your language. The add-on brings three lists of its own: ten places where one faction shops alone
-(see 2.), what vendors ask beyond the decor's text (see 4.), and where some vendors of those ten places stand
-(see 5.). In the game, a player has seen the list, what blocks and the way to a vendor at work, but not every
-vendor and every case; this page describes what the code does.
+What you are missing, who sells it and at what price comes from the game while you play, in your language.
+What the game does not tell an add-on comes from three lists the add-on brings, made from the data of 12.1.7:
+the places where one faction shops alone (see 2.), where the vendors stand and what else they sell (see 2. and
+5.), and what they ask beyond the decor's text (see 4.). In the game, a player has seen the list, what blocks
+and the way to a vendor at work, but not every vendor and every case, and none of the vendors 0.1.1.0 added;
+this page describes what the code does.
 
 ## 1. Find the decor you are missing
 
@@ -17,40 +18,40 @@ reads the achievement list then; so does the first check after you earn an achie
 show, and the first after the game sends your account's achievement list. If the catalog does not answer
 within 10 seconds, the search ends with a message.
 
-## 2. Find the vendor
+## 2. Find the vendors
 
-For each missing decor the add-on asks the game's collection tracking (the same system that tracks a decor
-when you shift-click it in the catalog) where you can get it. Only answers of the kind "vendor" are kept;
-decor from quests, achievements, drops or professions is counted as "elsewhere". Decor the tracking does not
-know is never listed either, even when a vendor sells it: in the game's data (12.1.7) about 230 decor whose
-text names a vendor and a price have no entry in the tracking, for example `Literature of Dornogal` from
-Auditor Balwurz, and about 60 vendors sell only such decor. The add-on counts it as elsewhere or still
-loading, as the game answers.
+Each decor has a text in the catalog that says how to get it. A part of that text with a price belongs to a
+vendor: the line above the zone names the vendor. The decor is listed at every vendor its text names in this
+way, so decor that two vendors sell stands in two rows.
 
-The tracking gives the vendor's name and zone, but not which faction the vendor serves. Most decor of the
-housing zones is sold in both, to the Horde in Razorwind Shores and to the Alliance in Founder's Point, and
-the game may name either vendor. So the add-on knows ten places where only one faction shops:
+The add-on's own list of vendors (`VendorSpots.lua`) adds what the texts leave out: 16 vendors no text names,
+for example those of the Feast of Winter Veil in Orgrimmar and Ironforge, and about 200 decor that a vendor
+sells although its text does not name that vendor. It also leaves out places a text names although the vendor
+stands elsewhere.
+
+For every decor the add-on asks the game's collection tracking as well, the same system that tracks a decor
+when you Shift-click it in the catalog. It names one vendor at most, and none for 227 decor whose text names
+one. So its answer counts only where the text names no vendor; in 12.1.7 these are 69 decor. An answer without
+a zone counts only when the vendor's name stands in the text, as the game's data gives some decor a test
+vendor who stands nowhere. Decor without any vendor counts as "elsewhere", for example from quests,
+achievements, drops or professions, or as "still loading" as long as the game has not answered.
+
+Only vendors who serve your faction are listed; decor that only the other faction's vendors sell counts as
+elsewhere. In nine places only one faction shops:
 
 - **Horde:** Razorwind Shores, Orgrimmar, Warspear, Zuldazar
-- **Alliance:** Founder's Point, Stormwind City, Stormshield, Boralus Harbor, Tiragarde Sound, Gates of Ironforge
+- **Alliance:** Founder's Point, Stormwind City, Stormshield, Boralus Harbor, Gates of Ironforge
 
-When the game names a vendor in a place of the other faction, the vendor the decor's text names in a place of
-your own faction counts instead. If the text names none there, the decor counts as elsewhere. The game may
-also name a vendor the text does not know, in a zone the text does not name: then, too, a vendor the text
-names in a place of your own faction comes first. Outside these ten places the game is expected to pick a
-vendor of your faction.
+For vendors elsewhere who serve one faction alone, such as Provisioner Fray in Tiragarde Sound, the add-on's
+own list says so. All others count as open to both.
 
-For four decor of a class hall the game's data names a vendor in the hall of another class as well. A vendor
-the text of such decor does not name is left out.
-
-Decor of the same vendor in the same zone forms one row.
+Decor of the same vendor in the same place forms one row.
 
 ## 3. Read the price and the needs
 
-Each decor has a text in the catalog that says how to get it. Only a part of that text with a price can be
-the vendor's part: the add-on takes the first such part that names the vendor; if none names it, the first
-that names the zone; if neither, the only part that has a price, also when the vendor's own part has none.
-Within that part:
+Only a part of the decor's text with a price can be the vendor's part: the add-on takes the first such part
+that names the vendor; if none names it, the first that names the zone; if neither, the first of all, provided
+they all ask the same price. Within that part:
 
 - **price:** currencies and items with their amount. Gold is skipped.
   Thousands separators of every language are understood (`1.500`, `1,500`, `1 500`).
@@ -93,20 +94,21 @@ If no part fits, the price stays unread, and the decor does not count as buyable
 | Alliance or Horde | your faction. No text in the game's data (12.1.7) names one; for the faction a vendor serves see 2. |
 | achievement | your account's achievements: found by its name, compared by letters and digits only, in the category the text names; failing that, in a category whose title holds the words of the text's, or whose words the text's holds. When the achievement window lists the text's category and neither has the achievement, it cannot be checked; when the window does not list it, or the text names none, every achievement of that name counts. Among those, one written exactly so comes first. Every step of a series counts |
 | holiday vendor | the game's calendar: today must list the holiday, and now must lie between its start and its end. With the calendar's filter **Holidays** off, it cannot be checked |
-| quest, from the add-on's list | the quests this character has done. When only another of your characters has done it, the quest does not count, and the reason says so |
+| quest, from the add-on's list | the quests this character has done. When only another of your characters has done it, the quest does not count, and the reason says so. One quest is an exception: the one that opens the place where Andu-falah-dor stands counts for all your characters |
 | class or race, from the add-on's list | your character's. Tethalash in Valdrakken serves the Dracthyr and whoever is Exalted with the Dark Talons (Horde) or the Obsidian Warders (Alliance) |
 | achievement, renown, friendship rank or standing, from the add-on's list | your own, found by its number. `Prepared for a Showdown` (3 decor) is earned by each character alone: when only another of yours has it, it does not count, and the reason says so |
 | further copies only, from the add-on's list | never met: the vendor sells them to players who own one already, and the list shows only decor you do not own |
 | garrison building, holiday line, shop line, Timewalking vendor, Endeavor trader, a holiday vendor known only from the add-on's list, and a quest or renown rank line of decor that list does not hold | cannot be checked |
 
-**The add-on's own list.** Vendors often ask for something the decor's text leaves out: Trader Caerel sells
-the `Emblem of the Naaru's Blessing` only after the quest `The Prophet's Final Message`, and its text does not
-say so. No answer of the game names such a condition to an add-on. So the add-on brings a list of them, made
-from the data of 12.1.7: 615 decor with what their vendors ask. For decor in this list, the quest and renown
-rank lines of the text no longer count. Another 99 decor stand in it without a need: their text names
-`Decor Treasure Hunt`, and the vendors of the two housing zones sell them without it. A standing from the list
-or the text also counts as met when your account has been exalted with that faction, for the 17 factions
-whose vendors take that achievement in its place.
+**What vendors ask beyond the text.** Vendors often ask for something the decor's text leaves out: Trader
+Caerel sells the `Emblem of the Naaru's Blessing` only after the quest `The Prophet's Final Message`, and its
+text does not say so. No answer of the game names such a condition to an add-on. So the add-on brings a list
+of them (`VendorNeeds.lua`), made from the data of 12.1.7: 716 decor with what their vendors ask. For decor in
+this list, the quest and renown rank lines of the text no longer count. Another 99 decor stand in it without a
+need: their text names `Decor Treasure Hunt`, and the vendors of the two housing zones sell them without it.
+Three decor, for example the `Bolt Chair`, need a quest at one vendor and none at another; the quest then
+counts only at the first. A standing from the list or the text also counts as met when your account has been
+exalted with that faction, for the 19 factions whose vendors take that achievement in its place.
 
 A decor can be bought when nothing above is missing. A need the add-on cannot compare (an unknown faction
 name, a faction line it cannot read, a friendship rank given by name that is not your current rank while
@@ -145,42 +147,37 @@ add-on remembers what it turned on at its last click, not who turned it on last.
 or navigation off and on again, the add-on's next click that leads to other decor, or sets no waypoint,
 ends it.
 
-For some decor the list shows another vendor than the one the game names (see 2.), and tracking it would lead
-to the game's. So a click uses decor for which the game names the clicked vendor.
-If there is none, the add-on tracks nothing and gives TomTom the vendor's spot from its own list; without
-TomTom, the chat shows that spot, for example `Gronthul (Razorwind Shores): 54.1, 59.1`. The list also steps
-in when the game gives TomTom no spot for one of these vendors, or a spot on another map.
+The game's own way leads to one vendor of a decor only. So a click uses decor for which the game names the
+clicked vendor. Where there is none, for about one vendor in three, the add-on tracks nothing and gives the
+vendor's spot from its own list: to TomTom, or without TomTom as a pin on the game's map, to which the game's
+navigation then leads. Where that map takes no pin, the chat shows the spot, in percent from the left and from
+the top, with the map's name: `Kil'rip (Frostfire Ridge): Frostwall 51.4, 61.0`. The game holds one pin only,
+so the add-on's pin replaces yours. The add-on's next click takes its pin away, unless you have set another
+since.
+
+The spot from the list also steps in when the game will not track the decor, or gives TomTom no spot.
 
 ## Known gaps
 
 - The game does not document which number its vendor lookup expects. The add-on tries two, the number the
   game's tracking gives and the decor's own, and keeps the answer whose vendor name appears in the decor's
-  text. If the text names neither vendor (for example `Draenor World Vendors`), it keeps the tracking's
-  answer, unless the text names a vendor in a place of your faction (see 2.), and `/mdv debug` counts it as
-  unconfirmed. An answer without a zone then counts as elsewhere, as a waypoint there would lead where
-  nobody stands: the game's data (12.1.7) lists five vendors of no place for 83 decor. For 34 of them the
-  text names a vendor in each housing zone, so they are listed there. For 19 the tracking names a test
-  vendor (`Decor Z. Tauren`) as the only vendor, for example for the decor Mumples sells in Revendreth. The
-  other 30 are sold by Botanist Taania or the Stolen Royal Vendorbot too; when the game answers with the
-  vendor of no place, they count as elsewhere unless the lookup by the decor's own number names the other
-  one. The decor's own number alone is not trusted, as another collectable may have the same
-  number: without the tracking's answer, such decor counts as still loading. `/mdv debug` shows which way
-  worked.
+  text. If the text names neither vendor, it keeps the tracking's answer, and `/mdv debug` counts it as
+  unconfirmed. The decor's own number alone is not trusted, as another collectable may have the same number:
+  without the tracking's answer, decor whose text names no vendor counts as still loading.
 - Quests done by another character: the game marks most of these quests as done for the whole account, and
   its quest window then says `Warband completed`. Players report vendors that refuse to sell all the same, and
   game masters advise to buy with the character that did the quest. So only this character's own quests count.
   Some vendors may sell to you without them; the add-on then says no although you could buy.
-- The add-on's list holds one entry per decor, not per vendor. `Bolt Chair` and `Nightborne Lantern` need a
-  quest at Second Chair Pawdo, and another vendor sells them without it. The add-on asks for the quest at both.
 - Timewalking vendors and Endeavor traders: the add-on cannot see which Timewalking or which neighbourhood
   Endeavor runs, so their decor does not count as buyable. Whether some of the traders stand there all year is
   not known.
 - Decor with a `Shop` line (40) is sold by a vendor only after you bought it in the in-game shop or got it from
-  a promotion. The add-on cannot see that, so it does not count as buyable. Another 64 decor came with
+  a promotion. The add-on cannot see that, so it does not count as buyable. Another 65 decor came with
   promotions, a chess set and cuddly toys; their vendors sell further copies only, so they do not count either.
-- The holiday vendors of the housing zones, Holly Twinklebright and Jolli Maxiboom, have three decor whose text
-  names no holiday, for example the `Traditional Brewfest Stein`. When they are sold is not known, so they do not
-  count as buyable.
+- The holiday vendors of the housing zones, Holly Twinklebright and Jolli Maxiboom, have three decor whose
+  text names no holiday, for example the `Traditional Brewfest Stein`. When they are sold is not known, so
+  they do not count as buyable. Nor does the `Moonclasp Satchel` of Celestine of the Harvest, who moves with
+  the Dreamsurge.
 - Holiday vendors are checked against the game's calendar. It loads when the window opens, so right after
   login they may show as `cannot be checked` until you click **Search again**. In dungeons, raids,
   battlegrounds and arenas, and during boss fights, the calendar is locked, and they cannot be checked
@@ -191,24 +188,28 @@ in when the game gives TomTom no spot for one of these vendors, or a spot on ano
 - Whether a vendor stands there right now (phases, quest lines, spawns) is known only to the game server.
 - The add-on's list of what vendors ask is that of 12.1.7; it comes from data about the game, not from a visit
   to each vendor. Decor a later patch brings is read from its text alone until a new version of the add-on, so
-  it may call decor buyable before you can buy it. If a vendor refuses you such decor, please report it. Three
+  it may call decor buyable before you can buy it. If a vendor refuses you such decor, please report it. Four
   decor ask for something an add-on cannot see, for example the `Horrific Head of the Horseman`, which needs
   the Headless Horseman defeated through the Group Finder; they do not count as buyable.
 - Some texts name a higher price than the vendor asks. In the game's data (12.1.7) this is the Honor at
   Riica and Joruh, the War Resources at Caspian and the Echoes of Ny'alotha at MOTHER. The add-on then says
   you lack it although you could buy there.
-- When several vendors sell a decor, the game picks the one it leads to when you click. That is the vendor
-  the list shows, unless the list put one of your faction in its place (see 2.) or the game changed its
-  choice since the search; after such a change the price there may differ.
-- The spots in the add-on's own list are those of 12.1.7. If a patch moves such a vendor, the waypoint leads
-  to the old spot; if it brings a new one the game does not lead you to, the chat says `No waypoint.` with
-  the vendor's name and zone. Please report both.
-- For 20 decor of the housing zones the text calls the vendor `Cursed Keepsake`, and so may the list. The Last
-  Architect sells them, and the click leads there.
+- The vendors and spots in the add-on's own list are those of 12.1.7. If a patch moves such a vendor, the
+  waypoint leads to the old spot. A vendor a patch brings is listed as soon as a decor's text names that
+  vendor; if the game does not lead there, the chat says `No waypoint.` with the vendor's name and zone.
+  Please report both. In 12.1.7 only Cravitz Lorent (Murder Row) has no spot.
+- For 20 decor of the housing zones the text calls the vendor `Cursed Keepsake` and shows the price as a
+  picture. The Last Architect sells them, and they are listed there. Another 24 decor have a text without a
+  price, for example those of Firetender Zab'ni. The price of all 44 stays unread, so they do not count as
+  buyable.
+- T.J. Jinglepocket and Max Copperpinch have no translated name in the game's data, Fay Stouthammer and Dizzy
+  Alechux none in Spanish and Italian. The add-on puts these names together from the game's names for their
+  relatives, so the game may write them another way.
+- In French, Cendvin and Cinnabar on the Isle of Dorn are both called Cendvin. The list shows them as one
+  vendor, and the waypoint for the `Decorative Cinder Honeypot` leads to Cinnabar.
 - Val'zuun in the Underbelly of Dalaran does not count for a rogue: players report that he is gone for rogues,
-  probably once their class quests have gone far enough. To a rogue who still sees him the add-on says no, too.
-  The game's data still names a second vendor for his 17 decor, Domelius of a past event. If the list shows
-  Domelius, go to Val'zuun.
+  probably once their class quests have gone far enough. To a rogue who still sees him the add-on says no,
+  too.
 - An achievement the add-on cannot find by its name cannot be checked. In the game's data (12.1.7) this is
   1 of 254 vendor offers with an achievement in English, 8 in German, 3 in French, 2 in Spanish and 1 in
   Italian. The achievement window leaves out the other faction's achievements and those hidden until
@@ -221,13 +222,15 @@ in when the game gives TomTom no spot for one of these vendors, or a spot on ano
   A standing written as a phrase or as a wrong word cannot be checked either, for example French
   `relation honorée` for `Honoré`, or `Gilnéas - Région` for `Révéré` (1 decor each).
 - A garrison building need cannot be checked: the add-on does not look into your garrison, so such decor
-  does not count as buyable even when you have the building. In the game's data these are 2 decor.
-- The decor the add-on tracked is forgotten at `/reload` and logout: it stays in the objective tracker
-  until you stop tracking it, and a click that sets no waypoint does not end the game's navigation to it.
-  Buying it does not end the tracking either; the game ends it when the decor reaches your House Chest.
+  does not count as buyable even when you have the building. In the game's data these are 13 decor.
+- The decor the add-on tracked is forgotten at `/reload` and logout, and so is its pin on the map: the decor
+  stays in the objective tracker until you stop tracking it, the pin until you remove it, and a click that
+  sets no waypoint does not end the game's navigation to them. Buying the decor does not end the tracking
+  either; the game ends it when the decor reaches your House Chest.
 - Currencies: only what the current character holds counts, not what other characters could transfer.
 - Items in the bank count as owned. You may have to fetch them before you buy.
 - That the game gives the vendor's spot once the decor is tracked follows Blizzard's own code. In the game a
   click did lead to the vendor, but whether TomTom's arrow led or the game's own navigation is not known. If
   TomTom never gets a waypoint and the chat always says
-  `The game leads you to ... if it knows the way.`, please report it.
+  `The game leads you to ... if it knows the way.`, please report it. Nobody has tried yet whether
+  the game leads to a pin of the add-on.

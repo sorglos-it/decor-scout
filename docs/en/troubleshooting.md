@@ -1,7 +1,8 @@
 # Troubleshooting
 
-In the game, not every vendor has been visited yet. If something does not work, type `/mdv debug` and send the
-lines it prints together with a description as an [issue](https://github.com/sorglos-it/housing-vendors/issues).
+In the game, not every vendor has been visited yet. If something does not work or a vendor is missing, type
+`/mdv debug` and send the lines it prints together with a description as an
+[issue](https://github.com/sorglos-it/housing-vendors/issues).
 
 ## Messages in the status line
 
@@ -9,18 +10,16 @@ lines it prints together with a description as an [issue](https://github.com/sor
 | --- | --- | --- |
 | `Searching the catalog... 40%` | the search runs | wait |
 | `Vendors: 12, missing decor: 154.` | the search is done | nothing |
-| `..., still loading: 30.` | the game has not sent the vendor of 30 decor yet, or sent one the add-on cannot confirm; the add-on searches again by itself, up to 3 times | wait, or press **Search again**. If the number stays, see the vendor lookup in [How it works](how-it-works.md), Known gaps |
-| `Vendors: 0, missing decor: 0, still loading: 30.`, also after **Search again** | the game named no vendor for any decor. It may answer only for decor you track; then the add-on cannot list vendors | send the lines of `/mdv debug` |
+| `..., still loading: 30.` | the text of 30 decor names no vendor, and the game has not said yet where they come from; the add-on searches again by itself, up to 3 times | wait, or press **Search again**. If the number stays, see the vendor lookup in [How it works](how-it-works.md), Known gaps |
 | `Unreadable catalog entries: 2.` | 2 catalog entries caused an error and were skipped | `/mdv debug` shows the first error; please report it |
 | `Housing is not available in this game version.` | the game lacks the housing catalog or the collection tracking | use World of Warcraft Retail, patch 12.0.5 or later |
 | `The Decor Catalog did not answer. Try again in a moment.` | no answer within 10 seconds | press **Search again** |
 
-## Messages in an empty list
+## The message in an empty list
 
 | Message | Meaning | What to do |
 | --- | --- | --- |
 | `Vendors that sell decor you are missing appear here.` | no vendor found | you may own all decor sold by vendors; or the data is still loading: press **Search again** |
-| `Collection tracking is unavailable right now, so no vendor can be found.` | the game reports its collection tracking as off | try again later; check whether shift-click tracking works in the catalog |
 
 ## Messages in the chat
 
@@ -28,12 +27,12 @@ Each line starts with `Missing Decor Vendors:` in blue; the table leaves that ou
 
 | Message | Meaning | What to do |
 | --- | --- | --- |
-| `Waypoint set: Jorid (Dornogal).` | TomTom has the waypoint. The game's own navigation leads too where it knows a route, except for a vendor it would not lead to, mostly in your faction's housing zone: there TomTom leads alone. Where it knows no route, its objective tracker says `Route unavailable`. TomTom's arrow shows while you are on the vendor's continent and outside instances | follow TomTom's arrow, and the game's when it shows one |
+| `Waypoint set: Jorid (Dornogal).` | TomTom has the waypoint, or without TomTom the game's map has a pin. The game's own navigation leads too, where it knows a route, except with TomTom to a vendor the game knows no way to: there TomTom leads alone. Where it knows no route, its objective tracker says `Route unavailable`. TomTom's arrow shows while you are on the vendor's continent and outside instances | follow TomTom's arrow, and the game's when it shows one |
 | `The game leads you to Jorid (Dornogal) if it knows the way.` | TomTom is not installed, or the game gave no spot for TomTom; the game's own navigation leads where it knows a route. Where it knows none, its objective tracker says `Location unavailable` or `Route unavailable` | follow the game's arrow. If TomTom is installed and this comes for every vendor, please report it |
-| `Gronthul (Razorwind Shores): 54.1, 59.1` | TomTom is not installed, and for the decor of this vendor the game would lead to another one, mostly in the other faction's housing zone. So the chat gives the vendor's spot on the zone's map, in percent from the left and from the top | go to that spot, or install TomTom and click again |
+| `Kil'rip (Frostfire Ridge): Frostwall 51.4, 61.0` | TomTom is not installed, the game's own way does not lead to this vendor, and the game takes no pin on that map. So the chat gives the spot: the name of the map, then percent from the left and from the top | open that map and go to the spot, or install TomTom and click again |
 | `Requires Council of Dornogal: Renown 10`, or another reason from the next table | as far as the add-on can tell, you cannot buy anything at the vendor you clicked. The way there comes all the same, in a line of its own | see the next table |
-| `No waypoint. Gronthul (Razorwind Shores)` | for the decor of this vendor the game would lead to another one, and the add-on does not know where this one stands | look for the vendor in that zone, and please report it |
-| `No waypoint. The tracking limit has been reached` | you track 15 collection items (appearances and decor) already; quests and achievements do not count | stop tracking one in the **Collections** part of the objective tracker (Shift-click it) and click again |
+| `No waypoint. Cravitz Lorent (Murder Row)` | the game's own way does not lead to this vendor, and the add-on does not know where the vendor stands | look for the vendor in that zone, and please report it |
+| `No waypoint. The tracking limit has been reached` | you track 15 collection items (appearances and decor) already; quests and achievements do not count. It comes only for vendors whose spot the add-on does not know itself | stop tracking one in the **Collections** part of the objective tracker (Shift-click it) and click again |
 | `No waypoint. This item can't be tracked` | the game will not track this decor | look for the vendor yourself |
 | `/mdv opens the list. /mdv debug shows what the add-on found.` | you typed an unknown command | use `/mdv` or `/mdv debug` |
 
@@ -58,10 +57,10 @@ The first reason stands in red in the vendor's row, and after a click in the cha
 | `The vendor asks for something more (cannot be checked)` | the vendor has a condition an add-on cannot see, for example a run through the Group Finder | look at the decor at the vendor, its tooltip names the condition |
 | `Quest: ... (cannot be checked)` | a later patch than 12.1.7 brought this decor. Its text names a quest, or a renown rank (`Renown: ...`), and the add-on does not know whether the vendor asks for it | look at the decor at the vendor |
 | `Shop (cannot be checked)` | a vendor sells this decor only after you got it from the in-game shop or a promotion | if you have it from there, buy it at the vendor |
-| `Building: Enchanter's Study (cannot be checked)` | the vendor stands in a garrison building, and the add-on does not look into your garrison | if you have that building, go there |
+| `Requires building: Trading Post (cannot be checked)` or `Building: Enchanter's Study (cannot be checked)` | the vendor stands in a garrison building, and the add-on does not look into your garrison | if you have that building, go there |
 | `Available to purchase just before Hallow's End (cannot be checked)` | the game's text sells this decor shortly before a holiday; the calendar does not say how long before | go there shortly before the holiday |
 | `Vendor only there during its event` | a holiday vendor, and the game's calendar shows that its holiday does not run now | go there while the holiday runs |
-| `Vendor only there during its event (cannot be checked)` | a Timewalking vendor (Timewarped Badges), a trader of a neighbourhood Endeavor (Community Coupons), one of three decor of the housing zones' holiday vendors whose text names no holiday, or a holiday vendor while the calendar has not loaded, is locked (in a dungeon, raid, battleground or arena, or during a boss fight), or its filter **Holidays** is off | Timewalking, Endeavor: go there while it runs. Holiday: turn on **Holidays** under **Filters** in the game's calendar, then click **Search again** outside an instance |
+| `Vendor only there during its event (cannot be checked)` | a Timewalking vendor (Timewarped Badges), a trader of a neighbourhood Endeavor (Community Coupons), one of three decor of the housing zones' holiday vendors whose text names no holiday, the vendor who moves with the Dreamsurge, or a holiday vendor while the calendar has not loaded, is locked (in a dungeon, raid, battleground or arena, or during a boss fight), or its filter **Holidays** is off | Timewalking, Endeavor: go there while it runs. Holiday: turn on **Holidays** under **Filters** in the game's calendar, then click **Search again** outside an instance |
 | `Price could not be read.` | the add-on did not find the price, so it cannot check it | look at the price in the catalog |
 
 ## Marks in the tooltip
@@ -83,7 +82,7 @@ The numbers below are made up; they only show the form.
    How many catalog entries came back, how many you are missing, how many of those are sold by vendors,
    come from elsewhere or are still loading, how many entries failed, the number of vendors, how many prices
    and needs could not be checked, whether the game's collection tracking is on and whether TomTom is loaded.
-2. `Vendor lookup: 320 by target, 320 by decor, 0 unconfirmed.` Which way of asking for the vendor worked.
-   Unconfirmed: the decor's text names neither answer's vendor, so the add-on took the one the game's
-   tracking named. Please report these numbers: they decide which way the next version keeps.
+2. `Vendor lookup: 320 by target, 320 by decor, 0 unconfirmed.` For how much of your missing decor the game's
+   tracking named a vendor, and which way of asking worked. Unconfirmed: the decor's text does not name that
+   vendor. Please report these numbers: they decide which way the next version keeps.
 3. Only after an error: `First error: ...` with the text of the first error.

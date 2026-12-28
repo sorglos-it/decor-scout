@@ -371,53 +371,79 @@ test("a coloured line without |r is read as a value, as one live French text wri
     end
 end)
 
--- The places asked for, in any letter case; the answer is written as given here.
-local function at(...)
-    local names = {}
-    for _, name in ipairs({ ... }) do names[name:lower()] = name end
-    return function(zone) return names[zone:lower()] end
+-- The vendors a text names, as one line: "name@place, name@place".
+local function named(text)
+    local said = {}
+    for _, vendor in ipairs(ST.Vendors(text)) do said[#said + 1] = vendor[1] .. "@" .. vendor[2] end
+    return table.concat(said, ", ")
 end
 
-test("the vendor at a place is named in the line above its zones", function()
-    local name, zone = ST.SellerAt(TWO_VENDORS, at("Elsewhere"))
-    eq(name, "Other Vendor", "the second part's vendor")
-    eq(zone, "Elsewhere", "its place")
+test("every vendor of a text is named with each of their places, in the text's order", function()
+    eq(named(TWO_VENDORS), "Jorid@Dornogal, Other Vendor@Elsewhere", "one part each")
     local churbro = block(line("Vendor: ", "Churbro"), line("Zone: ", "Boralus Harbor"), line("Zone: ", "Zuldazar"),
                           line("Cost: ", "300" .. GOLD))
-    name, zone = ST.SellerAt(churbro, at("Zuldazar"))
-    eq(name, "Churbro", "one vendor in two places")
-    eq(zone, "Zuldazar", "the place asked for")
+    eq(named(churbro), "Churbro@Boralus Harbor, Churbro@Zuldazar", "one vendor in two places")
+    local three = block(line("Vendor: ", "Tuuran"), line("Zone: ", "Stormwind City"), line("Vendor: ", "Gabbi"),
+                        line("Zone: ", "Orgrimmar"), line("Cost: ", "300" .. GOLD))
+    eq(named(three), "Tuuran@Stormwind City, Gabbi@Orgrimmar", "two vendors in one part")
     local riica = block(line("Achievement: ", "Persistent Defender"), line("Category: ", "Warsong Gulch"),
                         line("Vendor: ", "Riica"), line("Zone: ", "Stormwind City"), line("Cost: ", "800" .. GOLD))
-    eq((ST.SellerAt(riica, at("Stormwind City"))), "Riica", "below an achievement and its category")
-    eq((ST.SellerAt(source(churbro, TWO_VENDORS), at("Dornogal", "Elsewhere"))), "Jorid", "the first of several")
+    eq(named(riica), "Riica@Stormwind City", "below an achievement and its category")
 end)
 
-test("a place is found in any letter case and given as the game writes it", function()
-    local _, zone = ST.SellerAt(block(line("Vendor: ", "Ren"), line("Zone: ", "cap Fondateur")), at("Cap Fondateur"))
-    eq(zone, "Cap Fondateur", "French texts write it in lower case")
-end)
-
-test("the place of a quest is no vendor's", function()
+test("a part without a price names no vendor: it may be a quest, a treasure or a drop", function()
     local text = source(block(line("Weekly Quest: ", "Treasure Hunt"), line("Item: ", "Map"), line("Zone: ", "Elsewhere")),
+                        block(line("Drop: ", "Rare Beast"), line("Zone: ", "Dornogal")),
                         block(line("Vendor: ", "Jorid"), line("Zone: ", "Elsewhere"), line("Cost: ", "5" .. GOLD)))
-    eq((ST.SellerAt(text, at("Elsewhere"))), "Jorid", "the vendor below the quest")
+    eq(named(text), "Jorid@Elsewhere", "only the vendor")
+    eq(named(block(line("Vendor: ", "Sluggs"), line("Zone: ", "Dornogal"))), "", "a vendor without a price")
 end)
 
-test("an icon in front of a label hides neither the label nor the vendor, as 8 Spanish texts write it", function()
+test("a place is known by a label that begins with the game's word for zone, or with zon as in other languages", function()
+    LFG_TYPE_ZONE = "R\195\169gion"   -- the French client
+    for _, label in ipairs({ "R\195\169gion\194\160: ", "r\195\169gion: ", "Zone\194\160: ", "ZONE: ", "Zon: " }) do
+        eq(named(block(line("Vendeur : ", "Jorid"), line(label, "Dornogal"), line("Co\195\187t : ", "5" .. GOLD))),
+           "Jorid@Dornogal", label)
+    end
+    for _, label in ipairs({ "Vendor/Zone: ", "Vendeur et r\195\169gion : ", "Initial Collection Zones: " }) do
+        eq(named(block(line("Item: ", "Map"), line(label, "Jorid, Dornogal"), line("Cost: ", "5" .. GOLD))), "", label)
+    end
+    LFG_TYPE_ZONE = nil   -- a client without the word
+    eq(named(TWO_VENDORS), "Jorid@Dornogal, Other Vendor@Elsewhere", "zon alone")
+end)
+
+test("an icon in front of a label hides neither the label nor the price, as 8 Spanish texts write it", function()
     local text = block(GOLD .. line("Vendedor: ", "Devin"), line("Zona: ", "Elsewhere"), line("Coste: ", "100"))
-    eq((ST.SellerAt(text, at("Elsewhere"))), "Devin", "vendor")
+    eq(named(text), "Devin@Elsewhere", "the gold icon stands before the vendor's label")
 end)
 
 test("colour and spaces around a vendor or a place belong to neither", function()
-    local text = block(line("Vendor: ", "|cFFFFFFFFJorid|r "), line("Zone: ", " |cFFFFFFFFElsewhere|r"))
-    local name, zone = ST.SellerAt(text, at("Elsewhere"))
-    eq(name, "Jorid", "vendor")
-    eq(zone, "Elsewhere", "place")
+    local text = block(line("Vendor: ", "|cFFFFFFFFJorid|r "), line("Zone: ", " |cFFFFFFFFElsewhere|r"), line("Cost: ", "5" .. GOLD))
+    eq(named(text), "Jorid@Elsewhere")
 end)
 
-test("no vendor at the place, or no text, names nobody", function()
-    eq(ST.SellerAt(TWO_VENDORS, at("Nowhere")), nil, "another place")
-    eq(ST.SellerAt(block(line("Zone: ", "Elsewhere"), line("Zone: ", "Dornogal")), at("Dornogal")), nil, "nothing above the zones")
-    eq(ST.SellerAt(nil, at("Dornogal")), nil, "no text")
+test("no text, no place, or nobody above the places names no vendor", function()
+    eq(named(nil), "", "no text")
+    eq(named(block(line("Vendor: ", "Jorid"), line("Cost: ", "5" .. GOLD))), "", "no place")
+    eq(named(block(line("Zone: ", "Elsewhere"), line("Zone: ", "Dornogal"), line("Cost: ", "5" .. GOLD))), "", "nobody above")
+end)
+
+test("a vendor the text does not name asks what all its priced parts ask", function()
+    local function twice(second)
+        return source(block(line("Vendor: ", "Burlee"), line("Zone: ", "Founder's Point"), line("Cost: ", "750" .. CRYSTAL)),
+                      block(line("Vendor: ", "Roz"), line("Zone: ", "Razorwind Shores"), line("Cost: ", second)))
+    end
+    local offer = ST.Offer(twice("750" .. CRYSTAL), "Max", "Orgrimmar")
+    ok(offer.found, "both ask the same")
+    eq(#offer.costs, 1, "one price")
+    eq(offer.costs[1].amount, 750, "amount")
+    ok(ST.Offer(twice("750" .. CRYSTAL .. " "), "Max", "Orgrimmar").found, "a blank behind the last price is no other price")
+    ok(not ST.Offer(twice("500" .. CRYSTAL), "Max", "Orgrimmar").found, "one asks less")
+    ok(not ST.Offer(source(twice("750" .. CRYSTAL), block(line("Cost: ", "5" .. GOLD))), "Max", "Orgrimmar").found, "a third asks gold")
+    ok(not ST.Offer(source(twice("500" .. CRYSTAL), block(line("Cost: ", "750" .. CRYSTAL))), "Max", "Orgrimmar").found,
+       "the one between two alike asks less")
+    ok(not ST.Offer(source(block(line("Cost: ", "750" .. CRYSTAL), line("Cost: ", "5" .. GOLD)),
+                           block(line("Cost: ", "500" .. CRYSTAL), line("Cost: ", "5" .. GOLD))), "Max", "Orgrimmar").found,
+       "alike in the last line of the price only")
+    ok(not ST.Offer(block(line("Vendor: ", "Burlee")), "Max", "Orgrimmar").found, "no price at all")
 end)

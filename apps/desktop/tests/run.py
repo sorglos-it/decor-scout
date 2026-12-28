@@ -172,6 +172,8 @@ def static_checks(toc, files):
     # the words for a hidden quest are looked up by its number
     hidden = re.findall(r'"quest", ([\d, ]+)', read(APP / "classes/VendorNeeds.lua"))
     used |= {f"QUEST_{number}" for numbers in hidden for number in re.findall(r"\d+", numbers)} & set(english)
+    # and the name of a vendor no text names by the vendor's
+    used |= {f"VENDOR_{number}" for number in re.findall(r"\bnpc = (\d+)", read(APP / "classes/VendorSpots.lua"))}
     check(not used - set(english), f"texts used but not in enUS: {sorted(used - set(english))}")
     check(not set(english) - used, f"texts in enUS nobody uses: {sorted(set(english) - used)}")
 

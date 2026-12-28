@@ -1,11 +1,20 @@
 -- housing-vendors / tests/test_Scanner.lua
--- Missing decor found in the catalog and grouped by the vendor that sells it.
+-- Missing decor found in the catalog and grouped by the vendors that sell it.
 local _, ns = ...
 local S = ns.Scanner
 local VENDOR, QUEST = 1, 4
 
--- In this stub a catalog result is its own entry info.
-C_HousingCatalog = { GetCatalogEntryInfo = function(entry) return entry end }
+-- In this stub a catalog result is its own entry info; byNumber holds what the catalog knows by decor number.
+local byNumber = {}
+C_HousingCatalog = {
+    GetCatalogEntryInfo = function(entry) return entry end,
+    GetCatalogEntryInfoByRecordID = function(kind, id)
+        eq(kind, Enum.HousingCatalogEntryType.Decor, "kind")
+        return byNumber[id]
+    end,
+}
+local SHIPPED = ns.VendorSpots
+ns.VendorSpots = {}   -- each test lists the vendors it needs
 local untrackable, targets, sellers = {}, {}, {}
 C_ContentTracking = {
     IsTrackable = function(kind, id)
@@ -20,11 +29,19 @@ C_ContentTracking = {
     GetVendorTrackingInfo = function(id) return sellers[id] end,
 }
 
-local SOURCE = "|cFFFFD200Vendor: |rJorid|n|cFFFFD200Zone: |rDornogal|n|cFFFFD200Cost: |r10|Hcurrency:3316|h|T1:0|t|h"
+local COST = "|cFFFFD200Cost: |r10|Hcurrency:3316|h|T1:0|t|h"
+local SOURCE = "|cFFFFD200Vendor: |rJorid|n|cFFFFD200Zone: |rDornogal|n" .. COST
+local UNPLACED = "|cFFFFD200Vendor: |rJorid|n" .. COST   -- names no place, so the game's tracking has to
 
 local function decor(id, owned)
     return { recordID = id, entryType = 1, name = "Decor " .. id, iconTexture = 100 + id,
              totalNumStored = owned or 0, remainingRedeemable = 0, totalNumPlaced = 0, sourceText = SOURCE }
+end
+
+local function unplaced(id)
+    local entry = decor(id)
+    entry.sourceText = UNPLACED
+    return entry
 end
 
 local function atJorid(id, zone)
@@ -68,7 +85,7 @@ end)
 test("a vendor only the decor's own number names, and its text does not, is still loading", function()
     targets[11] = { VENDOR, 900011 }   -- the vendor data of the game's target has not arrived yet
     sellers[11] = { creatureName = "Arms Trader", zoneName = "Tanaris" }   -- another collectable has number 11 too
-    local vendors, stats = add(decor(11))
+    local vendors, stats = add(unplaced(11))
     eq(#vendors, 0, "vendors")
     eq(stats.loading, 1, "loading")
 end)
@@ -78,7 +95,7 @@ test("an answer with an empty name counts as none", function()
     eq(S.Seller(5, 3, "Vendor: Jorid"), nil, "from the target")
     eq(S.Seller(nil, 5, "Vendor: Jorid"), nil, "from the decor's own number")
     targets[12] = { VENDOR, 5 }
-    local vendors, stats = add(decor(12))
+    local vendors, stats = add(unplaced(12))
     eq(#vendors, 0, "vendors")
     eq(stats.loading, 1, "still loading")
 end)
@@ -89,7 +106,7 @@ test("a vendor the game gives no zone is listed without one, whichever number fo
     targets[20] = { VENDOR, 900020 }
     sellers[900020] = { creatureName = "Somebody Else", zoneName = "Dornogal" }   -- the text does not name it
     sellers[20] = { creatureName = "Jorid" }   -- the decor's own number names the text's vendor
-    local vendors, stats = add(decor(13), decor(20))
+    local vendors, stats = add(unplaced(13), unplaced(20))
     eq(#vendors, 1, "vendors")
     eq(vendors[1].zone, "", "zone")
     eq(#vendors[1].items, 2, "both decor")
@@ -102,27 +119,11 @@ test("an answer the text does not confirm and that has no zone counts as elsewhe
     sellers[900018] = { creatureName = "Decor Z. Tauren" }   -- 12.1.7: a test vendor at 0,0 in no zone
     targets[19] = { VENDOR, 900019 }
     sellers[900019] = { creatureName = "Decor Z. Tauren", zoneName = "" }
-    local vendors, stats = add(decor(18), decor(19))
+    local vendors, stats = add(unplaced(18), unplaced(19))
     eq(#vendors, 0, "not listed")
     eq(stats.other, 2, "elsewhere")
     eq(stats.unconfirmed, 0, "no answer taken")
-end)
-
-test("a class hall's decor is not sent to a vendor its text does not name: that one stands in another hall", function()
-    atJorid(20)
-    atJorid(21)
-    atJorid(22)
-    atJorid(23)
-    sellers[900020].creatureName, sellers[900020].zoneName = "Kelsey Steelspark", "The Hall of Shadows"
-    sellers[900021], sellers[900023] = sellers[900020], sellers[900020]
-    ns.VendorNeeds[20], ns.VendorNeeds[21], ns.VendorNeeds[22] = { { "class", 7 } }, { { "quest", 5 } }, { { "class", 7 } }
-    ns.VendorNeeds[23] = {}
-    local vendors, stats = add(decor(20), decor(21), decor(22), decor(23))
-    eq(#vendors, 2, "vendors")
-    eq(vendors[1].items[1].decorID, 21, "one of no hall stays")
-    eq(vendors[1].items[2].decorID, 23, "one whose vendor asks for nothing stays")
-    eq(vendors[2].items[1].decorID, 22, "a vendor the text names stays")
-    eq(stats.other, 1, "elsewhere")
+    eq(stats.atVendor, 0, "at no vendor")
 end)
 
 test("a room in the catalog is no decor", function()
@@ -159,7 +160,7 @@ end)
 test("decor without a vendor is counted elsewhere", function()
     untrackable[2] = true
     targets[3] = { QUEST, 77 }
-    local vendors, stats = add(decor(2), decor(3))
+    local vendors, stats = add(unplaced(2), unplaced(3))
     eq(#vendors, 0, "vendors")
     eq(stats.other, 2, "elsewhere")
     eq(stats.missing, 2, "missing")
@@ -168,7 +169,7 @@ end)
 
 test("decor whose source is still loading is counted", function()
     targets[5] = { VENDOR, 900005 }   -- vendor target, but no vendor data yet
-    local vendors, stats = add(decor(4), decor(5))
+    local vendors, stats = add(unplaced(4), unplaced(5))
     eq(#vendors, 0, "vendors")
     eq(stats.loading, 2, "loading")
     eq(stats.missing, 2, "missing")
@@ -178,8 +179,10 @@ end)
 test("decor of one vendor is grouped; the same name in two zones is two vendors", function()
     atJorid(6)
     atJorid(7)
-    atJorid(8, "Elsewhere")
-    local vendors, stats = add(decor(6), decor(7), decor(8))
+    atJorid(8)
+    local elsewhere = decor(8)
+    elsewhere.sourceText = SOURCE:gsub("Dornogal", "Elsewhere")
+    local vendors, stats = add(decor(6), decor(7), elsewhere)
     eq(#vendors, 2, "vendors")
     eq(#vendors[1].items, 2, "decor at the first")
     eq(vendors[2].zone, "Elsewhere", "second zone")
@@ -221,16 +224,6 @@ test("a holiday price gives the decor a holiday need", function()
     local entry = decor(10)
     entry.sourceText = "|cFFFFD200Vendor: |rJorid|n|cFFFFD200Cost: |r5|Hitem:264162|h|T1:0|t|h"
     ok(add(entry)[1].items[1].holiday.ids[141], "Winter Veil")
-end)
-
-test("the vendor's zone picks its block when no line is the vendor's name", function()
-    atJorid(12)
-    local entry = decor(12)
-    entry.sourceText = "|cFFFFD200Vendor: |rJorid the Wise|n|cFFFFD200Zone: |rDornogal|n|cFFFFD200Cost: |r10|Hcurrency:3316|h|T1:0|t|h"
-        .. "|n|n|cFFFFD200Vendor: |rKara|n|cFFFFD200Zone: |rElsewhere|n|cFFFFD200Cost: |r20|Hcurrency:3316|h|T1:0|t|h"
-    local item = add(entry)[1].items[1]
-    ok(item.found, "price found")
-    eq(item.costs[1].amount, 10, "the price in Dornogal")
 end)
 
 -- the setters the game's searcher has (12.1.7); each keeps the value it was given
@@ -404,7 +397,7 @@ test("searching again reuses the catalog searcher, as Blizzard's own catalog doe
     eq(count, 1, "searchers made")
 end)
 
--- A decor sold in both housing zones, as the texts write it: one part per zone.
+-- A decor sold at several vendors, as the texts write it: one part per vendor.
 local function part(vendor, zones, amount)
     local lines = "|cFFFFD200Vendor: |r" .. vendor
     for _, zone in ipairs(zones) do lines = lines .. "|n|cFFFFD200Zone: |r" .. zone end
@@ -412,121 +405,242 @@ local function part(vendor, zones, amount)
 end
 local HORDE_PART = part("Gronthul", { "Razorwind Shores" }, 10)
 local ALLIANCE_PART = part("Ren", { "Founder's Point" }, 20)
+local NOBODY = "|cFFFFD200Promotion|r"
 
--- One missing decor with this text, for which the game names this vendor.
+-- One missing decor with this text. The game's tracking names this vendor for it, or none.
 local function sold(id, text, vendor, zone)
+    untrackable[id] = vendor == nil
     targets[id] = { VENDOR, 900000 + id }
-    sellers[900000 + id] = { creatureName = vendor, zoneName = zone }
+    sellers[900000 + id] = vendor and { creatureName = vendor, zoneName = zone }
     local entry = decor(id)
     entry.sourceText = text
     return entry
+end
+
+-- The rows of a list as one line: "name@zone:decor,decor name@zone:decor".
+local function rows(vendors)
+    local said = {}
+    for _, vendor in ipairs(vendors) do
+        local ids = {}
+        for _, item in ipairs(vendor.items) do ids[#ids + 1] = item.decorID end
+        said[#said + 1] = vendor.name .. "@" .. vendor.zone .. ":" .. table.concat(ids, ",")
+    end
+    return table.concat(said, " ")
 end
 
 local function playerIs(side)
     UnitFactionGroup = function(unit) if unit == "player" then return side, "the client's word" end end
 end
 
-test("a vendor in the other faction's housing zone gives way to the one in the player's own", function()
+test("decor stands at every vendor its text names, also when the game's tracking knows none", function()
+    local text = SOURCE .. "|n|n" .. part("Kara", { "Elsewhere" }, 20)
+    local vendors, stats = add(sold(1, text), sold(2, SOURCE))
+    eq(rows(vendors), "Jorid@Dornogal:1,2 Kara@Elsewhere:1", "rows")
+    eq(vendors[1].items[1].costs[1].amount, 10, "the first vendor's price")
+    eq(vendors[2].items[1].costs[1].amount, 20, "the second one's")
+    eq(stats.atVendor, 2, "each decor counts once")
+    eq(stats.other + stats.loading, 0, "none elsewhere, none loading")
+end)
+
+test("a vendor its text names twice is one row with the decor once", function()
+    local vendors = add(sold(1, SOURCE .. "|n|n" .. SOURCE))
+    eq(rows(vendors), "Jorid@Dornogal:1")
+end)
+
+test("a vendor in several places is listed at the first one that serves the player", function()
+    local both = part("Brother Dovetail", { "Razorwind Shores", "Founder's Point" }, 5)
+    local many = part("Pawdo", { "Dornogal", "Stormwind City", "Orgrimmar" }, 5)
+    eq(rows(add(sold(1, both), sold(2, many))), "Brother Dovetail@Founder's Point:1 Pawdo@Dornogal:2", "Alliance")
+    playerIs("Horde")
+    eq(rows(add(sold(1, both), sold(2, many))), "Brother Dovetail@Razorwind Shores:1 Pawdo@Dornogal:2", "Horde")
+end)
+
+test("each faction sees its own vendor of the housing zones, whichever the game's tracking names", function()
     local text = HORDE_PART .. "|n|n" .. ALLIANCE_PART
     local vendors, stats = add(sold(1, text, "Gronthul", "Razorwind Shores"), sold(2, text, "Ren", "Founder's Point"))
-    eq(#vendors, 1, "Alliance: one vendor, whichever the game names")
-    eq(vendors[1].name, "Ren", "Alliance: vendor")
-    eq(vendors[1].zone, "Founder's Point", "Alliance: zone")
-    eq(vendors[1].items[1].costs[1].amount, 20, "Alliance: that vendor's price")
-    eq(vendors[1].items[1].moved, true, "the game would lead to the other one")
-    eq(vendors[1].items[2].moved, false, "the game names this one itself")
+    eq(rows(vendors), "Ren@Founder's Point:1,2", "Alliance")
+    eq(vendors[1].items[1].costs[1].amount, 20, "that vendor's price")
     eq(stats.atVendor, 2, "at vendors")
     playerIs("Horde")
-    vendors = add(sold(1, text, "Gronthul", "Razorwind Shores"), sold(2, text, "Ren", "Founder's Point"))
-    eq(#vendors, 1, "Horde: one vendor")
-    eq(vendors[1].name, "Gronthul", "Horde: vendor")
-    eq(vendors[1].zone, "Razorwind Shores", "Horde: zone")
-    eq(vendors[1].items[1].moved, false, "the game names this one itself")
-    eq(vendors[1].items[2].moved, true, "the game would lead to the other one")
+    eq(rows((add(sold(1, text, "Gronthul", "Razorwind Shores"), sold(2, text, "Ren", "Founder's Point")))),
+       "Gronthul@Razorwind Shores:1,2", "Horde")
 end)
 
-test("decor only the other faction's housing zone sells counts as elsewhere", function()
-    local vendors, stats = add(sold(1, HORDE_PART, "Gronthul", "Razorwind Shores"))
+test("decor whose text names only the other faction's vendors counts as elsewhere, whatever the tracking says", function()
+    local pending = sold(3, HORDE_PART)
+    untrackable[3] = false
+    local vendors, stats = add(sold(1, HORDE_PART, "Gronthul", "Razorwind Shores"),
+                               sold(2, HORDE_PART, "Lillistrasza", "The Waking Shores"), pending)   -- a child who sells nothing
     eq(#vendors, 0, "not listed")
-    eq(stats.other, 1, "elsewhere")
+    eq(stats.other, 3, "elsewhere")
+    eq(stats.loading, 0, "nothing to wait for")
+    eq(stats.atVendor, 0, "at no vendor")
     eq(stats.byTarget, 0, "no answer taken")
-end)
-
-test("a vendor who stands in both housing zones is listed in the player's own", function()
-    local vendors = add(sold(1, part("Brother Dovetail", { "Razorwind Shores", "Founder's Point" }, 5),
-                             "Brother Dovetail", "Razorwind Shores"))
-    eq(vendors[1].name, "Brother Dovetail", "vendor")
-    eq(vendors[1].zone, "Founder's Point", "zone")
 end)
 
 test("every place of one faction alone is kept from the other", function()
     local SIDES = {
         Horde = { "Razorwind Shores", "Orgrimmar", "Warspear", "Zuldazar" },
-        Alliance = { "Founder's Point", "Stormwind City", "Stormshield", "Boralus Harbor", "Tiragarde Sound", "Gates of Ironforge" },
+        Alliance = { "Founder's Point", "Stormwind City", "Stormshield", "Boralus Harbor", "Gates of Ironforge" },
     }
     for side in pairs(SIDES) do
         playerIs(side)
         for shoppers, zones in pairs(SIDES) do
             for _, zone in ipairs(zones) do
-                local vendors = add(sold(1, part("Somebody", { zone }, 5), "Somebody", zone))
-                eq(#vendors, shoppers == side and 1 or 0, side .. " player, " .. zone)
+                eq(#add(sold(1, part("Somebody", { zone }, 5))), shoppers == side and 1 or 0, side .. " player, " .. zone)
+                eq(#add(sold(1, NOBODY, "Somebody", zone)), shoppers == side and 1 or 0, "by the game: " .. side .. ", " .. zone)
             end
         end
+        eq(#add(sold(1, part("Janey Forrest", { "Tiragarde Sound" }, 5))), 1, "both can buy there: " .. side)
     end
 end)
 
 test("a player of neither faction yet gets no vendor of either", function()
     playerIs("Neutral")
-    local text = HORDE_PART .. "|n|n" .. ALLIANCE_PART
-    eq(#add(sold(1, text, "Gronthul", "Razorwind Shores"), sold(2, text, "Ren", "Founder's Point")), 0, "vendors")
+    eq(#add(sold(1, HORDE_PART .. "|n|n" .. ALLIANCE_PART, "Ren", "Founder's Point")), 0, "vendors")
 end)
 
-test("a vendor the text does not name gives way to the one it names in the player's own place", function()
-    local text = HORDE_PART .. "|n|n" .. ALLIANCE_PART
-    local vendors, stats = add(sold(1, text, "T.J. Jinglepocket", "Gates of Ironforge"), sold(2, text, "Test Vendor", ""))
-    eq(#vendors, 1, "vendors")
-    eq(vendors[1].name, "Ren", "vendor")
-    ok(vendors[1].items[1].found, "with a price")
-    eq(vendors[1].items[1].moved, true, "the game would lead to the other one")
-    eq(stats.unconfirmed, 2, "unconfirmed")
+test("the game's tracking counts only where the text names no vendor", function()
+    byNumber[1] = { sourceText = SOURCE }
+    ns.VendorSpots = { { 2339, 50, 25, 14771, 1, 1, more = { 3 } } }
+    local vendors, stats = add(sold(1, SOURCE, "Somebody Else", "Suramar"), sold(2, NOBODY, "Somebody Else", "Suramar"),
+                               sold(3, NOBODY, "Somebody Else", "Suramar"))
+    eq(rows(vendors), "Jorid@Dornogal:1,3 Somebody Else@Suramar:2,3", "beside the vendors of the add-on's list")
+    eq(stats.unconfirmed, 3, "it is asked for every decor all the same, so its answer is there by the click")
 end)
 
-test("a vendor the text does not name stays when the text names none in the player's own place", function()
-    local vendors = add(sold(1, HORDE_PART, "Somebody Else", "Dornogal"))
-    eq(vendors[1].name, "Somebody Else", "vendor")
-    eq(vendors[1].zone, "Dornogal", "zone")
-    eq(vendors[1].items[1].moved, false, "the game's own")
+test("a decor of a vendor in its text is not loading, however long the game's tracking takes", function()
+    targets[1], untrackable[1] = nil, nil
+    local vendors, stats = add(decor(1))
+    eq(rows(vendors), "Jorid@Dornogal:1")
+    eq(stats.loading, 0, "loading")
 end)
 
-test("a vendor the text does not name stays when the text names its zone, in any letter case", function()
-    -- as with The Last Architect, or a name the client spells unlike the text
-    local vendors = add(sold(1, part("Jorid", { "Haut-Roc" }, 5) .. "|n|n" .. ALLIANCE_PART, "Jorit", "Haut-Roc"),
-                        sold(2, part("Jorid", { "HAUT-ROC" }, 5) .. "|n|n" .. ALLIANCE_PART, "Jorit", "Haut-Roc"))
-    eq(#vendors, 1, "vendors")
-    eq(vendors[1].name, "Jorit", "vendor")
-    eq(vendors[1].items[1].moved, false, "the game's own")
-    eq(vendors[1].items[1].costs[1].amount, 5, "the price at its zone")
+test("a vendor of the add-on's list carries its spot, found by the text of a decor", function()
+    byNumber[7] = { sourceText = part("Kara", { "Elsewhere" }, 5) .. "|n|n" .. SOURCE }
+    local spot = { 2339, 50, 25, 14771, 7, 2 }   -- the second vendor decor 7 names
+    ns.VendorSpots = { { 84, 1, 1, 0, 8, 1 }, spot }   -- a decor the catalog does not know names nobody
+    local vendors = add(sold(1, SOURCE), sold(2, part("Kara", { "Elsewhere" }, 5)))
+    eq(vendors[1].spot, spot, "Jorid's")
+    eq(vendors[2].spot, nil, "Kara has none")
 end)
 
-test("a vendor both factions can reach stays, though the text also names one in the player's own place", function()
-    local vendors = add(sold(1, SOURCE .. "|n|n" .. ALLIANCE_PART, "Jorid", "Dornogal"))
-    eq(vendors[1].name, "Jorid", "vendor")
-    eq(vendors[1].items[1].moved, false, "the game's own")
+test("a line names its vendor by several decor, where texts write the name in several ways", function()
+    byNumber[7] = { sourceText = part("Capitaine Lancy", { "Dornogal" }, 5) }
+    byNumber[8] = { sourceText = part("Lancy", { "Dornogal" }, 5) }
+    ns.VendorSpots = { { 84, 67.8, 73.1, 1519, 7, 1, 8, 1 } }
+    local vendors = add(sold(1, part("capitaine Lancy", { "Dornogal" }, 5)), sold(2, part("Lancy", { "dornogal" }, 5)))
+    eq(rows(vendors), "capitaine Lancy@Dornogal:1,2", "one row, as the first decor writes it")
+    eq(vendors[1].spot, ns.VendorSpots[1], "spot")
+end)
+
+test("a line may serve one faction alone", function()
+    byNumber[7] = { sourceText = SOURCE }
+    ns.VendorSpots = { { 2339, 50, 25, 14771, 7, 1, side = "Horde" } }
+    eq(#add(sold(1, SOURCE)), 0, "Alliance")
+    eq(#add(sold(1, NOBODY, "Jorid", "Dornogal")), 0, "Alliance, by the game's tracking")
+    playerIs("Horde")
+    eq(#add(sold(1, SOURCE)), 1, "Horde")
+end)
+
+test("where a text names another vendor to each faction, each finds the way to its own", function()
+    local solelo, lonalo = part("Solelo", { "Stormwind City" }, 5), part("Lonalo", { "Orgrimmar" }, 5)
+    local alliance = { 84, 49, 80, 1519, 7, 1, side = "Alliance", more = { 2 } }
+    local horde = { 85, 58, 50, 1637, 7, 1, side = "Horde", more = { 2 } }
+    local results, found = {}, nil
+    searcher(results, true)
+    local function search(side, text, lines)
+        playerIs(side)
+        byNumber[7], ns.VendorSpots = { sourceText = text }, lines
+        results[1], results[2] = sold(1, text), sold(2, NOBODY)
+        S.Start(function() end, function(vendors) found = vendors end)
+    end
+    for _, lines in ipairs({ { alliance, horde }, { horde, alliance } }) do
+        search("Horde", lonalo, lines)
+        eq(rows(found), "Lonalo@Orgrimmar:1,2", "Horde")
+        eq(found[1].spot, horde, "in Orgrimmar")
+        search("Alliance", solelo, lines)
+        eq(rows(found), "Solelo@Stormwind City:1,2", "Alliance")
+        eq(found[1].spot, alliance, "in Stormwind City")
+    end
+end)
+
+test("a vendor also stands with the decor the list gives it, though that decor's text does not name it", function()
+    byNumber[7] = { sourceText = SOURCE }
+    ns.VendorSpots = { { 2339, 50, 25, 14771, 7, 1, more = { 1, 2 } } }
+    local vendors = add(sold(1, part("Kara", { "Elsewhere" }, 20)), sold(2, SOURCE), sold(3, NOBODY))
+    eq(rows(vendors), "Kara@Elsewhere:1 Jorid@Dornogal:1,2", "beside the text's vendor, and once where the text names it")
+    eq(vendors[2].spot, ns.VendorSpots[1], "spot")
+    eq(vendors[2].items[1].costs[1].amount, 20, "the price the text gives")
+end)
+
+test("a vendor no text names is called as the language file says", function()
+    playerIs("Horde")
+    ns.L.VENDOR_277030, ns.L.VENDOR_1 = "Max Copperpinch", "Somebody"
+    ns.VendorSpots = { { 85, 52.6, 77.7, 1637, npc = 277030, more = { 1 } }, { 87, 30, 60, 809, npc = 1, more = { 1 } } }
+    local vendors = add(sold(1, part("Roz", { "Razorwind Shores" }, 20) .. "|n|n" .. part("Burlee", { "Founder's Point" }, 20)))
+    eq(rows(vendors), "Roz@Razorwind Shores:1 Max Copperpinch@Orgrimmar:1")
+    ok(vendors[2].items[1].found, "the price is the one all the text's vendors ask")
+    playerIs("Alliance")
+    eq(rows((add(sold(1, part("Burlee", { "Founder's Point" }, 20))))), "Burlee@Founder's Point:1 Somebody@Gates of Ironforge:1",
+       "not where only the Horde shops")
+end)
+
+test("a vendor the text does not name asks what the text's vendor in the same place asks", function()
+    byNumber[7] = { sourceText = SOURCE }
+    ns.VendorSpots = { { 2339, 50, 25, 14771, 7, 1, more = { 1 } } }
+    local vendors = add(sold(1, part("Kara", { "Elsewhere" }, 20) .. "|n|n" .. part("Lena", { "Dornogal" }, 30)))
+    eq(vendors[3].name, "Jorid", "vendor")
+    eq(vendors[3].items[1].costs[1].amount, 30, "Lena's price")
+end)
+
+test("each line of the shipped list says where the vendor stands, who it is and what it sells", function()
+    for i, spot in ipairs(SHIPPED) do
+        local map, x, y, area = unpack(spot)
+        ok(map >= 0 and x >= 0 and x <= 100 and y >= 0 and y <= 100 and area >= 0, i .. ": place")
+        ok(spot.npc and #spot == 4 and #spot.more > 0 or not spot.npc and #spot > 4 and #spot % 2 == 0, i .. ": vendor")
+        ok(spot.side == nil or spot.side == "Horde" or spot.side == "Alliance" or i == 1, i .. ": side")   -- the first serves nobody
+        for decorID in pairs(spot.free or {}) do ok(ns.VendorNeeds[decorID], i .. ": free of nothing, decor " .. decorID) end
+    end
+    ok(#SHIPPED > 250, "vendors in the list: " .. #SHIPPED)
+end)
+
+test("a vendor who sells a decor without what the others ask for it is free of that, and of the text's quest", function()
+    byNumber[7] = { sourceText = SOURCE }
+    ns.VendorNeeds[1], ns.VendorNeeds[2] = { { "quest", 5 } }, { { "quest", 6 } }
+    ns.VendorSpots = { { 2339, 50, 25, 14771, 7, 1, free = { [1] = true } } }
+    local quest = "|n|n|cFFFFD200Quest: |rFurniture Favor"
+    local vendors = add(sold(1, SOURCE .. "|n|n" .. part("Kara", { "Elsewhere" }, 20) .. quest), sold(2, SOURCE))
+    eq(#vendors[1].items[1].needs, 0, "Jorid asks for nothing")
+    eq(#vendors[1].items[1].unchecked, 0, "nor does the text's quest count for him")
+    eq(vendors[2].items[1].needs[1][2], 5, "Kara asks for the quest")
+    eq(vendors[1].items[2].needs[1][2], 6, "Jorid's other decor is not free of its own")
+end)
+
+test("each search reads the list's vendors anew: the catalog may not know their decor at the first one", function()
+    ns.VendorSpots = { { 2339, 50, 25, 14771, 7, 1 } }
+    searcher({ sold(1, SOURCE) }, true)
+    local found
+    local function done(vendors) found = vendors end
+    S.Start(function() end, done)
+    eq(found[1].spot, nil, "not known yet")
+    byNumber[7] = { sourceText = SOURCE }
+    S.Start(function() end, done)
+    eq(found[1].spot, ns.VendorSpots[1], "known now")
 end)
 
 test("a place the client does not know, or writes in another letter case, breaks nothing", function()
     areas = { [16105] = "Cap Fondateur", [15524] = "Rivages de Tranchevent" }
+    ns.L.VENDOR_277030 = "Max"
+    ns.VendorSpots = { { 85, 52.6, 77.7, 1637, npc = 277030, more = { 3 } } }
     local text = part("Gronthul", { "rivages de Tranchevent" }, 10) .. "|n|n" .. part("Ren", { "cap Fondateur" }, 20)
-    local vendors = add(sold(1, text, "Gronthul", "Rivages de Tranchevent"), sold(2, text, "Ren", "Cap Fondateur"))
-    eq(#vendors, 1, "vendors")
-    eq(vendors[1].zone, "Cap Fondateur", "as the game writes it")
+    eq(rows((add(sold(1, text), sold(2, NOBODY, "Ren", "Cap Fondateur"), sold(3, NOBODY)))),
+       "Ren@Cap Fondateur:1,2 Max@:3", "as the game writes it, and nothing where it has no name")
 end)
 
 test("a vendor whose name is written in two ways is one row", function()
-    -- as in French: a moved decor brings the name its text writes, the other one the game's
-    local vendors = add(sold(1, part("Botaniste Boh'an", { "Founder's Point" }, 10), "Botaniste Boh'an", "Founder's Point"),
-                        sold(2, HORDE_PART .. "|n|n" .. part("botaniste Boh\226\128\153an", { "Founder's Point" }, 20),
-                             "Gronthul", "Razorwind Shores"))
+    local vendors = add(sold(1, part("Botaniste Boh'an", { "Founder's Point" }, 10)),
+                        sold(2, part("botaniste Boh\226\128\153an", { "Founder's Point" }, 20)))
     eq(#vendors, 1, "vendors")
     eq(#vendors[1].items, 2, "decor")
     eq(vendors[1].items[2].costs[1].amount, 20, "each with its own text's price")
@@ -541,4 +655,40 @@ test("an entry whose text cannot be read leaves no row without decor", function(
     runTimers()
     eq(counts.failed, 1, "counted as unreadable")
     eq(#found, 0, "no row: a click on it would have no decor and no reason")
+end)
+
+-- Whether the game's way for a decor ends at the vendor of a row.
+local JORID = { name = "Jorid", zone = "Dornogal" }
+
+test("the game leads to a vendor when its tracking names it, in that place", function()
+    sold(1, SOURCE, "Jorid", "Dornogal")
+    eq(S.LeadsTo(1, JORID), true, "the same one")
+    sold(2, SOURCE, "Kara", "Dornogal")
+    eq(S.LeadsTo(2, JORID), false, "another vendor")
+    sold(3, SOURCE, "Jorid", "Elsewhere")
+    eq(S.LeadsTo(3, JORID), false, "in another place")
+    sold(4, SOURCE)
+    eq(S.LeadsTo(4, JORID), false, "a decor it does not track")
+    sold(5, SOURCE, "Jorid", "Dornogal")
+    targets[5] = { QUEST, 77 }
+    eq(S.LeadsTo(5, JORID), false, "a decor it leads to a quest for")
+    targets[5] = nil
+    eq(S.LeadsTo(5, JORID), false, "still loading")
+    sold(7, SOURCE)
+    untrackable[7], sellers[7] = nil, { creatureName = "Jorid", zoneName = "Dornogal" }
+    eq(S.LeadsTo(7, JORID), true, "named under the decor's own number")
+    sold(6, SOURCE, "jorid", "dornogal")
+    eq(S.LeadsTo(6, JORID), true, "written in another way")
+end)
+
+test("a vendor's place is the game's own name for it where the list has the area", function()
+    sold(1, SOURCE, "Toraan", "The Vindicaar")
+    areas[8701] = "The Vindicaar"
+    eq(S.LeadsTo(1, { name = "Toraan", zone = "Krokuun", spot = { 831, 50, 50, 8701 } }), true, "the text says Krokuun")
+    eq(S.LeadsTo(1, { name = "Toraan", zone = "The Vindicaar", spot = { 830, 50, 50, 8574 } }), false, "another area")
+    sold(2, SOURCE, "Ozorg")   -- the game gives this vendor no zone
+    eq(S.LeadsTo(2, { name = "Ozorg", zone = "Broken Shore", spot = { 647, 44, 37, 0 } }), false,
+       "no area: the game's own way ends elsewhere or nowhere")
+    eq(S.LeadsTo(2, { name = "Ozorg", zone = "Broken Shore", spot = { 647, 44, 37, 7679 } }), true, "the client has no name for the area")
+    eq(S.LeadsTo(2, { name = "Ozorg", zone = "" }), true, "a vendor only the game names, without a zone")
 end)

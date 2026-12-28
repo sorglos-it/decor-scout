@@ -1,15 +1,16 @@
 -- ============================================================
 -- housing-vendors / classes/Scanner.lua
 -- Collects the decor the player does not own yet and groups it by the
--- vendor that sells it.
+-- vendors that sell it.
 --
 -- The catalog searcher answers asynchronously; its result list is then
 -- walked in slices across frames, so the walk does not stall the game.
--- Which vendor sells a decor comes from Blizzard's content tracking. It
--- may name one where only the other faction shops, or a test vendor: then
--- the vendor the decor's text names in the player's own place counts.
+-- Who sells a decor is said by its own text and by VendorSpots. The game's
+-- content tracking names one vendor at most, and none for some decor: it
+-- counts only where the text names nobody.
 -- ============================================================
 local _, ns = ...
+local L, fold = ns.L, ns.Requirements.Fold
 
 local Scanner = {}
 ns.Scanner = Scanner
@@ -46,8 +47,8 @@ function Scanner.Seller(targetID, decorID, sourceText)
     if unconfirmed then return unconfirmed, "unconfirmed" end
 end
 
--- Places where only one faction shops, by area id. The game marks the vendors of the two housing zones,
--- and a few in the other places, for both factions and may name any of them to either (12.1.7).
+-- Places where only one faction shops, by area id. A vendor elsewhere who serves one faction alone has
+-- its side in VendorSpots.
 local SHOPPERS = {
     [15524] = "Horde",      -- Razorwind Shores
     [16105] = "Alliance",   -- Founder's Point
@@ -57,7 +58,6 @@ local SHOPPERS = {
     [7332]  = "Alliance",   -- Stormshield
     [8499]  = "Horde",      -- Zuldazar
     [8717]  = "Alliance",   -- Boralus Harbor
-    [8567]  = "Alliance",   -- Tiragarde Sound
     [809]   = "Alliance",   -- Gates of Ironforge
 }
 
@@ -75,20 +75,93 @@ local function placeNamed(zone)
     return places[zone:lower()]
 end
 
----The vendor a decor's text names where the player's own faction shops.
----@return string|nil name
----@return string|nil zone
-function Scanner.OwnSeller(sourceText)
-    local side = UnitFactionGroup("player")
-    return ns.SourceText.SellerAt(sourceText, function(zone)
-        local place = placeNamed(zone)
-        return place and place.side == side and place.name or nil
-    end)
+local function serves(zone, spot)
+    local place = placeNamed(zone)
+    local side = spot and spot.side or place and place.side
+    return side == nil or side == UnitFactionGroup("player")
+end
+
+-- folded: the texts and the game may write one name in two ways, such as Botaniste and botaniste
+local function keyOf(name, zone) return fold(name) .. "\n" .. fold(zone) end
+
+-- VendorSpots in the client's language, as { name, zone, spot }; read anew by each search, because the
+-- catalog may not know every decor at the first one.
+local spots   -- [keyOf(name, zone)] = the line of VendorSpots
+local more    -- [decorID] = the vendors VendorSpots gives a decor whose text does not name them
+
+local function readSpots()
+    spots, more = {}, {}
+    for _, spot in ipairs(ns.VendorSpots) do
+        local vendor = spot.npc and { L["VENDOR_" .. spot.npc], C_Map.GetAreaInfo(spot[4]) or "", spot }
+        for i = 5, #spot, 2 do
+            local info = C_HousingCatalog.GetCatalogEntryInfoByRecordID(Enum.HousingCatalogEntryType.Decor, spot[i])
+            local named = info and ns.SourceText.Vendors(info.sourceText)[spot[i + 1]]
+            if named then
+                -- where a text names another vendor to each faction, the other faction's line reads as ours
+                local key = keyOf(named[1], named[2])
+                if not spots[key] or serves(named[2], spot) then spots[key] = spot end
+                vendor = vendor or { named[1], named[2], spot }
+            end
+        end
+        for _, decorID in ipairs(vendor and spot.more or {}) do
+            more[decorID] = more[decorID] or {}
+            table.insert(more[decorID], vendor)
+        end
+    end
+end
+
+-- The vendor the game's own tracking names for a decor.
+---@return table|nil seller  VendorTrackingInfo
+---@return string how        as Scanner.Seller says; without a seller "loading", or "other" when there is none
+local function tracked(decorID, sourceText)
+    local DECOR = Enum.ContentTrackingType.Decor
+    if not C_ContentTracking.IsTrackable(DECOR, decorID) then return nil, "other" end
+    local targetType, targetID = C_ContentTracking.GetCurrentTrackingTarget(DECOR, decorID)
+    if targetType == nil then return nil, "loading" end
+    if targetType ~= Enum.ContentTrackingTargetType.Vendor then return nil, "other" end
+    local seller, how = Scanner.Seller(targetID, decorID, sourceText)
+    return seller, how or "loading"
+end
+
+---Whether the game's own way for a decor ends at this vendor: it may lead to another one who sells it too.
+---@param vendor table  a row of the list
+function Scanner.LeadsTo(decorID, vendor)
+    if vendor.spot and vendor.spot[4] == 0 then return false end   -- the list says it does not
+    local seller = tracked(decorID, vendor.name)
+    -- the game's name for the place, which the texts may call otherwise: The Vindicaar and Krokuun
+    local zone = vendor.spot and (C_Map.GetAreaInfo(vendor.spot[4]) or "") or vendor.zone
+    return seller ~= nil and keyOf(seller.creatureName, seller.zoneName or "") == keyOf(vendor.name, zone)
+end
+
+---Every vendor who sells a decor to the player's faction, each once.
+---@return table sellers  { { name, zone, spot }, ... }
+---@return string how     what the game's tracking had to say, see walk()
+local function sellersOf(decorID, sourceText)
+    local sellers, listed = {}, {}
+    local function add(name, zone, spot)
+        if listed[fold(name)] or not serves(zone, spot) then return end
+        listed[fold(name)] = true
+        sellers[#sellers + 1] = { name, zone, spot }
+    end
+    local named = ns.SourceText.Vendors(sourceText)
+    for _, vendor in ipairs(named) do add(vendor[1], vendor[2], spots[keyOf(vendor[1], vendor[2])]) end
+    for _, vendor in ipairs(more[decorID] or {}) do add(vendor[1], vendor[2], vendor[3]) end
+
+    -- asked for every decor: the answer is then there when a click asks where the game leads
+    local seller, how = tracked(decorID, sourceText)
+    if seller and #named == 0 then
+        local name, zone = seller.creatureName, seller.zoneName or ""
+        -- A vendor the text does not confirm and that has no zone has no place either: 12.1.7 gives some
+        -- decor only a test vendor at 0,0 in no zone, and its waypoint would lead where nobody stands.
+        if zone ~= "" or how ~= "unconfirmed" then add(name, zone, spots[keyOf(name, zone)]) end
+    end
+    if #sellers == 0 and (seller or #named > 0) then how = "other" end   -- nobody sells it to this player
+    return sellers, how
 end
 
 ---Adds one catalog result to the vendor groups and counts what happened to it.
 ---@param entry any        a result of the catalog searcher
----@param groups table     [vendor key] = vendor
+---@param groups table     [line of VendorSpots or name and zone] = vendor
 ---@param vendors table    the same vendors as a list, in the order found
 ---@param stats table      counters, see walk()
 function Scanner.Add(entry, groups, vendors, stats)
@@ -96,79 +169,50 @@ function Scanner.Add(entry, groups, vendors, stats)
     if not info or info.entryType ~= Enum.HousingCatalogEntryType.Decor then return end
     if (info.totalNumStored or 0) + (info.remainingRedeemable or 0) + (info.totalNumPlaced or 0) > 0 then return end
     stats.missing = stats.missing + 1
+    if not spots then readSpots() end
 
-    local DECOR, decorID = Enum.ContentTrackingType.Decor, info.recordID
-    if not C_ContentTracking.IsTrackable(DECOR, decorID) then
-        stats.other = stats.other + 1
-        return
-    end
-    local targetType, targetID = C_ContentTracking.GetCurrentTrackingTarget(DECOR, decorID)
-    if targetType == nil then
-        stats.loading = stats.loading + 1
-        return
-    end
-    if targetType ~= Enum.ContentTrackingTargetType.Vendor then
-        stats.other = stats.other + 1
-        return
-    end
-    local seller, how = Scanner.Seller(targetID, decorID, info.sourceText)
-    if not seller then
-        stats.loading = stats.loading + 1
-        return
-    end
-    local name, zone, moved = seller.creatureName, seller.zoneName or "", false
-    local place = placeNamed(zone)
-    local foreign = place ~= nil and place.side ~= UnitFactionGroup("player")
-    local needs = ns.VendorNeeds[decorID]
-    local zoneSaid = zone ~= "" and (info.sourceText or ""):lower():find(zone:lower(), 1, true) ~= nil
-    if foreign or how == "unconfirmed" and not zoneSaid then
-        local ownName, ownZone = Scanner.OwnSeller(info.sourceText)
-        if ownName then
-            name, zone, moved = ownName, ownZone, true
-        elseif foreign or zone == "" or needs and needs[1] and needs[1][1] == "class" then
-            -- An answer the text does not confirm and that has no zone has no place either: 12.1.7 gives some
-            -- decor only a test vendor at 0,0 in no zone, and its waypoint would lead where nobody stands.
-            -- Four decor of a class hall it gives a vendor in another class's hall as well.
-            -- shortcut: this also drops a real vendor of no zone that the text does not name (2 decor in 12.1.7);
-            -- test the answer's place instead once /mdv debug shows what the game gives such vendors.
-            stats.other = stats.other + 1
-            return
-        end
-    end
-    stats[how] = stats[how] + 1
-
-    -- before the row: an entry that cannot be read must not leave one without decor
-    local offer = ns.SourceText.Offer(info.sourceText, name, zone, needs ~= nil)
-    needs = needs or {}
-    for _, need in ipairs(needs) do ns.Requirements.VendorNeed(need) end   -- asks the game for its quest's name in time
-
-    -- folded: the game and the texts may write one name in two ways, such as Botaniste and botaniste
-    local key = ns.Requirements.Fold(name) .. "\n" .. zone
-    local vendor = groups[key]
-    if not vendor then
-        vendor = { name = name, zone = zone, items = {} }
-        groups[key] = vendor
-        vendors[#vendors + 1] = vendor
-    end
-    vendor.items[#vendor.items + 1] = {
-        decorID  = decorID,
-        name     = info.name,
-        icon     = info.iconTexture,
-        atlas    = info.iconAtlas,
-        moved    = moved,   -- the game names another vendor for it, so its tracking would lead there
-        needs        = needs,
-        costs        = offer.costs,
-        factions     = offer.factions,
-        achievements = offer.achievements,
-        unchecked    = offer.unchecked,
-        holiday      = offer.holiday,
-        found        = offer.found,
-    }
+    local decorID = info.recordID
+    local sellers, how = sellersOf(decorID, info.sourceText)
+    local answered = how ~= "other" and how ~= "loading"
+    if answered or #sellers == 0 then stats[how] = stats[how] + 1 end
+    if #sellers == 0 then return end
     stats.atVendor = stats.atVendor + 1
+
+    for _, seller in ipairs(sellers) do
+        local name, zone, spot = seller[1], seller[2], seller[3]
+        local needs = spot and spot.free and spot.free[decorID] and {} or ns.VendorNeeds[decorID]
+        -- before the row: an entry that cannot be read must not leave one without decor
+        local offer = ns.SourceText.Offer(info.sourceText, name, zone, needs ~= nil)
+        needs = needs or {}
+        for _, need in ipairs(needs) do ns.Requirements.VendorNeed(need) end   -- asks the game for its quest's name in time
+
+        local key = spot or keyOf(name, zone)
+        local vendor = groups[key]
+        if not vendor then
+            local place = placeNamed(zone)
+            vendor = { name = name, zone = place and place.name or zone, spot = spot, items = {} }
+            groups[key] = vendor
+            vendors[#vendors + 1] = vendor
+        end
+        vendor.items[#vendor.items + 1] = {
+            decorID  = decorID,
+            name     = info.name,
+            icon     = info.iconTexture,
+            atlas    = info.iconAtlas,
+            needs        = needs,
+            costs        = offer.costs,
+            factions     = offer.factions,
+            achievements = offer.achievements,
+            unchecked    = offer.unchecked,
+            holiday      = offer.holiday,
+            found        = offer.found,
+        }
+    end
 end
 
 local function walk(token, results, onProgress, onDone)
     local groups, vendors = {}, {}
+    spots = nil
     local stats = { entries = #results, missing = 0, atVendor = 0, other = 0, loading = 0, failed = 0,
                     byTarget = 0, byDecor = 0, unconfirmed = 0 }
     local done = 0

@@ -46,6 +46,7 @@ end
 -- the game's words the source text labels contain (enUS)
 LOOT_JOURNAL_LEGENDARIES_SOURCE_ACHIEVEMENT, LOOT_JOURNAL_LEGENDARIES_SOURCE_QUEST = "Achievement", "Quest"
 CATEGORY, LANDING_PAGE_RENOWN_LABEL, BLIZZARD_STORE, FACTION = "Category", "Renown", "Shop", "Faction"
+LFG_TYPE_ZONE = "Zone"
 
 Enum = {
     HousingCatalogEntryType = { Decor = 1 },
@@ -72,6 +73,7 @@ C_QuestLog = {
     IsQuestFlaggedCompleted = function(id) return quests[id] ~= nil and quests[id].here == true end,
     IsQuestFlaggedCompletedOnAccount = function(id) return quests[id] ~= nil and quests[id].account == true end,
 }
+C_Garrison = { GetBuildingInfo = function(id) if id == 111 then return 111, "Trading Post" end end }
 -- places by area id (enUS names, 12.1.7)
 areas = { [15524] = "Razorwind Shores", [16105] = "Founder's Point", [1637] = "Orgrimmar", [1519] = "Stormwind City",
           [7333] = "Warspear", [7332] = "Stormshield", [8499] = "Zuldazar", [8717] = "Boralus Harbor",

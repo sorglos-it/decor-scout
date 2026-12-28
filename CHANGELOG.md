@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.1.1.0 (2026-12-28)
+
+- Lists every vendor of a decor, not just the one the game names: on the data of 12.1.7 a character without
+  any decor sees 242 vendors instead of 170 as Horde and 250 instead of 182 as Alliance, with 260 and 218 more
+  decor.
+- A click leads to these vendors, too: without TomTom the add-on sets a pin on the game's map; where that map
+  takes no pin, the chat gives the spot.
+- About 100 more decor whose vendor asks for something the decor's text leaves out.
+- Vendors in a garrison building: the list names the building you need.
+- Vendors who serve one faction only are now left out for the other one wherever they stand; Tiragarde Sound
+  is open to both factions again.
+
 ## 0.1.0.0 (2026-12-24)
 
 - First release.

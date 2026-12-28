@@ -8,11 +8,12 @@
 | `apps/desktop/VERSION` | the version number, the same as `## Version` in the TOC |
 | `apps/desktop/Core.lua` | slash command, when to search |
 | `apps/desktop/classes/Locale.lua` | text lookup; English is the fallback |
-| `apps/desktop/classes/SourceText.lua` | reads price and needs from the catalog's source text |
+| `apps/desktop/classes/SourceText.lua` | reads the vendors, their prices and their needs from the catalog's source text |
 | `apps/desktop/classes/VendorNeeds.lua` | what vendors ask for a decor beyond its text; only data, its header explains it |
+| `apps/desktop/classes/VendorSpots.lua` | where the vendors stand, and what the texts do not say about them; only data, its header explains it |
 | `apps/desktop/classes/Requirements.lua` | currency, item, quest, reputation, achievement and class checks, list order |
-| `apps/desktop/classes/Scanner.lua` | catalog search, vendor lookup, the places where only one faction shops, grouping by vendor |
-| `apps/desktop/classes/Waypoint.lua` | tracks one decor of the vendor; turns the game's own navigation to it, plus a TomTom waypoint when TomTom is installed; the spots of vendors the game does not lead to |
+| `apps/desktop/classes/Scanner.lua` | catalog search, the vendors of each decor, the places where only one faction shops, grouping by vendor |
+| `apps/desktop/classes/Waypoint.lua` | the way to a vendor: tracks one decor and turns the game's own navigation to it, or takes the spot from `VendorSpots.lua`; plus a TomTom waypoint when TomTom is installed |
 | `apps/desktop/views/VendorList.lua` | the window, the rows and the tooltip |
 | `apps/desktop/lang/` | texts in English, German, French, Italian and Spanish |
 | `apps/desktop/tests/` | offline tests and `mutate.py`, which plants faults; not copied into the game |
@@ -42,7 +43,8 @@ python apps\desktop\tests\run.py
 - all five language files have the same keys and the same placeholders (`%d`, `%s`) in the same order,
 - every language file except English stays silent in an English client; Spanish also loads for `esMX`,
 - every text the code uses exists in English, and every English text is used; the name of a hidden quest
-  (`QUEST_<number>`) is used when `VendorNeeds.lua` holds its number,
+  (`QUEST_<number>`) is used when `VendorNeeds.lua` holds its number, the name of a vendor no text names
+  (`VENDOR_<number>`) when `VendorSpots.lua` does,
 - in each client language, the language file's building word turns that language's garrison building line
   into a need that cannot be checked,
 - in English, French and Spanish, the faction names the game's texts write with an article the reputation
@@ -60,6 +62,32 @@ Faults were planted in a copy of the code, one at a time, and the tests caught e
 holds them. Run it from a local copy of `apps/desktop`: `python tests/mutate.py <that copy> <empty work folder>`.
 It first runs the tests on that copy as it is and stops if they are red; then it plants each fault in a
 fresh copy under the work folder and runs the tests there.
+
+## The two data files
+
+`VendorSpots.lua` says where the vendors stand and what the texts leave out, `VendorNeeds.lua` what the
+vendors ask. An add-on cannot read either in the game, so scripts outside this repository made both, from:
+
+- the game's own tables of 12.1.7 (build 71401), as wago.tools shows them: the decor and their texts in five
+  languages, the vendors the tracking knows and their spots (`CollectableSourceVendor`,
+  `CollectableSourceVendorSparse`, turned into map percent with `UiMapAssignment`), and the conditions
+  (`PlayerCondition`, `ModifierTree`, the renown and friendship tables),
+- Wowhead: the pages of the vendors with their spots, goods, conditions, names and the players' comments, and
+  the decor gallery,
+- the data of the add-on AllTheThings, to compare and to find conditions the others leave out.
+
+A spot is the game's own where its table has one (180 of 288 spots), else the one of the vendor's page (65) or
+of the gallery (12); 31 are set by hand, most of them in places with several floors and for vendors no text
+names. Where the game's spot can be compared with the page's, 132 of 134 lie within 1 percent; of the other
+two vendors one walks up and down. No vendor was visited for it.
+
+Checked with a stand-in for the game, on the data of 12.1.7, in five languages and for both factions: the
+lists are alike but for one vendor in French (see Known gaps in [How it works](how-it-works.md)), nobody in a
+place of the other faction is listed, every vendor but one has a way, and 899 decor are blocked for a
+character that has done nothing and free for one that has done everything.
+
+Make both files again when a game version brings decor. Until then the add-on reads such decor from its text
+alone.
 
 ## Texts and languages
 
@@ -107,18 +135,20 @@ What the project page holds:
 
 | Decision | Reason |
 | --- | --- |
-| no vendor database in the add-on, except for the lists of the next rows | the game knows the vendors, in every language and always current |
-| what a vendor asks beyond the decor's text comes from `VendorNeeds.lua` | reported from the game: the list sent players to Trader Caerel for an emblem he sells only after a quest, and to Caydori Brightstar, whom only monks reach; neither text says so, and no answer of the game names a vendor's condition. The file is made by a script outside the repository: the conditions are those Wowhead shows for each vendor the tracking can name, matched by their text with `PlayerCondition`, `ModifierTree` and the renown and friendship tables of 12.1.7. What the decor's text names itself and the add-on can compare is left out. A comparison with a second source, the data of the add-on AllTheThings, added 125 decor: 18 a condition on the vendor's own page speaks for, 18 behind the quest that opens the place of the `Skull of Er'inye`, 22 whose text names the quest, 3 of holiday vendors, and 64 that came with promotions. Checked on that data in five languages, for both factions: 765 decor (764 in German) are blocked for a character that has done nothing and free for one that has done everything. Price: decor a later patch brings is read from its text alone until the file is made again |
-| a quest counts only when this character has done it | the game marks 147 of the 172 quest conditions as valid for the whole account, and `IsQuestFlaggedCompletedOnAccount` then says yes. Yet players report from December 2025 to May 2026 that vendors refuse, and game masters call it a bug; others could buy. Being sent in vain is what the user complained about, so the reason names the other character instead. Price: where the vendor would sell, the add-on says no |
+| who sells a decor is read from its text in the game; the add-on's own lists hold only what the game does not say | the texts are there in every language and always current |
+| what a vendor asks beyond the decor's text comes from `VendorNeeds.lua` | reported from the game: the list sent players to Trader Caerel for an emblem he sells only after a quest, and to Caydori Brightstar, whom only monks reach; neither text says so, and no answer of the game names a vendor's condition. What the decor's text names itself and the add-on can compare is left out. Price: decor a later patch brings is read from its text alone until the file is made again |
+| a quest counts only when this character has done it | of the 172 quest conditions the game's tables hold for decor, 147 are marked as valid for the whole account, and `IsQuestFlaggedCompletedOnAccount` then says yes. Yet players report from December 2025 to May 2026 that vendors refuse, and game masters call it a bug; others could buy. Being sent in vain is what the user complained about, so the reason names the other character instead. Price: where the vendor would sell, the add-on says no. One quest counts for the account (`account` in `VendorNeeds.lua`): it opens the vendor's place, whichever character did it |
 | a vendor hidden from a class blocks for that class | Val'zuun is gone for rogues, as players report from December 2025 to December 2026; one of them still sees him with one rogue out of several. `notclass` in `VendorNeeds.lua` |
 | the list is shown once more 2 seconds after a search | the game sends the name of a quest only after it is asked for; until then the reason shows the quest's number |
-| a vendor in a place where only the other faction shops gives way to the one the decor's text names in the player's own; without one the decor counts as elsewhere | reported from the game: the list mixed the vendors of Razorwind Shores and Founder's Point. In 12.1.7 nearly all vendor rows of both zones (`CollectableSourceVendor`) are marked for both factions, so the game may name any of them to either. The ten places are known by their area id, their names come from the game (`C_Map.GetAreaInfo`). Checked on the 12.1.7 data for both factions in five languages, with every vendor the game may name for every decor: none in a place of the other faction is listed. `C_Housing.DoesFactionMatchNeighborhood` does not help: it asks for a neighbourhood, not for a vendor or a zone |
-| the same way out for a vendor neither the text nor one of its zones confirms | the data names visitors and test vendors for some decor of the housing zones, such as T.J. Jinglepocket in Gates of Ironforge. Where the text names the vendor's zone, the game's vendor stays: some names differ only in spelling, and `The Last Architect` sells what the text calls `Cursed Keepsake` |
-| the way to such a vendor comes from `SPOTS` in `Waypoint.lua`, without tracking | tracking the decor leads to the vendor the game names. The spots are the positions in `CollectableSourceVendorSparse` of 12.1.7, turned into map percent with `UiMapAssignment`; five vendors have no row there, theirs are from Wowhead. Of the other 61 spots, 52 lie within 1 percent of the one Wowhead shows; 9 could not be compared. A line holds a decor, not a name: the decor's text names the vendor in every language. Checked for both factions in five languages: every such vendor gets the spot of its row. The texts call The Last Architect `Cursed Keepsake`. Price: a patch that moves such a vendor or brings a new one needs a new line |
+| vendors who serve only the other faction are left out: nine places by their area id in `Scanner.lua`, single vendors elsewhere by `side` in `VendorSpots.lua`; decor only they sell counts as elsewhere | reported from the game: the list mixed the vendors of Razorwind Shores and Founder's Point. The game cannot decide there: its table marks nearly all vendors of both zones for both factions. The names of the places come from the game (`C_Map.GetAreaInfo`). `C_Housing.DoesFactionMatchNeighborhood` does not help: it asks for a neighbourhood, not for a vendor or a zone |
+| a decor stands at every vendor its text names; the game's tracking counts only where the text names nobody | reported from the game: vendors were missing. The list took the one vendor the tracking names for a decor, and it names none for 227 decor whose text names one. On the data of 12.1.7 a character without any decor now sees 242 vendors instead of 170 as Horde and 250 instead of 182 as Alliance. The tracking also names visitors and test vendors, such as T.J. Jinglepocket in Gates of Ironforge, and for one decor a child who sells nothing. It is asked for every decor all the same: the click needs to know where the game leads |
+| the way to a vendor the game does not lead to comes from `VendorSpots.lua`, without tracking | tracking a decor leads to the one vendor the game names for it. A line of the file holds decor, not names: `decor, n` is the n-th vendor the text of that decor names, which holds in every language. Price: a patch that moves such a vendor or brings a new one needs a new file |
+| without TomTom such a spot becomes a pin on the game's map; the chat gives it only where the map takes no pin | the game's own navigation leads to its pin. Price: the game holds one pin, so the add-on's replaces the player's; that the game leads there is untested |
+| vendors no text names have their names in the language files (`VENDOR_<number>`) | no answer of the game gives an add-on the name of a creature it has not met |
 | the add-on is called Missing Decor Vendors and opens with `/mdv`; its folder and this repository stay `housing-vendors` | CurseForge already has a Housing Vendor, which opens with `/hv`. CurseForge wants names that stand apart, and with two add-ons on one command the game picks either. The folder clashes with nobody. Price: the game's error messages show the folder, not the name |
 | gold is not checked | wish of the user; gold is rarely the limit |
 | a need or price that cannot be checked counts as missing | when in doubt, the safer side: the list says no, and the player can still go and look |
-| a click leads to every vendor of the list, also where nothing can be bought; the chat then names the first reason | wish of the user, who also did not want a sentence that says so; the row and the tooltip name what is missing before the click. Checked on the 12.1.7 data for both factions in five languages: no vendor the list may show is without a way |
+| a click leads to every vendor of the list, also where nothing can be bought; the chat then names the first reason | wish of the user, who also did not want a sentence that says so; the row and the tooltip name what is missing before the click |
 | a click checks again | currencies, items, reputation, achievements and holidays may change after the search |
 | searching only while the window is open | no load on the game when nobody looks |
 | no live updates while the window is open, no saved window position | not asked for; opening the window or **Search again** shows the current state |
@@ -132,21 +162,20 @@ What the project page holds:
 | among the achievements the category leaves, one written exactly so comes first; letters and digits only when none is | Italian has two achievements whose names differ only in letter case |
 | the achievements are read again after you earn one they do not hold, and once when the account's achievement list arrives | a click right after earning a hidden one must see it. Reading them costs one long frame (80 to 130 ms of Lua on the 12.1.7 data, measured offline), so an achievement they hold already leaves them be. The list may arrive after the first check |
 | faction names are compared without letter case and no-break spaces; a name the list does not know is tried once more without a leading article from the language files; a name the reputation list holds twice must give the same answer for both | French texts write some names in lower case (`concordat de Valdrakken`); German texts write a no-break space where the list writes a space (`Schwarzmeer AG`), and the French list writes some names with one. Some texts put an article before a name the list writes without one (`The Golden Lotus`, `Les Souffrenuit`, `Los Defensores del Honor`): 15 offers in 12.1.7. `Bilgewater Cartel` stands twice in the list |
-| a click that sets no waypoint, as the game refuses the tracking or no spot is known, takes the add-on's last one away | no arrow may lead to another vendor than the one clicked last |
+| a click that sets no waypoint, as no spot is known, takes the add-on's last one away | no arrow may lead to another vendor than the one clicked last |
 | the add-on ends the game's navigation it turned on, also when it led to decor you track; it remembers what it turned on at its last click, not who turned it on last | a click may lead to decor you track already; its arrow must still end with the next click that leads elsewhere. Telling who turned it on last would need the game's guidance events, untested in game, and a mistake there would leave the add-on's arrow on. Price: tracking or navigation the add-on turned on, which you turn off and on again, ends with its next click that leads to other decor or sets no waypoint |
 | a garrison building line blocks; its word is in the language files | the vendor stands only in that building, and the add-on does not look into the garrison; no string of the game is the label's word in every language |
 | with a holiday price, the text's holiday line is left to the calendar | Brewfest texts say `Can only be acquired during Brewfest`, just what the calendar checks; the line alone would block the decor all year |
 | an achievement counts for every vendor of its decor | it belongs to the decor; in 10 texts only the first of several vendors names it |
 | quest and renown rank lines count only for decor `VendorNeeds.lua` does not hold, and then block | an add-on cannot see a quest by its name. Where the vendor's condition is known, the line adds nothing: for 99 decor it names a treasure hunt the vendors do not ask for. Price: decor of a later patch with such a line does not count as buyable, also when the quest is only another source |
-| a class hall's decor is listed only at a vendor its text names | for 4 decor the data names a vendor in the hall of another class as well, such as Amurra Thistledew of the druids for the `Illidari Glaiverest` of the demon hunters. The text of every class hall decor names its vendor in five languages. The scanner knows such decor by a `class` need that stands first in its entry |
-| an entry of `VendorNeeds.lua` holds for every vendor of its decor | two decor are known whose vendors ask for different things (see Known gaps in [How it works](how-it-works.md)); a vendor's name in every entry is not worth that |
+| an entry of `VendorNeeds.lua` holds for every vendor of its decor but those whose line in `VendorSpots.lua` has it as `free` | three decor are known whose vendors ask for different things; a vendor's name in every entry is not worth that |
 | holiday and shop lines, Timewalking vendors and Endeavor traders block | an add-on cannot see how long "just before" a holiday is, what you bought in the shop, or which Timewalking or Endeavor runs; the safer side |
 | holiday vendors are known by their price and checked against the calendar | only holiday vendors take Enchanted Snowflakes, Brewfest Prize Tokens and Tricky Treats. The holiday is matched by its id and its calendar icons, which its regional copies share. Price: the calendar loads on request, so the first search after login may show them as not checkable |
 | Timewalking vendors are known by the Timewarped Badge, Endeavor traders by the Community Coupon | only they take it |
 | a click tracks one decor of the vendor, one the player tracks already first | Blizzard's own map pins and objective tracker ask for a vendor's spot only for tracked content; not tested whether the game answers for untracked decor. A decor tracked already takes no new slot of the 15 the game allows |
 | the chat says the game leads "if it knows the way" | the add-on does not ask the game whether it knows a route: `C_ContentTracking.IsNavigable` is untested in game. Where it knows none, the game's objective tracker says so |
-| an answer the text does not confirm and that has no zone counts as elsewhere, unless the text names a vendor in a place of the player's faction | in 12.1.7 the data lists five vendors of no zone for 83 decor, a test vendor (`Decor Z. Tauren`) as the only one for 19 of them; listed, they would lead where nobody stands. For 34 the text names a vendor in each housing zone. Price: a real vendor of no zone whose decor's text names another one is left out too (2 decor in 12.1.7, if the game picks that vendor), and so are the other 30 decor, which a vendor with a place sells too, when the game answers with the vendor of no place and the lookup by the decor's own number does not name the other one |
-| a search reads 100 catalog entries per frame; the achievement list is read in one frame | measured offline on the 12.1.7 data: 6 to 14 ms of Lua per frame for about 27 frames, and once a session 80 to 130 ms for the achievement list. Spreading the list over frames would need a second walk beside the catalog's; one known long frame is the smaller risk |
+| an answer of the tracking without a zone counts only when the text holds the vendor's name | in 12.1.7 the data lists five vendors of no zone for 83 decor, a test vendor (`Decor Z. Tauren`) as the only one for 19 of them; listed, they would lead where nobody stands |
+| a search reads 100 catalog entries per frame; the achievement list is read in one frame | measured offline on the 12.1.7 data, the stand-in for the game included: 15 to 24 ms per frame for about 30 frames, and once a session about 20 ms more for the list of vendors and 80 to 130 ms for the achievement list. Spreading the list over frames would need a second walk beside the catalog's; one known long frame is the smaller risk |
 | the vendor lookup tries two numbers; when the decor's text names neither vendor, only the answer to the tracking's number counts | the game does not document which one it expects; the decor's text decides. The decor's own number may belong to another collectable, whose vendor the list would show. Drop the other once `/mdv debug` shows the answer in game |
 
 ## Debugging in the game

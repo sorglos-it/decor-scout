@@ -3,9 +3,8 @@
 ## What you need
 
 - World of Warcraft **Retail**, patch 12.0.5 or later (interface numbers 120005 to 120107 are declared).
-- Optional: the add-on **TomTom**. With it you also get TomTom's arrow to the vendor while you are on
-  its continent and outside instances; the game's own navigation leads to most vendors either way, where it
-  knows a route.
+- Optional: the add-on **TomTom**. With it you get TomTom's arrow to the vendor while you are on its
+  continent and outside instances. The game's own navigation leads without it, where it knows a route.
 
 ## Install with the script
 
@@ -37,8 +36,8 @@ If the add-on is not active, switch it on in the AddOns list on the character se
 
 Run the script again. It replaces the files in `AddOns\housing-vendors` and removes files that no longer
 belong to the add-on, except a `tests` folder or `VERSION` file left from an install by hand: delete those
-yourself. Nothing else in the AddOns folder is touched. Then type `/reload` in the game;
-if the change does not show, quit the game and start it again.
+yourself. Nothing else in the AddOns folder is touched. If the game is running, quit it and
+start it again: `/reload` does not find files a new version adds.
 
 ## Remove
 

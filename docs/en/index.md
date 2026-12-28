@@ -18,5 +18,5 @@ such vendors all the same.
 | [Development](development.md) | folders, tests, languages, version number, decisions |
 
 **Status:** The list, what blocks and the way to a vendor have been seen at work in the game,
-with TomTom installed; not every vendor has been visited.
+with TomTom installed; not every vendor has been visited, and none of those 0.1.1.0 added.
 There are no settings, and the add-on saves no files.

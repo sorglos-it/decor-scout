@@ -7,7 +7,6 @@ ns.AddTexts({
     STATUS           = "Vendors: %d, missing decor: %d.",
     STATUS_LOADING   = "Vendors: %d, missing decor: %d, still loading: %d.",
     EMPTY            = "Vendors that sell decor you are missing appear here.",
-    EMPTY_TRACKING   = "Collection tracking is unavailable right now, so no vendor can be found.",
     NOT_AVAILABLE    = "Housing is not available in this game version.",
     NO_ANSWER        = "The Decor Catalog did not answer. Try again in a moment.",
     READ_ERRORS      = "Unreadable catalog entries: %d.",
@@ -23,6 +22,7 @@ ns.AddTexts({
     REASON_FACTION   = "Requires %s: %s",
     REASON_ACHIEVEMENT = "Requires achievement: %s",
     REASON_QUEST     = "Requires quest: %s",
+    REASON_BUILDING  = "Requires building: %s",   -- of the garrison
     REASON_ONLY      = "Only for: %s",   -- a class or races
     REASON_NOT       = "Not for: %s",   -- a class the vendor hides from
     OTHER_CHARACTER  = "done by another of your characters",   -- in brackets after a quest or an achievement
@@ -55,4 +55,21 @@ ns.AddTexts({
     QUEST_95571      = "Requires treasure: Forgotten Treasure",
     QUEST_95835      = "Requires treasure: Venomjade Necklace",
     QUEST_95841      = "Requires treasure: Stinking Vessel",
+    -- vendors no decor's text names, by their creature number (classes/VendorSpots.lua)
+    VENDOR_13217     = "Thanthaldis Snowgleam",
+    VENDOR_86683     = "Trading Post trader",
+    VENDOR_188900    = "Fiona",
+    VENDOR_231409    = "Smaks Topskimmer",
+    VENDOR_266188    = "Estelia Archtender",
+    VENDOR_272030    = "Fay Stouthammer",
+    VENDOR_272042    = "Dizzy Alechux",
+    VENDOR_273402    = "Echo",
+    VENDOR_273403    = "Jack",
+    VENDOR_276362    = "Hara'ti Representative",
+    VENDOR_276363    = "Zul'jarra's Forces Representative",
+    VENDOR_276364    = "Singularity Representative",
+    VENDOR_276365    = "Silvermoon Court Representative",
+    VENDOR_276366    = "Amani Representative",
+    VENDOR_277026    = "T.J. Jinglepocket",
+    VENDOR_277030    = "Max Copperpinch",
 })

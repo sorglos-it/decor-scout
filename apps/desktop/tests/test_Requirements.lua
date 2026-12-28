@@ -673,6 +673,17 @@ test("of several quests a vendor takes any", function()
     eq(asks({ "quest", 47432, 48897 }).reason, nil, "the first one by this one")
 end)
 
+test("a quest that opens the vendor's place counts whichever character has done it", function()
+    quests[76283] = { name = "Andu-falah-dor" }
+    eq(asks({ "quest", 76283, account = true }).reason, "Requires quest: Andu-falah-dor", "nobody has done it")
+    quests[76283].account = true
+    local stool = asks({ "quest", 76283, account = true })
+    eq(stool.reason, nil, "another one has")
+    eq(stool.needs[1].text, "Requires quest: Andu-falah-dor", "then without the note")
+    quests[76283] = { here = true }
+    eq(asks({ "quest", 76283, account = true }).reason, nil, "this one has")
+end)
+
 test("a quest with a number for each side has the name of the player's own side", function()
     quests[54992], quests[55651] = { name = "The Start of Something Bigger" }, { name = "To Mechagon!" }
     eq(asks({ "quest", 54992, 55651 }).reason, "Requires quest: The Start of Something Bigger", "Alliance")
@@ -781,6 +792,11 @@ end)
 test("what the add-on cannot check blocks and says so", function()
     eq(asks({ "other" }).reason, "The vendor asks for something more (cannot be checked)", "reason")
     eq(asks({ "event" }).reason, "Vendor only there during its event (cannot be checked)", "an event's vendor")
+end)
+
+test("a vendor inside a garrison building names the building, which the add-on cannot check", function()
+    eq(asks({ "building", 111 }).reason, "Requires building: Trading Post (cannot be checked)", "the game's own name")
+    eq(asks({ "building", 9 }).reason, "Requires building: 9 (cannot be checked)", "one the game does not name")
 end)
 
 test("a vendor of further copies sells nothing the player lacks", function()

@@ -31,17 +31,14 @@ checked.
 ## Limits
 
 - The list, what blocks and the way to a vendor have been seen at work in the game, with TomTom installed.
-  Not every vendor has been visited. Please report a wrong one as an
-  [issue](https://github.com/sorglos-it/housing-vendors/issues), with the lines `/mdv debug` prints.
-- Only vendors are listed. Decor from quests, achievements, drops or professions is counted, not shown.
-  So is decor the game's collection tracking does not know, even when a vendor sells it: about 230 decor
-  in 12.1.7, for example the books of Auditor Balwurz in Dornogal. So is decor the tracking points to a
-  vendor without a place: up to 49 in 12.1.7, for example the decor Mumples sells in Revendreth.
+  Not every vendor has been visited, and none of those 0.1.1.0 added. Please report a wrong or a missing one
+  as an [issue](https://github.com/sorglos-it/housing-vendors/issues), with the lines `/mdv debug` prints.
+- Only vendors are listed. Decor from quests, achievements, drops or professions is counted, not shown. Who
+  sells a decor comes from its catalog text and from a list in the add-on, made from the data of 12.1.7.
 - A decor item still in your bags counts as missing until you use it, as in the game's own catalog.
-- In ten places where only one faction shops (the two housing zones, Orgrimmar, Stormwind City and a few
-  more) the add-on lists only vendors of your faction. Elsewhere it cannot see which faction a vendor serves
-  and relies on the game to name one of yours. Decor that only the other faction's vendors sell counts as
-  elsewhere or still loading.
+- Only vendors of your own faction are listed: the add-on knows nine places where one faction shops alone (the
+  two housing zones, Orgrimmar, Stormwind City and a few more) and the vendors elsewhere who serve one faction
+  only.
 - A click leads you to every vendor of the list, also where you cannot buy anything yet; the list and the chat
   then say what is missing.
 - Decor whose price or need the add-on cannot check does not count as buyable. This holds, for example, for
@@ -62,10 +59,11 @@ checked.
   for a rogue: players report that he is gone for rogues, though a few may still see him.
 - A click turns on the game's own navigation; TomTom adds its arrow while you are on the vendor's continent,
   outside instances. Where the game knows no route, its objective tracker says so. A click that sets no
-  waypoint, for example because the game's tracking is full, takes the add-on's previous one away.
-- For some vendors, mostly in the housing zones, the game would lead to the other faction's vendor instead.
-  There only TomTom leads to yours; without TomTom the chat gives the spot on the zone's map. The add-on
-  brings these spots itself, as of 12.1.7; a patch that moves such a vendor needs a new version.
+  waypoint, for example because no spot is known, takes the add-on's previous one away.
+- The game's own way leads to one vendor of a decor only. For the others, about one vendor in three, the
+  add-on brings the spot itself, as of 12.1.7: it goes to TomTom, or without TomTom to a pin on the game's
+  map. Where that map takes no pin, the chat gives the spot. A patch that moves such a vendor needs a new
+  version.
 - To show the way, the add-on tracks one decor of the vendor, as a Shift-click in the Decor Catalog does,
   or uses one you track already. Decor it tracked shows in the game's objective tracker until another click
   of the add-on lets go of it or the decor reaches your House Chest; after `/reload` or logout, until you
