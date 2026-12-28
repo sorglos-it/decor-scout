@@ -101,5 +101,6 @@ open the window again or press **Search again**. When the window is closed, the 
 | Command | What it does |
 | --- | --- |
 | `/mdv` or `/missingdecor` | opens or closes the window |
+| `/hv` | the same, unless another add-on uses it, such as Housing Vendor |
 | `/mdv debug` | prints what the add-on found, for error reports (see [Troubleshooting](troubleshooting.md)) |
 | `/mdv` with anything else | prints a short help |

@@ -28,6 +28,7 @@ end
 -- game -------------------------------------------------------
 GetLocale = function() return "enUS" end
 SlashCmdList = {}
+hash_SlashCmdList = {}   -- the commands the game has read from SlashCmdList, in upper case
 UISpecialFrames = {}
 printed = {}
 print = function(text) printed[#printed + 1] = text end

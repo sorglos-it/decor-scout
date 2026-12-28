@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.1.1 (2026-12-28)
+
+- `/hv` opens the window again, as before 0.1.0.0, unless another add-on uses that command.
+
 ## 0.1.1.0 (2026-12-28)
 
 - Lists every vendor of a decor, not just the one the game names: on the data of 12.1.7 a character without

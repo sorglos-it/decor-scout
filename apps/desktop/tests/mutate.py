@@ -253,6 +253,8 @@ MUTANTS = [
     ('views/VendorList.lua', 'if vendor.buyable == 0 then ns.Print(', 'if vendor.reason then ns.Print('),
     ('Core.lua', 'SLASH_MISSINGDECORVENDORS1 = "/mdv"', 'SLASH_MISSINGDECORVENDORS1 = "/mdvx"'),
     ('Core.lua', 'SLASH_MISSINGDECORVENDORS2 = "/missingdecor"', 'SLASH_MISSINGDECORVENDORS2 = "/missing"'),
+    ('Core.lua', 'hash_SlashCmdList["/HV"] = SlashCmdList.MISSINGDECORVENDORS', ''),
+    ('Core.lua', 'hash_SlashCmdList["/HV"] = SlashCmdList.MISSINGDECORVENDORS', 'SLASH_MISSINGDECORVENDORS3 = "/hv"'),
     ('Core.lua', 'function MissingDecorVendors_OnCompartmentClick()\n    ns.VendorList.Toggle()\nend', 'function MissingDecorVendors_OnCompartmentClick()\nend'),
     ('Core.lua', 'function MissingDecorVendors_OnCompartmentClick()', 'function MissingDecorVendors_OnClick()'),
     ('housing-vendors.toc', '## AddonCompartmentFunc: MissingDecorVendors_OnCompartmentClick', '## AddonCompartmentFunc: MissingDecorVendors_OnClick'),

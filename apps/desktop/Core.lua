@@ -113,3 +113,7 @@ end
 function MissingDecorVendors_OnCompartmentClick()
     ns.VendorList.Toggle()
 end
+
+-- The add-on's first command. It goes where the game puts what it reads from SlashCmdList, so another add-on
+-- with "/hv" replaces it there. Last in the file: should a patch remove that table, only this line fails.
+hash_SlashCmdList["/HV"] = SlashCmdList.MISSINGDECORVENDORS

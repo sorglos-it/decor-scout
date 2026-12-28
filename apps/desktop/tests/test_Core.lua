@@ -143,6 +143,7 @@ end)
 test("/mdv opens, /mdv debug reports, anything else explains", function()
     eq(SLASH_MISSINGDECORVENDORS1, "/mdv", "slash command")
     eq(SLASH_MISSINGDECORVENDORS2, "/missingdecor", "long slash command")
+    eq(SLASH_MISSINGDECORVENDORS3, nil, "no third: with two add-ons on one command the game picks either")
     SlashCmdList.MISSINGDECORVENDORS("")
     eq(toggled, 1, "toggled")
     SlashCmdList.MISSINGDECORVENDORS("  DEBUG ")
@@ -150,6 +151,32 @@ test("/mdv opens, /mdv debug reports, anything else explains", function()
     ok(printed[1]:find("Tracking yes, TomTom no.", 1, true), "debug line")
     SlashCmdList.MISSINGDECORVENDORS("what")
     ok(printed[3]:find("/mdv opens the list.", 1, true), "help")
+end)
+
+-- What the game does with a typed command: it reads SlashCmdList into hash_SlashCmdList and looks there.
+local function typed(command)
+    for key, run in pairs(SlashCmdList) do
+        local i = 1
+        while _G["SLASH_" .. key .. i] do
+            hash_SlashCmdList[_G["SLASH_" .. key .. i]:upper()] = run
+            i = i + 1
+        end
+    end
+    local run = hash_SlashCmdList[command:upper()]
+    ok(run, command .. " is known")
+    run("")
+end
+
+test("/hv opens the list as well, unless another add-on has that command", function()
+    typed("/hv")
+    eq(toggled, 1, "ours while nobody else has it")
+    local theirs = 0
+    SLASH_ANOTHER1, SlashCmdList.ANOTHER = "/hv", function() theirs = theirs + 1 end
+    typed("/hv")
+    eq(theirs, 1, "theirs")
+    eq(toggled, 1, "ours stays shut")
+    typed("/mdv")
+    eq(toggled, 2, "/mdv is ours all the same")
 end)
 
 test("a search that answers twice leaves one waiting search, and closing drops it", function()
