@@ -9,14 +9,18 @@ this page describes what the code does.
 
 ## 1. Find the decor you are missing
 
-When the window opens, the add-on asks the game's housing catalog for every decor you have not collected,
-with every catalog filter switched on. Decor that sits in your storage, is placed, or can still be redeemed
-counts as owned and is skipped. A decor item still in your bags counts as missing until you use it and it
-reaches your House Chest, as in the game's own catalog. The answer is read in portions of 100 entries per
-frame, so the game keeps running. The first search of a session ends with one longer frame, as the add-on
-reads the achievement list then; so does the first check after you earn an achievement the list did not
-show, and the first after the game sends your account's achievement list. If the catalog does not answer
-within 10 seconds, the search ends with a message.
+When the window opens, the add-on asks the game's housing catalog for every decor, collected or not, with
+every catalog filter switched on. Decor that sits in your storage, is placed, or can still be redeemed counts
+as owned, as in the game's own catalog: its vendor's tooltip only names it, and a vendor where nothing is
+missing gets no row but is counted. You may own decor you never bought: for many quests and achievements the
+game puts a piece into your storage by itself, also for those of long ago. In 12.1.7 that holds for 262
+decor, and vendors sell 260 of them. A decor item still in your bags counts as missing until you use it and it
+reaches your House Chest.
+
+The answer is read in portions of 100 entries per frame, so the game keeps running. The first search of a
+session ends with one longer frame, as the add-on reads the achievement list then; so does the first check
+after you earn an achievement the list did not show, and the first after the game sends your account's
+achievement list. If the catalog does not answer within 10 seconds, the search ends with a message.
 
 ## 2. Find the vendors
 
@@ -33,7 +37,7 @@ For every decor the add-on asks the game's collection tracking as well, the same
 when you Shift-click it in the catalog. It names one vendor at most, and none for 227 decor whose text names
 one. So its answer counts only where the text names no vendor; in 12.1.7 these are 69 decor. An answer without
 a zone counts only when the vendor's name stands in the text, as the game's data gives some decor a test
-vendor who stands nowhere. Decor without any vendor counts as "elsewhere", for example from quests,
+vendor who stands nowhere. Missing decor without any vendor counts as "elsewhere", for example from quests,
 achievements, drops or professions, or as "still loading" as long as the game has not answered.
 
 Only vendors who serve your faction are listed; decor that only the other faction's vendors sell counts as
@@ -97,7 +101,7 @@ If no part fits, the price stays unread, and the decor does not count as buyable
 | quest, from the add-on's list | the quests this character has done. When only another of your characters has done it, the quest does not count, and the reason says so. One quest is an exception: the one that opens the place where Andu-falah-dor stands counts for all your characters |
 | class or race, from the add-on's list | your character's. Tethalash in Valdrakken serves the Dracthyr and whoever is Exalted with the Dark Talons (Horde) or the Obsidian Warders (Alliance) |
 | achievement, renown, friendship rank or standing, from the add-on's list | your own, found by its number. `Prepared for a Showdown` (3 decor) is earned by each character alone: when only another of yours has it, it does not count, and the reason says so |
-| further copies only, from the add-on's list | never met: the vendor sells them to players who own one already, and the list shows only decor you do not own |
+| further copies only, from the add-on's list | never met: the vendor sells them to players who own one already, and the add-on checks only decor you do not own |
 | garrison building, holiday line, shop line, Timewalking vendor, Endeavor trader, a holiday vendor known only from the add-on's list, and a quest or renown rank line of decor that list does not hold | cannot be checked |
 
 **What vendors ask beyond the text.** Vendors often ask for something the decor's text leaves out: Trader

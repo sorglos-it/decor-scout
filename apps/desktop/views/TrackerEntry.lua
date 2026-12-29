@@ -91,7 +91,7 @@ local function create()
         if added == decorID then return ns.Waypoint.Stop() end   -- bought
         for i, item in ipairs(decorID and goal.items or {}) do
             if item.decorID == added then   -- bought as well: a click on the entry must not count it as buyable
-                table.remove(goal.items, i)
+                table.insert(goal.owned, table.remove(goal.items, i).name)
                 return ns.Requirements.Evaluate(goal)   -- the vendor's row in the window has the same list
             end
         end

@@ -4,6 +4,16 @@ In the game, not every vendor has been visited yet. If something does not work o
 `/decorscout debug` and send the lines it prints together with a description as an
 [issue](https://github.com/sorglos-it/decor-scout/issues).
 
+## A decor or a vendor is not in the list
+
+See first whether you own the decor already. One piece is enough, also one you never bought: the game gives
+you one for many quests and achievements, even for those you did long ago.
+
+- Hover the vendor: `You already own: ...` names the decor, up to 12 of them; the rest is only counted.
+- The vendor has no row at all: you may own everything there. The status line counts such vendors, for example
+  `Vendors where you own everything: 9.`
+- In the game's own Decor Catalog, hover the decor: `Total Owned: 1` or more says the same.
+
 ## Messages in the status line
 
 | Message | Meaning | What to do |
@@ -11,7 +21,8 @@ In the game, not every vendor has been visited yet. If something does not work o
 | `Searching the catalog... 40%` | the search runs | wait |
 | `Vendors: 12, missing decor: 154.` | the search is done | nothing |
 | `..., still loading: 30.` | the text of 30 decor names no vendor, and the game has not said yet where they come from; the add-on searches again by itself, up to 3 times | wait, or press **Search again**. If the number stays, see the vendor lookup in [How it works](how-it-works.md), Known gaps |
-| `Unreadable catalog entries: 2.` | 2 catalog entries caused an error and were skipped | `/decorscout debug` shows the first error; please report it |
+| `Vendors where you own everything: 9.` | 9 vendors have no row, as you own all decor the add-on knows from them | nothing |
+| `Unreadable catalog entries: 2.` | 2 catalog entries caused an error and were skipped. As they may be missing at any vendor, the line does not say then where you own everything | `/decorscout debug` shows the first error; please report it |
 | `Housing is not available in this game version.` | the game lacks the housing catalog or the collection tracking | use World of Warcraft Retail, patch 12.0.5 or later |
 | `The Decor Catalog did not answer. Try again in a moment.` | no answer within 10 seconds | press **Search again** |
 

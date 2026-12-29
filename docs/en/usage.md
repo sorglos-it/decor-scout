@@ -13,12 +13,16 @@
 **Status line** (top): while the search runs it shows `Searching the catalog... 40%`. Afterwards it shows how
 many vendors were found and how much decor you are missing there, for example
 `Vendors: 12, missing decor: 154.` If the game has not said yet where some decor comes from, it adds
-`still loading: 30`.
+`still loading: 30`. `Vendors where you own everything: 9.` counts the vendors without a row, as nothing is
+missing there.
 
 **List:** one row per vendor that sells decor you do not own yet. Decor that several vendors sell stands in
 the row of each; the status line counts it once. Vendors who serve only the other faction are left out: of the
-two housing zones, the Horde sees the vendors of Razorwind Shores, the Alliance those of Founder's Point. A
-decor item still in your bags counts as not owned until you use it.
+two housing zones, the Horde sees the vendors of Razorwind Shores, the Alliance those of Founder's Point.
+
+You own a decor as soon as you have one piece of it, also one you never bought: the game gives you one for
+many quests and achievements, even for those you did long ago. A decor item still in your bags counts as not
+owned until you use it.
 
 - Left: the picture of a decor this vendor sells.
 - First line: the vendor's name. Grey when no decor there passed every check.
@@ -51,6 +55,8 @@ Hover a row to see:
   [Troubleshooting](troubleshooting.md)),
 - `Price could not be read.` in grey when the add-on could not find the price. Such decor does not count as
   buyable,
+- in grey the decor of this vendor you own already, for example
+  `You already own: Maldraxxi Shielding Lattice` (up to 12; the rest is counted),
 - at the bottom `Click to set a waypoint.`
 
 Gold is never checked and never shown.

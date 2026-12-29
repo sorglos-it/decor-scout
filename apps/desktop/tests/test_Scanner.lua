@@ -148,13 +148,21 @@ test("the vendor lookups are counted by the way they answered", function()
     eq(stats.unconfirmed, 1, "unconfirmed")
 end)
 
-test("owned decor is left out: stored, placed or still to redeem", function()
+test("owned decor is not missing, its vendor only names it: stored, placed or still to redeem", function()
     atJorid(1)
-    local placed, redeemable = decor(1), decor(1)
+    ns.VendorNeeds[1] = { { "quest", 5 } }
+    local placed, redeemable, pending, gift = decor(2), decor(3), unplaced(4), unplaced(5)
     placed.totalNumPlaced, redeemable.remainingRedeemable = 1, 1
-    local vendors, stats = add(decor(1, 1), placed, redeemable)
-    eq(#vendors, 0, "vendors")
+    pending.totalNumStored, gift.totalNumStored, untrackable[5] = 1, 1, true   -- no vendor told yet, and none at all
+    local vendors, stats = add(decor(1, 1), placed, redeemable, pending, gift)
+    eq(#vendors, 1, "vendors")
+    eq(#vendors[1].items, 0, "missing there")
+    eq(table.concat(vendors[1].owned, ", "), "Decor 1, Decor 2, Decor 3", "owned there")
     eq(stats.missing, 0, "missing")
+    eq(stats.atVendor, 0, "at vendors")
+    eq(stats.byTarget, 0, "lookups")
+    eq(stats.loading + stats.other, 0, "loading or elsewhere")
+    eq(#questsAsked, 0, "nobody needs the name of a quest for decor the player has")
 end)
 
 test("decor without a vendor is counted elsewhere", function()
@@ -256,12 +264,12 @@ local function searcher(results, answers)
     end
 end
 
-test("the catalog is asked for every decor not collected yet, with every filter open, in every tag group", function()
+test("the catalog is asked for every decor, collected or not, with every filter open, in every tag group", function()
     Enum.HouseEditorMode = { None = 0, BasicDecor = 1, ExpertDecor = 2, Layout = 3 }   -- as in 12.1.7
     searcher({}, true)
     S.Start(function() end, function() end)
     eq(made.set.SetUncollected, true, "not collected")
-    eq(made.set.SetCollected, false, "collected")
+    eq(made.set.SetCollected, true, "collected")
     eq(made.set.SetStoredOnly, false, "not only stored")
     eq(made.set.SetCustomizableOnly, false, "not only dyeable")
     eq(made.set.SetFirstAcquisitionBonusOnly, false, "not only with a first-acquisition bonus")
@@ -298,6 +306,26 @@ test("a large catalog is walked across frames and reported once", function()
     eq(counts.other, 0, "elsewhere")
     eq(counts.loading, 0, "loading")
     eq(counts.failed, 0, "unreadable")
+    eq(counts.complete, 0, "vendors where nothing is missing")
+end)
+
+test("a vendor gets a row only for missing decor; one where the player owns everything is only counted", function()
+    byNumber[1] = decor(1)
+    ns.VendorSpots = { { 2339, 50, 25, 14771, 1, 1 } }   -- Jorid's line, as nearly every vendor has one
+    local several, atBen = decor(2, 1), decor(5, 1)
+    several.sourceText = SOURCE:gsub("Jorid", "Ann") .. "|n|n" .. SOURCE
+        .. "|n|n" .. SOURCE:gsub("Jorid", "Zed"):gsub("Dornogal", "Orgrimmar")   -- Zed serves the Horde only
+    atBen.sourceText = SOURCE:gsub("Jorid", "Ben")
+    searcher({ several, atBen, decor(4, 1), decor(1), decor(3, 1) }, true)
+    local found, counts
+    S.Start(function() end, function(v, s) found, counts = v, s end)
+    eq(#found, 1, "vendors")
+    eq(found[1].name, "Jorid", "the one who sells something missing")
+    eq(#found[1].items, 1, "missing there")
+    eq(table.concat(found[1].owned, ", "), "Decor 2, Decor 3, Decor 4", "owned there, by name")
+    eq(counts.complete, 2, "vendors where nothing is missing: Ann and Ben")
+    eq(counts.entries, 5, "entries")
+    eq(counts.missing, 1, "missing")
 end)
 
 test("no answer from the catalog ends the search empty", function()

@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.1.3.0 (2026-12-29)
+
+- A vendor's tooltip names the decor you own from there already: `You already own: ...`. Before, the list left
+  it out without a word, as if it had missed it. You may own decor you never bought: the game gives you a
+  piece of 262 decor for quests and achievements, also for those you did long ago.
+- The status line counts the vendors where you own everything. They have no row.
+- The search goes through the whole catalog, no longer only through what the game's filter calls not
+  collected.
+
 ## 0.1.2.2 (2026-12-29)
 
 - The add-on is called **Decor Scout** in every language now: in its window, in the add-on list and menu, below

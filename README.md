@@ -35,7 +35,9 @@ checked.
   as an [issue](https://github.com/sorglos-it/decor-scout/issues), with the lines `/decorscout debug` prints.
 - Only vendors are listed. Decor from quests, achievements, drops or professions is counted, not shown. Who
   sells a decor comes from its catalog text and from a list in the add-on, made from the data of 12.1.7.
-- A decor item still in your bags counts as missing until you use it, as in the game's own catalog.
+- You own a decor as soon as you have one piece of it, also one the game gave you for a quest or an
+  achievement. A vendor's tooltip names what you own from there; a vendor where you own everything has no row.
+  A decor item still in your bags counts as missing until you use it, as in the game's own catalog.
 - Only vendors of your own faction are listed: the add-on knows nine places where one faction shops alone (the
   two housing zones, Orgrimmar, Stormwind City and a few more) and the vendors elsewhere who serve one faction
   only.

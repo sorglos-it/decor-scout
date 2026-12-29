@@ -1,8 +1,9 @@
 -- ============================================================
 -- decor-scout / views/VendorList.lua
 -- The window: one row per vendor that sells decor the player is
--- missing. Hovering a row lists that decor with its price; a click
--- sets the waypoint, and says what blocks when nothing can be bought.
+-- missing. Hovering a row lists that decor with its price, and names
+-- what the player has from there already; a click sets the waypoint,
+-- and says what blocks when nothing can be bought.
 -- ============================================================
 local _, ns = ...
 local L = ns.L
@@ -12,7 +13,7 @@ ns.VendorList = VendorList
 
 local WIDTH, HEIGHT = 380, 480
 local ROW_HEIGHT = 40
-local TIP_ITEMS = 12          -- decor named per tooltip; the rest is only counted
+local TIP_ITEMS = 12          -- decor named per tooltip, missing and owned each; the rest is only counted
 local QUESTION_MARK = 134400  -- icon for decor that has none of its own
 
 local frame, scrollBox, statusText, emptyText
@@ -73,6 +74,14 @@ local function showTooltip(row)
         for _, text in ipairs(item.unchecked) do
             GameTooltip:AddLine("   " .. needText(text, { state = "unknown" }))
         end
+    end
+    local owned = vendor.owned
+    if #owned > 0 then
+        local names = table.concat(owned, " / ", 1, math.min(#owned, TIP_ITEMS))   -- some names hold a comma
+        if #owned > TIP_ITEMS then names = names .. " " .. L.TIP_MORE:format(#owned - TIP_ITEMS) end
+        local r, g, b = GRAY_FONT_COLOR:GetRGB()
+        GameTooltip:AddLine(" ")
+        GameTooltip:AddLine(L.TIP_OWNED:format(names), r, g, b, true)   -- true: may wrap
     end
     GameTooltip:AddLine(" ")
     GameTooltip:AddLine(L.TIP_CLICK, GREEN_FONT_COLOR:GetRGB())

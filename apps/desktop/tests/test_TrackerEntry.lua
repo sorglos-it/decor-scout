@@ -65,7 +65,8 @@ end
 local checked   -- the vendor checked again
 function ns.Requirements.Evaluate(vendor) checked = vendor end
 
-local REN = { name = "Ren", zone = "Founder's Point", items = { { decorID = 7, name = "Chair" }, { decorID = 8, name = "Table" } } }
+local REN = { name = "Ren", zone = "Founder's Point", owned = {},
+              items = { { decorID = 7, name = "Chair" }, { decorID = 8, name = "Table" } } }
 
 -- where the entry stands: below the list's last section, where the game starts the list, where the player has put
 -- the list, or nowhere
@@ -173,14 +174,15 @@ test("buying the decor ends the way to its vendor, buying other decor does not",
 end)
 
 test("other decor bought there no longer counts at a click, as long as the entry stands", function()
-    local items = { { decorID = 7 }, { decorID = 8 }, { decorID = 9 } }
-    local vendor = { name = "Ren", zone = "", items = items }
+    local items = { { decorID = 7 }, { decorID = 8, name = "Table" }, { decorID = 9 } }
+    local vendor = { name = "Ren", zone = "", items = items, owned = { "Bench" } }
     Entry.Show(vendor)
     fire("HOUSE_DECOR_ADDED_TO_CHEST", "guid", 5)
     eq(checked, nil, "decor he does not sell")
     fire("HOUSE_DECOR_ADDED_TO_CHEST", "guid", 8)
     eq(#items, 2, "one less")
     eq(items[2].decorID, 9, "the others stay")
+    eq(table.concat(vendor.owned, ", "), "Bench, Table", "the tooltip names it as owned")
     eq(checked, vendor, "counted again, as the window's row has the same list")
     Entry.Hide()
     fire("HOUSE_DECOR_ADDED_TO_CHEST", "guid", 9)

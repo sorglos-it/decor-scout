@@ -18,7 +18,7 @@ C_ContentTracking = { GetCollectableSourceTrackingEnabled = function() return tr
 GetCategoryList = function() return {} end   -- no achievements: every achievement need is unchecked
 
 local function counts(loading)
-    return { entries = 10, missing = 5, atVendor = 3, other = 1, loading = loading or 0, failed = 0,
+    return { entries = 10, missing = 5, atVendor = 3, other = 1, loading = loading or 0, failed = 0, complete = 0,
              byTarget = 3, byDecor = 0, unconfirmed = 0 }
 end
 local PREFIX = "|cff1786c5Decor Scout:|r "
@@ -207,7 +207,7 @@ test("/decorscout debug prints every count in its place", function()
     finish({ { name = "Jorid", zone = "", items = { { decorID = 1, name = "Chair", needs = {}, costs = {}, factions = {},
         achievements = {}, unchecked = {}, found = false }, { decorID = 2, name = "Lamp", needs = {}, costs = {},
         factions = {}, achievements = {}, unchecked = {}, found = true } } } },
-        { entries = 10, missing = 9, atVendor = 8, other = 7, loading = 6, failed = 5,
+        { entries = 10, missing = 9, atVendor = 8, other = 7, loading = 6, failed = 5, complete = 4,
           byTarget = 3, byDecor = 2, unconfirmed = 1 })
     SlashCmdList.DECORSCOUT("debug")
     eq(printed[1], PREFIX .. "Catalog 10, missing 9, at vendors 8, elsewhere 7, loading 6, unreadable 5. "
@@ -218,9 +218,18 @@ end)
 test("a single unreadable catalog entry shows in the status line", function()
     ns.OnShow()
     local c = counts(0)
-    c.failed = 1
+    c.failed, c.complete = 1, 2   -- what could not be read may be missing at those vendors
     finish({}, c)
     eq(statuses[#statuses], "Vendors: 0, missing decor: 3. Unreadable catalog entries: 1.", "status")
+end)
+
+test("the status line counts the vendors where the player owns everything", function()
+    ns.OnShow()
+    local c = counts(2)
+    c.complete = 1
+    finish({}, c)
+    eq(statuses[#statuses], "Vendors: 0, missing decor: 3, still loading: 2. "
+        .. "Vendors where you own everything: 1.", "status")
 end)
 
 test("without housing in the game the status says so and nothing is searched", function()

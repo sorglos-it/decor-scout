@@ -162,3 +162,78 @@ test("among several decor the game leads here for, the first one or a tracked on
     ns.VendorList.OnClick(v)
     eq(sent, 9, "the tracked one")
 end)
+
+-- The window in outline: a part takes the calls below and hands out further parts. Kept are the function that
+-- fills a row, a row's scripts and the tooltip, once it is shown. Calls by the names the game has: any other fails.
+local CALLS = " CreateFontString CreateTexture EnableMouse GetName Hide HookScript IsShown RegisterForDrag SetAtlas "
+    .. "SetClampedToScreen SetDesaturated SetElementExtent SetElementInitializer SetFontObject SetHeight "
+    .. "SetHighlightTexture SetJustifyH SetJustifyV SetMovable SetPoint SetScript SetShown SetSize SetText SetTexCoord "
+    .. "SetTextColor SetTexture SetTitle SetWordWrap "
+local known, fillRow = CreateFrame, nil   -- the stub's: it fails on a frame type the game does not know
+local function part()
+    return setmetatable({}, { __index = function(_, name)
+        if name == "Inset" then return part() end
+        if not CALLS:find(" " .. name .. " ", 1, true) then return nil end   -- or a field of the add-on's own: row.icon
+        return function(self, key, value)
+            if name == "SetElementInitializer" then fillRow = value end
+            if name == "SetScript" then rawset(self, key, value) end
+            if name == "SetText" then eq(type(key), "string", "text") end
+            return part()
+        end
+    end })
+end
+local function color(name)
+    return { GetRGB = function() return name, name, name end, WrapTextInColorCode = function(_, text) return text end }
+end
+local function tooltip(v)
+    local lines, shown
+    CreateFrame, CreateScrollBoxListLinearView = function(kind) known(kind) return part() end, part
+    ButtonFrameTemplate_HidePortrait, tinsert = function() end, table.insert
+    ScrollUtil = { InitScrollBoxListWithScrollBar = function() end }
+    GRAY_FONT_COLOR, RED_FONT_COLOR, GREEN_FONT_COLOR = color("gray"), color("red"), color("green")
+    HIGHLIGHT_FONT_COLOR, NORMAL_FONT_COLOR, DISABLED_FONT_COLOR = color("white"), color("gold"), color("dim")
+    GameTooltip = {
+        SetOwner = function(_, owner, anchor)
+            eq(type(owner) .. " " .. anchor, "table ANCHOR_RIGHT", "owner and anchor")
+            lines = {}
+        end,
+        SetText = function(_, text) eq(text, v.name, "title") end,
+        Show = function() shown = table.concat(lines, "\n") end,
+        IsOwned = function() return false end,
+        AddLine = function(_, text, r, g, b, wrap)
+            ok(g == r and b == r and (wrap == nil or wrap == true), "AddLine: text, r, g, b, wrap")
+            lines[#lines + 1] = text .. (r and " <" .. r .. ">" or "") .. (wrap and " <wrap>" or "")
+        end,
+        AddDoubleLine = function(_, left, right, r, g, b, r2, g2, b2)
+            ok(g == r and b == r and r2 and g2 == r2 and b2 == r2, "AddDoubleLine: left, right, r, g, b, r, g, b")
+            lines[#lines + 1] = left .. " = " .. right .. " <" .. r .. ">"
+        end,
+    }
+    if not fillRow then ns.VendorList.Toggle() end
+    ns.Requirements.Evaluate(v)
+    local row = part()
+    fillRow(row, v)
+    row.OnEnter(row)
+    return shown
+end
+
+test("a row's tooltip lists what is missing at the vendor, then names what the player has from there", function()
+    local v = vendor()
+    v.owned = { "Bench" }
+    eq(tooltip(v), "Dornogal <gold>\n \nDecor you are missing: <gold>\nChair = 750 |T1:0|t <white>\n \n"
+        .. "You already own: Bench <gray> <wrap>\n \nClick to set a waypoint. <green>", "with both")
+    v.owned = {}
+    eq(tooltip(v), "Dornogal <gold>\n \nDecor you are missing: <gold>\nChair = 750 |T1:0|t <white>\n \n"
+        .. "Click to set a waypoint. <green>", "nothing owned, no line about it")
+end)
+
+test("the tooltip names twelve decor the player has, and counts the rest", function()
+    local v = vendor()
+    v.owned = {}
+    for i = 1, 12 do v.owned[i] = "D" .. i end
+    -- no commas between them: some names hold one
+    local twelve = "You already own: D1 / D2 / D3 / D4 / D5 / D6 / D7 / D8 / D9 / D10 / D11 / D12"
+    ok(tooltip(v):find(twelve .. " <gray>", 1, true), "twelve: " .. tooltip(v))
+    v.owned[13] = "D13"
+    ok(tooltip(v):find(twelve .. " and 1 more <gray>", 1, true), "thirteen: " .. tooltip(v))
+end)

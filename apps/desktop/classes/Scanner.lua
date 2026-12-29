@@ -1,7 +1,8 @@
 -- ============================================================
 -- decor-scout / classes/Scanner.lua
 -- Collects the decor the player does not own yet and groups it by the
--- vendors that sell it.
+-- vendors that sell it. Of the decor the player has, a vendor's row keeps
+-- the names; without them it looks as if the list had missed that decor.
 --
 -- The catalog searcher answers asynchronously; its result list is then
 -- walked in slices across frames, so the walk does not stall the game.
@@ -159,6 +160,20 @@ local function sellersOf(decorID, sourceText)
     return sellers, how
 end
 
+-- The row of a vendor, made at the first decor: what the player is missing there, and the names of what the player has.
+local function rowOf(groups, vendors, seller)
+    local name, zone, spot = seller[1], seller[2], seller[3]
+    local key = spot or keyOf(name, zone)
+    local vendor = groups[key]
+    if not vendor then
+        local place = placeNamed(zone)
+        vendor = { name = name, zone = place and place.name or zone, spot = spot, items = {}, owned = {} }
+        groups[key] = vendor
+        vendors[#vendors + 1] = vendor
+    end
+    return vendor
+end
+
 ---Adds one catalog result to the vendor groups and counts what happened to it.
 ---@param entry any        a result of the catalog searcher
 ---@param groups table     [line of VendorSpots or name and zone] = vendor
@@ -167,12 +182,17 @@ end
 function Scanner.Add(entry, groups, vendors, stats)
     local info = C_HousingCatalog.GetCatalogEntryInfo(entry)
     if not info or info.entryType ~= Enum.HousingCatalogEntryType.Decor then return end
-    if (info.totalNumStored or 0) + (info.remainingRedeemable or 0) + (info.totalNumPlaced or 0) > 0 then return end
-    stats.missing = stats.missing + 1
+    -- to redeem: a piece the game has given by itself and that was never placed
+    local owned = (info.totalNumStored or 0) + (info.remainingRedeemable or 0) + (info.totalNumPlaced or 0) > 0
+    if not owned then stats.missing = stats.missing + 1 end
     if not spots then readSpots() end
 
     local decorID = info.recordID
     local sellers, how = sellersOf(decorID, info.sourceText)
+    if owned then
+        for _, seller in ipairs(sellers) do table.insert(rowOf(groups, vendors, seller).owned, info.name) end
+        return
+    end
     local answered = how ~= "other" and how ~= "loading"
     if answered or #sellers == 0 then stats[how] = stats[how] + 1 end
     if #sellers == 0 then return end
@@ -181,20 +201,11 @@ function Scanner.Add(entry, groups, vendors, stats)
     for _, seller in ipairs(sellers) do
         local name, zone, spot = seller[1], seller[2], seller[3]
         local needs = spot and spot.free and spot.free[decorID] and {} or ns.VendorNeeds[decorID]
-        -- before the row: an entry that cannot be read must not leave one without decor
         local offer = ns.SourceText.Offer(info.sourceText, name, zone, needs ~= nil)
         needs = needs or {}
         for _, need in ipairs(needs) do ns.Requirements.VendorNeed(need) end   -- asks the game for its quest's name in time
 
-        local key = spot or keyOf(name, zone)
-        local vendor = groups[key]
-        if not vendor then
-            local place = placeNamed(zone)
-            vendor = { name = name, zone = place and place.name or zone, spot = spot, items = {} }
-            groups[key] = vendor
-            vendors[#vendors + 1] = vendor
-        end
-        vendor.items[#vendor.items + 1] = {
+        table.insert(rowOf(groups, vendors, seller).items, {
             decorID  = decorID,
             name     = info.name,
             icon     = info.iconTexture,
@@ -206,7 +217,7 @@ function Scanner.Add(entry, groups, vendors, stats)
             unchecked    = offer.unchecked,
             holiday      = offer.holiday,
             found        = offer.found,
-        }
+        })
     end
 end
 
@@ -232,7 +243,13 @@ local function walk(token, results, onProgress, onDone)
             onProgress(done, #results)
             C_Timer.After(0, slice)
         else
-            onDone(vendors, stats)
+            local open = {}   -- a vendor where nothing is missing is only counted
+            for _, vendor in ipairs(vendors) do
+                table.sort(vendor.owned)
+                if #vendor.items > 0 then open[#open + 1] = vendor end
+            end
+            stats.complete = #vendors - #open
+            onDone(open, stats)
         end
     end
     slice()
@@ -244,12 +261,12 @@ local function onResults()
     walk(job, searcher:GetCatalogSearchResults() or {}, listeners.progress, listeners.done)
 end
 
--- What the search asks the catalog for: every decor not collected yet, each once, wherever it may stand,
+-- What the search asks the catalog for: every decor, collected or not, each once, wherever it may stand,
 -- with no filter narrowing it. Auto-update goes first, so no later setting starts a search of its own.
 local ASK = {
     { "SetAutoUpdateOnParamChanges", false },
     { "SetUncollected", true },
-    { "SetCollected", false },
+    { "SetCollected", true },
     { "SetBaseVariantOnly", true },
     { "SetStoredOnly", false },
     { "SetCustomizableOnly", false },

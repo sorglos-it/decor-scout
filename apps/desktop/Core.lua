@@ -22,7 +22,11 @@ local function statusLine()
     local text = stats.loading > 0
         and L.STATUS_LOADING:format(#vendors, stats.atVendor, stats.loading)
         or L.STATUS:format(#vendors, stats.atVendor)
-    if stats.failed > 0 then text = text .. " " .. L.READ_ERRORS:format(stats.failed) end
+    if stats.failed > 0 then
+        text = text .. " " .. L.READ_ERRORS:format(stats.failed)
+    elseif stats.complete > 0 then   -- not beside entries that could not be read: one may be missing at these vendors
+        text = text .. " " .. L.STATUS_COMPLETE:format(stats.complete)
+    end
     return text
 end
 
