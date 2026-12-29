@@ -17,7 +17,7 @@ local function drawable(region)
     region.shown, region.points = true, {}
     for _, name in ipairs(DRAWS) do region[name] = function() end end
     if rolesets then function region:SetRolesets(names) self.rolesets = names end end
-    function region:RegisterForClicks(clicks) self.clicks = clicks end
+    function region:RegisterForClicks(...) self.clicks = table.concat({ ... }, " ") end
     function region:SetText(text) self.text = text end
     function region:ClearAllPoints() self.points = {} end
     function region:SetPoint(...) self.points[#self.points + 1] = { ... } end
@@ -61,6 +61,9 @@ local function fill(shown)
     list.shown = shown
     hooks[shown and "OnShow" or "OnHide"](list)
 end
+
+local checked   -- the vendor checked again
+function ns.Requirements.Evaluate(vendor) checked = vendor end
 
 local REN = { name = "Ren", zone = "Founder's Point", items = { { decorID = 7, name = "Chair" }, { decorID = 8, name = "Table" } } }
 
@@ -169,6 +172,21 @@ test("buying the decor ends the way to its vendor, buying other decor does not",
     eq(stops, 1, "the decor it names")
 end)
 
+test("other decor bought there no longer counts at a click, as long as the entry stands", function()
+    local items = { { decorID = 7 }, { decorID = 8 }, { decorID = 9 } }
+    local vendor = { name = "Ren", zone = "", items = items }
+    Entry.Show(vendor)
+    fire("HOUSE_DECOR_ADDED_TO_CHEST", "guid", 5)
+    eq(checked, nil, "decor he does not sell")
+    fire("HOUSE_DECOR_ADDED_TO_CHEST", "guid", 8)
+    eq(#items, 2, "one less")
+    eq(items[2].decorID, 9, "the others stay")
+    eq(checked, vendor, "counted again, as the window's row has the same list")
+    Entry.Hide()
+    fire("HOUSE_DECOR_ADDED_TO_CHEST", "guid", 9)
+    eq(#items, 2, "without the entry the list is the window's alone")
+end)
+
 test("the entry goes where the game hides its list, as in a pet battle, in clients that can say so", function()
     Entry.Show(REN)
     eq(made[1].rolesets, "objectives", "the group of the game's list")
@@ -180,18 +198,39 @@ test("a client without such groups shows the entry too", function()
     eq(where(), "below", "place")
 end)
 
+test("a click on the entry is a click on its vendor in the window", function()
+    local clicked = {}
+    ns.VendorList.OnClick = function(vendor) clicked[#clicked + 1] = vendor end
+    local JORID = { name = "Jorid", zone = "Dornogal", items = { { decorID = 9, name = "Lamp" } } }
+    Entry.Show(REN)
+    Entry.Show(JORID)
+    local button = made[2]
+    eq(button.clicks, "LeftButtonUp RightButtonUp", "mouse buttons")
+    button.scripts.OnClick(button, "LeftButton")   -- without a menu: MenuUtil is not there
+    eq(#clicked, 1, "one click")
+    eq(clicked[1], JORID, "the vendor the entry names now")
+end)
+
+test("the pin and the texts of the entry take the click", function()
+    Entry.Show(REN)
+    local button = made[2]
+    eq(button.points[1][1], "TOPLEFT", "from its upper left corner")
+    eq(button.points[1][2], texts[2], "at the decor's name")
+    eq(button.points[1][3], -27, "with the pin, which stands left of the name")
+    eq(button.points[1][4], 5, "and above it")
+    eq(button.points[2][1], "BOTTOMRIGHT", "to the lower right corner")
+    eq(button.points[2][2], texts[3], "of the vendor's line")
+end)
+
 test("a right-click offers to stop, as in the game's list", function()
     local stops, menu = 0, {}
+    ns.VendorList.OnClick = function() error("no way to the vendor") end
     ns.Waypoint.Stop = function() stops = stops + 1 end
     MenuUtil = { CreateContextMenu = function(owner, fill)
         fill(owner, { CreateButton = function(_, text, fn) menu[#menu + 1] = { text, fn } end })
     end }
     Entry.Show(REN)
-    local button = made[2]
-    eq(button.clicks, "RightButtonUp", "mouse button")
-    eq(button.points[1][2], texts[2], "from the decor's name")
-    eq(button.points[2][2], texts[3], "to the vendor's")
-    button.scripts.OnClick(button)
+    made[2].scripts.OnClick(made[2], "RightButton")
     eq(#menu, 1, "one choice")
     eq(menu[1][1], "Untrack", "text")
     eq(stops, 0, "nothing before the choice")

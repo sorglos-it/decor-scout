@@ -80,9 +80,10 @@ that moment and leads you to the vendor, whether you can buy there or not.
   the add-on tracked stays its own, also when you turn that tracking off and on again: its next click lets go
   of it as usual (see [How it works](how-it-works.md)).
 - For a vendor the game does not lead to, an entry of the add-on's own stands below the objective tracker,
-  headed **Missing Decor Vendors**: the first decor of the tooltip, the vendor and the zone. It goes with the
-  next click of the add-on, or when that decor reaches your House Chest. To end it yourself, right-click it and
-  choose **Untrack**; its waypoint goes as well.
+  headed **Missing Decor Vendors**: the first decor of the tooltip, the vendor and the zone. Click it, or the pin
+  beside it, and the add-on leads you there once more, as with a click on the vendor in the window. It makes way
+  for the next vendor you click, and goes when that decor reaches your House Chest. To end it yourself,
+  right-click it and choose **Untrack**; its waypoint goes as well.
 - If the game will not track the decor and the add-on does not know the vendor's spot either, you get no
   waypoint, and the add-on takes its previous one away. The chat says why, for example
   `No waypoint. The tracking limit has been reached`.
@@ -98,7 +99,7 @@ Two seconds after the last search the list is drawn once more, without a search:
 names of the quests.
 
 The list does not follow changes while it is open. After you buy decor or earn currency or reputation,
-open the window again or press **Search again**. When the window is closed, the add-on does nothing.
+open the window again or press **Search again**. While the window is closed, the add-on searches nothing.
 
 ## Slash commands
 

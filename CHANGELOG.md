@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.1.1.3 (2026-12-29)
+
+- The add-on's own entry below the objective tracker can be clicked now: a left-click leads you to the vendor, as
+  a click in the window does. The pin beside it stands for that, as in the game's list.
+
 ## 0.1.1.2 (2026-12-28)
 
 - A click shows under your quests again. Where the game's own way does not lead to the vendor, the add-on adds

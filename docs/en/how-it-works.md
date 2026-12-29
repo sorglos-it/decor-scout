@@ -158,9 +158,9 @@ since.
 The objective tracker cannot show such a vendor: it names the one the game leads to, or does not know the
 decor at all. So the add-on draws an entry of its own below the tracker, with the look and the words the
 tracker has for tracked decor: the first decor of the tooltip, the vendor and the zone. While the tracker is
-empty the entry takes its place, and while you have the tracker collapsed it is hidden. It goes with the
-add-on's next click, when its decor reaches your House Chest, when you right-click it and choose **Untrack**,
-and at `/reload` and logout.
+empty the entry takes its place, and while you have the tracker collapsed it is hidden. A click on the entry is
+the same as a click on its vendor in the window. It goes with the next vendor you click, when its decor reaches
+your House Chest, when you right-click it and choose **Untrack**, and at `/reload` and logout.
 
 The spot from the list also steps in when the game gives TomTom no spot, and, together with such an entry,
 when the game will not track the decor.
@@ -238,8 +238,8 @@ when the game will not track the decor.
 - The add-on's entry stands below the last line of the objective tracker. When the tracker fills the height of
   the screen, the entry is out of sight; collapse a part of the tracker to see it. While the tracker is empty,
   the entry can overlap what else the game shows below the minimap: the armour figure, boss frames, the seats
-  of a vehicle or the displays of a zone. Its place and look follow Blizzard's own code; nobody has seen it in
-  the game yet.
+  of a vehicle or the displays of a zone. The entry has been seen in the game; its pin, and a click that leads to
+  the vendor, have not been tried there yet.
 - Currencies: only what the current character holds counts, not what other characters could transfer.
 - Items in the bank count as owned. You may have to fetch them before you buy.
 - That the game gives the vendor's spot once the decor is tracked follows Blizzard's own code. In the game a

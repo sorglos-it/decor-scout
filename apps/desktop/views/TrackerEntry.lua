@@ -18,6 +18,7 @@ local WIDTH, INDENT = 260, 20   -- of a section in the game's list, and of the t
 
 local frame, title, line
 local decorID   -- the decor the entry names, nil while there is none
+local goal      -- the vendor it names
 
 -- Below the last section of the game's list. While the game hides the list for being empty: where the list would
 -- start, or where the player has moved it. Hidden while the player has the list collapsed.
@@ -49,6 +50,14 @@ local function newText(above, x, y, style)
     return text
 end
 
+-- The pin the game's list has left of a name: a click on it leads there. It lights up under the mouse.
+local function addPin(button, layer, atlas)
+    local pin = button:CreateTexture(nil, layer)
+    pin:SetAtlas(atlas)
+    pin:SetSize(32, 32)
+    pin:SetPoint("CENTER", title, "TOPLEFT", -17, -5)
+end
+
 local function create()
     frame = CreateFrame("Frame", nil, UIParent)
     frame:SetFrameStrata("LOW")
@@ -65,10 +74,13 @@ local function create()
     line:SetIndentedWordWrap(true)
 
     local button = CreateFrame("Button", nil, frame)
-    button:SetPoint("TOPLEFT", title)
+    button:SetPoint("TOPLEFT", title, -27, 5)   -- the pin is part of it
     button:SetPoint("BOTTOMRIGHT", line)
-    button:RegisterForClicks("RightButtonUp")
-    button:SetScript("OnClick", function(self)
+    addPin(button, "ARTWORK", "waypoint-mappin-minimap-untracked")
+    addPin(button, "HIGHLIGHT", "waypoint-mappin-minimap-tracked")
+    button:RegisterForClicks("LeftButtonUp", "RightButtonUp")
+    button:SetScript("OnClick", function(self, mouse)
+        if mouse == "LeftButton" then return ns.VendorList.OnClick(goal) end
         MenuUtil.CreateContextMenu(self, function(_, menu)
             menu:CreateButton(OBJECTIVES_STOP_TRACKING, ns.Waypoint.Stop)
         end)
@@ -76,7 +88,13 @@ local function create()
 
     frame:RegisterEvent("HOUSE_DECOR_ADDED_TO_CHEST")
     frame:SetScript("OnEvent", function(_, _, _, added)
-        if added == decorID then ns.Waypoint.Stop() end   -- bought
+        if added == decorID then return ns.Waypoint.Stop() end   -- bought
+        for i, item in ipairs(decorID and goal.items or {}) do
+            if item.decorID == added then   -- bought as well: a click on the entry must not count it as buyable
+                table.remove(goal.items, i)
+                return ns.Requirements.Evaluate(goal)   -- the vendor's row in the window has the same list
+            end
+        end
     end)
     ObjectiveTrackerFrame:HookScript("OnShow", place)
     ObjectiveTrackerFrame:HookScript("OnHide", place)
@@ -88,7 +106,7 @@ end
 function TrackerEntry.Show(vendor)
     if not frame then create() end
     local item = vendor.items[1]
-    decorID = item.decorID
+    decorID, goal = item.decorID, vendor
     title:SetText(item.name or "")
     local seller = vendor.zone == "" and CONTENT_TRACKING_VENDOR_FORMAT:format(vendor.name)
         or CONTENT_TRACKING_VENDOR_ZONE_FORMAT:format(vendor.name, vendor.zone)
