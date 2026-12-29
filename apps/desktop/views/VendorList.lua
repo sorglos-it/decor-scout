@@ -1,5 +1,5 @@
 -- ============================================================
--- housing-vendors / views/VendorList.lua
+-- decor-scout / views/VendorList.lua
 -- The window: one row per vendor that sells decor the player is
 -- missing. Hovering a row lists that decor with its price; a click
 -- sets the waypoint, and says what blocks when nothing can be bought.

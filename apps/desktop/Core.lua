@@ -1,5 +1,5 @@
 -- ============================================================
--- housing-vendors / Core.lua
+-- decor-scout / Core.lua
 -- Slash command and searching: when the window opens, on "Search again",
 -- and by itself while vendor data still arrives.
 -- ============================================================

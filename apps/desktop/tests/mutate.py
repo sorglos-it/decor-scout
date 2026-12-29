@@ -1,4 +1,4 @@
-"""Mutation check for housing-vendors: every planted fault must turn the tests red.
+"""Mutation check for decor-scout: every planted fault must turn the tests red.
 
 Works on a copy of apps/desktop, never on the repository itself.
     python mutate.py <apps/desktop> <work folder>
@@ -256,7 +256,7 @@ MUTANTS = [
     ('Core.lua', 'hash_SlashCmdList["/HV"] = SlashCmdList.DECORSCOUT', 'SLASH_DECORSCOUT2 = "/hv"'),
     ('Core.lua', 'function DecorScout_OnCompartmentClick()\n    ns.VendorList.Toggle()\nend', 'function DecorScout_OnCompartmentClick()\nend'),
     ('Core.lua', 'function DecorScout_OnCompartmentClick()', 'function DecorScout_OnClick()'),
-    ('housing-vendors.toc', '## AddonCompartmentFunc: DecorScout_OnCompartmentClick', '## AddonCompartmentFunc: DecorScout_OnClick'),
+    ('decor-scout.toc', '## AddonCompartmentFunc: DecorScout_OnCompartmentClick', '## AddonCompartmentFunc: DecorScout_OnClick'),
     ('Core.lua', 'local text = stats.loading > 0', 'local text = stats.loading >= 0'),
     ('Core.lua', 'L.SEARCHING:format(math.floor(done * 100 / total))', 'L.SEARCHING:format(done)'),
     ('Core.lua', 'local RETRY = 2 ', 'local RETRY = 20'),
@@ -332,7 +332,7 @@ MUTANTS = [
     ('classes/Waypoint.lua', 'if not (TomTom and TomTom.AddWaypoint) then', 'if not TomTom then'),
     ('classes/Waypoint.lua', 'if found ~= result.Success or not mapID then return "none" end', 'if not mapID then return "none" end'),
     ('Core.lua', '(HEADER_COLON or ":")', '":"'),
-    ('housing-vendors.toc', '## Title-deDE: Dekorationshändler\n', ''),
+    ('decor-scout.toc', '## Title-deDE: Dekorationshändler\n', ''),
     # round 9: stand-ins that answer per id, and pins the ninth review found missing
     ('classes/Requirements.lua', 'GetCurrentRenownLevel(id)', 'GetCurrentRenownLevel(0)'),
     ('classes/Requirements.lua', 'GetFriendshipReputationRanks(id)\n            local current',

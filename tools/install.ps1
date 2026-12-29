@@ -2,7 +2,7 @@
 .SYNOPSIS
     Copies the Decor Scout add-on into the game's AddOns folder.
 .DESCRIPTION
-    Copies apps\desktop to <AddOns>\housing-vendors. The tests and the VERSION file stay behind.
+    Copies apps\desktop to <AddOns>\decor-scout. The tests and the VERSION file stay behind.
     Running it again updates the add-on: files that no longer exist in the add-on are removed
     from that one folder, nothing else in AddOns is touched.
 .EXAMPLE
@@ -19,7 +19,7 @@ if (-not (Test-Path -LiteralPath $AddOns -PathType Container)) {
     throw "AddOns folder not found: $AddOns"
 }
 $source = Join-Path $PSScriptRoot '..\apps\desktop'
-$target = Join-Path $AddOns 'housing-vendors'
+$target = Join-Path $AddOns 'decor-scout'
 
 robocopy $source $target /MIR /XD tests /XF VERSION /NFL /NDL /NJH /NJS /NP | Out-Null
 # robocopy reports success with 0 to 7, failure with 8 and above

@@ -1,5 +1,5 @@
 -- ============================================================
--- housing-vendors / classes/Requirements.lua
+-- decor-scout / classes/Requirements.lua
 -- Decides whether the player can buy a decor right now.
 -- Gold is never checked. What the vendor asks beyond the decor's text
 -- (VendorNeeds.lua) goes first: who can get there, quests, renown.

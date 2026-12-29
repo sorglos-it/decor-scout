@@ -1,4 +1,4 @@
--- housing-vendors / lang/deDE.lua - Deutsch
+-- decor-scout / lang/deDE.lua - Deutsch
 local _, ns = ...
 if GetLocale() ~= "deDE" then return end
 

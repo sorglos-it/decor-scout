@@ -1,5 +1,5 @@
 -- ============================================================
--- housing-vendors / classes/VendorNeeds.lua
+-- decor-scout / classes/VendorNeeds.lua
 -- What a vendor asks for a decor and the decor's catalog text does not
 -- say, or says in a way that cannot be checked. Only data, as the game's
 -- own tables and the vendors' wares had it in 12.1.7: an add-on can read

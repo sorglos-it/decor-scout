@@ -1,4 +1,4 @@
--- housing-vendors / tests/test_Requirements.lua
+-- decor-scout / tests/test_Requirements.lua
 -- Can the player buy it: currencies and items counted, reputation compared, gold ignored.
 local _, ns = ...
 local R = ns.Requirements

@@ -1,4 +1,4 @@
--- housing-vendors / lang/esES.lua - Español (also used by esMX clients)
+-- decor-scout / lang/esES.lua - Español (also used by esMX clients)
 local _, ns = ...
 local locale = GetLocale()
 if locale ~= "esES" and locale ~= "esMX" then return end

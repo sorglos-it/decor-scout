@@ -1,5 +1,5 @@
 -- ============================================================
--- housing-vendors / views/TrackerEntry.lua
+-- decor-scout / views/TrackerEntry.lua
 -- The entry under the quests for a vendor the game does not lead to.
 --
 -- The game's own list there takes decor only with the vendor its

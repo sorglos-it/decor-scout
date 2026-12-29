@@ -1,7 +1,7 @@
 # Decor Scout
 
-[![Release](https://img.shields.io/github/v/release/sorglos-it/housing-vendors)](https://github.com/sorglos-it/housing-vendors/releases)
-[![License](https://img.shields.io/github/license/sorglos-it/housing-vendors)](LICENSE)
+[![Release](https://img.shields.io/github/v/release/sorglos-it/decor-scout)](https://github.com/sorglos-it/decor-scout/releases)
+[![License](https://img.shields.io/github/license/sorglos-it/decor-scout)](LICENSE)
 [![Donate](https://img.shields.io/badge/Donate-PayPal-blue)](https://www.paypal.com/donate/?hosted_button_id=6CDEVZGJWTNQQ)
 
 A World of Warcraft add-on for player housing. It lists the vendors that still sell decor you do not own
@@ -18,7 +18,7 @@ checked.
 ## Start in 3 steps
 
 1. Download the repository (**Code**, **Download ZIP**) and unpack it, or clone it. Open PowerShell in the
-   folder that holds `tools` and `apps` (after Windows' **Extract All**, the inner `housing-vendors-main`)
+   folder that holds `tools` and `apps` (after Windows' **Extract All**, the inner `decor-scout-main`)
    and copy the add-on into the game (change the path if your game is installed elsewhere):
 
    ```powershell
@@ -32,7 +32,7 @@ checked.
 
 - The list, what blocks and the way to a vendor have been seen at work in the game, with TomTom installed.
   Not every vendor has been visited, and none of those 0.1.1.0 added. Please report a wrong or a missing one
-  as an [issue](https://github.com/sorglos-it/housing-vendors/issues), with the lines `/decorscout debug` prints.
+  as an [issue](https://github.com/sorglos-it/decor-scout/issues), with the lines `/decorscout debug` prints.
 - Only vendors are listed. Decor from quests, achievements, drops or professions is counted, not shown. Who
   sells a decor comes from its catalog text and from a list in the add-on, made from the data of 12.1.7.
 - A decor item still in your bags counts as missing until you use it, as in the game's own catalog.

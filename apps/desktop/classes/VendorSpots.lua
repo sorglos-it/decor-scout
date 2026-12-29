@@ -1,5 +1,5 @@
 -- ============================================================
--- housing-vendors / classes/VendorSpots.lua
+-- decor-scout / classes/VendorSpots.lua
 -- Where the vendors of decor stand, and what the catalog's texts do not
 -- say about them. Only data, as the game's own tables and the vendors'
 -- wares had it in 12.1.7: an add-on can read neither. Scanner reads it.

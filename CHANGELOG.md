@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.1.2.1 (2026-12-29)
+
+- The add-on's folder and this repository are called `decor-scout` now, like the add-on. If you had it before,
+  delete the folder `housing-vendors` in AddOns: the game would load both.
+
 ## 0.1.2.0 (2026-12-29)
 
 - New name **Decor Scout** and new command `/decorscout`, in place of `/mdv` and `/missingdecor`: there is

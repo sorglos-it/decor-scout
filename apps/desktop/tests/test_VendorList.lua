@@ -1,4 +1,4 @@
--- housing-vendors / tests/test_VendorList.lua
+-- decor-scout / tests/test_VendorList.lua
 -- A click leads to the vendor, and says what blocks when nothing there can be bought.
 local _, ns = ...
 

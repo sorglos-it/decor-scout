@@ -1,5 +1,5 @@
 -- ============================================================
--- housing-vendors / classes/SourceText.lua
+-- decor-scout / classes/SourceText.lua
 -- Reads the "how to get it" text the housing catalog shows for a decor.
 --
 -- Blizzard writes it as blocks separated by |n|n, one block per source.

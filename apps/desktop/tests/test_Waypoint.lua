@@ -1,4 +1,4 @@
--- housing-vendors / tests/test_Waypoint.lua
+-- decor-scout / tests/test_Waypoint.lua
 -- From a vendor to a TomTom waypoint, or to the game's own navigation.
 local _, ns = ...
 local W = ns.Waypoint

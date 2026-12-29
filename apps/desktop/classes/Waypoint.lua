@@ -1,5 +1,5 @@
 -- ============================================================
--- housing-vendors / classes/Waypoint.lua
+-- decor-scout / classes/Waypoint.lua
 -- Points the player at a vendor.
 --
 -- Blizzard's own map pins and tracker ask for a vendor's spot only for

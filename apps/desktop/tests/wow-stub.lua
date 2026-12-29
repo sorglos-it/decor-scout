@@ -1,5 +1,5 @@
 -- ============================================================
--- housing-vendors / tests/wow-stub.lua
+-- decor-scout / tests/wow-stub.lua
 -- Just enough of the game for the add-on to load, plus a tiny test
 -- runner. Every test case starts from a fresh Lua state with this
 -- file, the add-on files and its test file; each test file sets up

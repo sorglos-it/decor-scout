@@ -4,7 +4,7 @@
 
 | Path | Content |
 | --- | --- |
-| `apps/desktop/housing-vendors.toc` | what the game loads, in this order |
+| `apps/desktop/decor-scout.toc` | what the game loads, in this order |
 | `apps/desktop/VERSION` | the version number, the same as `## Version` in the TOC |
 | `apps/desktop/Core.lua` | slash command, when to search |
 | `apps/desktop/classes/Locale.lua` | text lookup; English is the fallback |
@@ -105,14 +105,14 @@ parts to the right start at 0 again. `VERSION` and `## Version` in the TOC must 
 ## Release on CurseForge
 
 1. Count up the version, write it into `CHANGELOG.md` and run the tests.
-2. Build the ZIP from the repository folder. It holds the folder `housing-vendors` with the add-on and the
+2. Build the ZIP from the repository folder. It holds the folder `decor-scout` with the add-on and the
    licence:
 
    ```powershell
    New-Item -ItemType Directory -Force dist | Out-Null
    powershell -ExecutionPolicy Bypass -File .\tools\install.ps1 -AddOns dist
-   Copy-Item LICENSE dist\housing-vendors
-   python -m zipfile -c "dist\Decor-Scout-v$(Get-Content apps\desktop\VERSION).zip" dist\housing-vendors
+   Copy-Item LICENSE dist\decor-scout
+   python -m zipfile -c "dist\Decor-Scout-v$(Get-Content apps\desktop\VERSION).zip" dist\decor-scout
    ```
 
 3. Upload it on the project's page under **Files**. CurseForge checks every file before players get it.
@@ -149,7 +149,7 @@ What the project page holds:
 | a click on that entry is a click on its vendor in the window | reported from the game: the entry could not be clicked. In the game's own list the name opens the map and the pin beside it leads; here both lead, as a second meaning would have to be explained |
 | without TomTom such a spot becomes a pin on the game's map; the chat gives it only where the map takes no pin | the game's own navigation leads to its pin. Price: the game holds one pin, so the add-on's replaces the player's; that the game leads there is untested |
 | vendors no text names have their names in the language files (`VENDOR_<number>`) | no answer of the game gives an add-on the name of a creature it has not met |
-| the add-on is called Decor Scout and opens with `/decorscout`; its folder and this repository stay `housing-vendors` | CurseForge already has a Housing Vendor, which opens with `/hv`, and a Decor Vendor, which the name before this one, Missing Decor Vendors, held whole. CurseForge wants names that stand apart, and with two add-ons on one command the game picks either. The other four languages keep their titles, which say what the window lists. `/hv`, the first command, still works, but any other add-on that has it gets it: `Core.lua` sets it in the game's `hash_SlashCmdList`, where the others overwrite it. The folder clashes with nobody. Price: the game's error messages show the folder, not the name |
+| the add-on is called Decor Scout and opens with `/decorscout`; its folder and this repository are `decor-scout` | CurseForge already has a Housing Vendor, which opens with `/hv`, and a Decor Vendor, which the name before this one, Missing Decor Vendors, held whole. CurseForge wants names that stand apart, and with two add-ons on one command the game picks either. The other four languages keep their titles, which say what the window lists. `/hv`, the first command, still works, but any other add-on that has it gets it: `Core.lua` sets it in the game's `hash_SlashCmdList`, where the others overwrite it. The folder follows the name, because the game's error messages show the folder; up to 0.1.2.0 it was `housing-vendors` |
 | gold is not checked | wish of the user; gold is rarely the limit |
 | a need or price that cannot be checked counts as missing | when in doubt, the safer side: the list says no, and the player can still go and look |
 | a click leads to every vendor of the list, also where nothing can be bought; the chat then names the first reason | wish of the user, who also did not want a sentence that says so; the row and the tooltip name what is missing before the click |

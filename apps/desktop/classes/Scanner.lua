@@ -1,5 +1,5 @@
 -- ============================================================
--- housing-vendors / classes/Scanner.lua
+-- decor-scout / classes/Scanner.lua
 -- Collects the decor the player does not own yet and groups it by the
 -- vendors that sell it.
 --

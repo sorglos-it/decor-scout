@@ -1,4 +1,4 @@
--- housing-vendors / tests/test_Core.lua
+-- decor-scout / tests/test_Core.lua
 -- When the add-on searches, when it searches again by itself, and the slash command.
 local _, ns = ...
 
@@ -198,7 +198,7 @@ test("/decorscout debug counts every need it could not check", function()
 end)
 
 test("the add-on button next to the minimap opens the list", function()
-    DecorScout_OnCompartmentClick("housing-vendors", "LeftButton")
+    DecorScout_OnCompartmentClick("decor-scout", "LeftButton")
     eq(toggled, 1, "toggled")
 end)
 

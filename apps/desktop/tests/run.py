@@ -24,7 +24,7 @@ locale.setlocale(locale.LC_ALL, "C")
 
 TESTS = pathlib.Path(__file__).resolve().parent
 APP = TESTS.parent
-ADDON = "housing-vendors"
+ADDON = "decor-scout"
 LOCALES = ["enUS", "deDE", "frFR", "itIT", "esES"]
 # The garrison building line as the game writes it in each language (12.1.7, item 284602 = decor 28449,
 # Ayada's Candillusions).
@@ -48,7 +48,7 @@ SPEC = re.compile(r"%[-+ #0]*\d*(?:\.\d+)?[sdifgxXqc]")
 RUN_CHUNK = """function(code, name, ns)
     local chunk, err = loadstring(code, "@" .. name)
     if not chunk then error(err, 0) end
-    return chunk("housing-vendors", ns)
+    return chunk("decor-scout", ns)
 end"""
 PCALL = "function(fn) local ok, err = pcall(fn) return ok, err ~= nil and tostring(err) or nil end"
 

@@ -1,4 +1,4 @@
--- housing-vendors / tests/test_SourceText.lua
+-- decor-scout / tests/test_SourceText.lua
 -- Prices and reputation needs read from the catalog's source text.
 local _, ns = ...
 local ST = ns.SourceText

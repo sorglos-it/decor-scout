@@ -1,4 +1,4 @@
--- housing-vendors / lang/frFR.lua - Français
+-- decor-scout / lang/frFR.lua - Français
 local _, ns = ...
 if GetLocale() ~= "frFR" then return end
 

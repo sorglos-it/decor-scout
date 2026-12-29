@@ -1,4 +1,4 @@
--- housing-vendors / tests/test_TrackerEntry.lua
+-- decor-scout / tests/test_TrackerEntry.lua
 -- The add-on's own entry below the game's list under the quests.
 local _, ns = ...
 local Entry = ns.TrackerEntry

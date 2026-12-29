@@ -1,4 +1,4 @@
--- housing-vendors / tests/test_Scanner.lua
+-- decor-scout / tests/test_Scanner.lua
 -- Missing decor found in the catalog and grouped by the vendors that sell it.
 local _, ns = ...
 local S = ns.Scanner

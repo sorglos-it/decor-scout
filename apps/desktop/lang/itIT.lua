@@ -1,4 +1,4 @@
--- housing-vendors / lang/itIT.lua - Italiano
+-- decor-scout / lang/itIT.lua - Italiano
 local _, ns = ...
 if GetLocale() ~= "itIT" then return end
 

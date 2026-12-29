@@ -1,5 +1,5 @@
 -- ============================================================
--- housing-vendors / classes/Locale.lua
+-- decor-scout / classes/Locale.lua
 -- Text lookup. lang\enUS.lua always loads; every other language file
 -- checks the client language itself and, if it matches, overwrites
 -- what it translates. A key one translation lacks keeps its English text.

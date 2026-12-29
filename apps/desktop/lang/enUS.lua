@@ -1,4 +1,4 @@
--- housing-vendors / lang/enUS.lua - English, always loaded as the fallback
+-- decor-scout / lang/enUS.lua - English, always loaded as the fallback
 local _, ns = ...
 
 ns.AddTexts({

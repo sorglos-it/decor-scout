@@ -2,7 +2,7 @@
 
 In the game, not every vendor has been visited yet. If something does not work or a vendor is missing, type
 `/decorscout debug` and send the lines it prints together with a description as an
-[issue](https://github.com/sorglos-it/housing-vendors/issues).
+[issue](https://github.com/sorglos-it/decor-scout/issues).
 
 ## Messages in the status line
 
