@@ -18,10 +18,10 @@ For World of Warcraft Retail. Also in German, French, Italian and Spanish.
 - Gold is neither checked nor shown.
 - A quest counts only if the character you are playing has done it.
 - Decor from Timewalking vendors, Endeavor traders, garrison buildings and the in-game shop cannot be checked and never counts as buyable.
-- To about one vendor in three the game knows no way. There the add-on uses TomTom, a pin on your map that replaces your own, or coordinates in the chat.
+- For about one vendor in three, the game knows no route. The add-on then uses TomTom. Without TomTom it sets a pin on your map, replacing any pin of yours, or prints the coordinates in the chat.
 - Decor in your bags counts as missing until you use it. After buying something, click **Search again**.
 - The add-on knows what vendors ask for as of patch 12.1.7. It may call decor from later patches buyable too early.
-- It cannot see whether a vendor is there right now, and not every vendor has been visited yet. If one is wrong or missing, please leave a comment with the vendor's name and the lines `/decorscout debug` prints.
+- It cannot see whether a vendor is there right now, and not every vendor has been tested in the game yet. If one is wrong or missing, please leave a comment with the vendor's name and the lines `/decorscout debug` prints.
 
 ---
 
@@ -45,7 +45,7 @@ Für World of Warcraft Retail.
 - Gold wird weder geprüft noch angezeigt.
 - Eine Quest zählt nur, wenn der Charakter sie abgeschlossen hat, den Ihr gerade spielt.
 - Dekorationen von Händlern der Zeitwanderungen und der Unterfangen, aus Garnisonsgebäuden und aus dem Shop des Spiels lassen sich nicht prüfen und zählen nie als kaufbar.
-- Zu etwa jedem dritten Händler kennt das Spiel keinen Weg. Dort nutzt das Addon TomTom, eine Markierung auf Eurer Karte, die Eure eigene ersetzt, oder Koordinaten im Chat.
+- Zu etwa jedem dritten Händler kennt das Spiel keinen Weg. Dann nutzt das Addon TomTom. Ohne TomTom setzt es eine Markierung auf Eure Karte und ersetzt dabei eine von Euch, oder es schreibt die Koordinaten in den Chat.
 - Dekorationen in Euren Taschen gelten als fehlend, bis Ihr sie benutzt. Klickt nach einem Kauf auf **Neu suchen**.
-- Das Addon kennt die Bedingungen der Händler aus Patch 12.1.7. Dekorationen aus späteren Patches nennt es vielleicht zu früh kaufbar.
-- Es sieht nicht, ob ein Händler gerade da ist, und noch nicht jeder wurde besucht. Stimmt bei einem etwas nicht oder fehlt einer, schreibt bitte einen Kommentar mit seinem Namen und den Zeilen, die `/decorscout debug` ausgibt.
+- Das Addon kennt die Bedingungen der Händler auf dem Stand von Patch 12.1.7. Dekorationen aus späteren Patches nennt es vielleicht zu früh kaufbar.
+- Es sieht nicht, ob ein Händler gerade da ist, und noch nicht jeder wurde im Spiel getestet. Stimmt bei einem etwas nicht oder fehlt einer, schreibt bitte einen Kommentar mit seinem Namen und den Zeilen, die `/decorscout debug` ausgibt.
