@@ -3,12 +3,13 @@
 
 python tools/icons/logo.py    writes assets/logo.png
 """
+import math
 import os
 
 from PIL import Image, ImageDraw
 
-S = 8  # drawn five times larger, then reduced
-N = 256 * S
+S = 4  # drawn five times larger on a grid of 512, then reduced
+N = 512 * S
 SIZE = 400  # what CurseForge asks for
 ASSETS = os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))), "assets")
 
@@ -17,21 +18,36 @@ def r(*v):
     return [x * S for x in v]
 
 
-def pin_with_armchair(d):
-    """The way to the decor. 255 is ink, 0 is cut out."""
-    d.ellipse(r(38, 14, 218, 194), fill=255)
-    d.polygon(r(52, 152, 204, 152, 128, 246), fill=255)
-    d.rounded_rectangle(r(96, 58, 160, 118), radius=16 * S, fill=0)   # back
-    d.rounded_rectangle(r(78, 92, 102, 142), radius=11 * S, fill=0)   # arms
-    d.rounded_rectangle(r(154, 92, 178, 142), radius=11 * S, fill=0)
-    d.rectangle(r(90, 114, 166, 142), fill=0)                         # seat
-    d.rectangle(r(88, 140, 100, 154), fill=0)                         # feet
-    d.rectangle(r(156, 140, 168, 154), fill=0)
-    d.rectangle(r(100, 112, 156, 118), fill=255)                      # edge of the seat
+def pin(d):
+    """The way to the decor: a round head, a rounded tip and sides that touch both. 255 is ink."""
+    head, big, tip, small = 200, 176, 470, 16   # height and radius of either
+    c = (big - small) / (tip - head)
+    s = math.sqrt(1 - c * c)
+    d.ellipse(r(256 - big, head - big, 256 + big, head + big), 255)
+    d.ellipse(r(256 - small, tip - small, 256 + small, tip + small), 255)
+    d.polygon(r(256 - big * s, head + big * c, 256 + big * s, head + big * c,
+                256 + small * s, tip + small * c, 256 - small * s, tip + small * c), 255)
+
+
+def armchair(d):
+    """The decor, cut out of the pin (0), with a gap of ink between its parts."""
+    k = 2.08
+
+    def part(left, top, right, bottom, radius, fill):
+        d.rounded_rectangle(r(152 + left * k, 112 + top * k, 152 + right * k, 112 + bottom * k), radius * k * S, fill)
+
+    part(14, 0, 86, 62, 22, 0)                        # back
+    for left in (0, 76):                              # arms
+        part(left - 4, 30, left + 28, 92, 16, 255)
+        part(left, 34, left + 24, 88, 12, 0)
+    part(24, 48, 76, 92, 0, 255)                      # seat
+    part(28, 52, 72, 88, 8, 0)
 
 
 mask = Image.new("L", (N, N), 0)
-pin_with_armchair(ImageDraw.Draw(mask))
+draw = ImageDraw.Draw(mask)
+pin(draw)
+armchair(draw)
 left, top, right, bottom = mask.getbbox()
 spectrum = Image.open(os.path.join(ASSETS, "expectrum-1191724.png")).convert("RGBA")
 spectrum = spectrum.resize((right - left, int((bottom - top) * 1.5)))
