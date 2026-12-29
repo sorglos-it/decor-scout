@@ -1,0 +1,55 @@
+# A tag such as v0.2.0.0 uploads that version to CurseForge and makes its GitHub release.
+# Started by hand (Actions, Release, Run workflow) it checks and packs the same way, but uploads nothing.
+name: Release
+
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  # A job of its own, so that lupa, which is not ours, never runs beside the key for CurseForge.
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - run: pip install --break-system-packages lupa==2.8
+      - run: python3 apps/desktop/tests/run.py
+
+  release:
+    needs: test
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write # for the GitHub release
+    environment: curseforge # holds both secrets; without this line they are empty
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: The tag must name the version of the add-on
+        if: github.event_name == 'push'
+        run: |
+          version=v$(cat apps/desktop/VERSION)
+          [[ $GITHUB_REF_NAME == "$version" ]] ||
+            { echo "::error::The tag is $GITHUB_REF_NAME, the add-on is $version"; exit 1; }
+
+      # The packager says nothing when one of them is missing: it just skips CurseForge.
+      - name: Both secrets must work
+        env:
+          TOKEN: ${{ secrets.CF_API_TOKEN }}
+          PROJECT: ${{ secrets.CF_PROJECT_ID }}
+        run: |
+          [[ $PROJECT =~ ^[0-9]+$ ]] ||
+            { echo "::error::CF_PROJECT_ID is not the number of a project"; exit 1; }
+          curl -fsS -o /dev/null -H "x-api-token: $TOKEN" https://wow.curseforge.com/api/game/wow/versions ||
+            { echo "::error::CurseForge does not accept CF_API_TOKEN"; exit 1; }
+
+      # Pinned to a commit, because it gets the key. What goes into the ZIP is in .pkgmeta.
+      - uses: BigWigsMods/packager@01e8631a69c69d7654c788d152630d5fed9e3812 # v2.7.0
+        env:
+          CF_API_TOKEN: ${{ secrets.CF_API_TOKEN }}
+          GH_API_TOKEN: ${{ github.token }}
+        with:
+          args: -p ${{ secrets.CF_PROJECT_ID }} ${{ github.event_name != 'push' && '-d' || '' }}

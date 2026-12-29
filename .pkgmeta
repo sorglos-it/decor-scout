@@ -1,0 +1,25 @@
+# What BigWigs' packager puts into the ZIP; .github/workflows/release.yml runs it.
+# Everything not listed under "ignore" goes to the players, except names that start with a dot.
+# No comment behind a value: shell tools read this file and would take it for a part of the value.
+
+package-as: decor-scout
+
+manual-changelog:
+  filename: CHANGELOG.md
+  markup-type: markdown
+
+optional-dependencies:
+  - tomtom
+
+move-folders:
+  decor-scout/apps/desktop: decor-scout
+
+ignore:
+  - CHANGELOG.md
+  - CLAUDE.md
+  - README.md
+  - assets
+  - docs
+  - tools
+  - apps/desktop/VERSION
+  - apps/desktop/tests

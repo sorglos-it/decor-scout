@@ -21,6 +21,8 @@
 | `tools/install.ps1` | copies the add-on into the game |
 | `tools/icons/logo.py` | draws `assets/logo.png`, the picture of the project page (needs `python -m pip install pillow`) |
 | `docs/curseforge.md` | the text of the project page on CurseForge, in English and German |
+| `.github/workflows/release.yml` | uploads a version to CurseForge and GitHub when its tag is pushed |
+| `.pkgmeta` | what goes into the ZIP of that upload |
 
 ## Tests
 
@@ -105,22 +107,36 @@ French `vous`, Italian `tu`, Spanish `tú`. The tests stop on a missing key or a
 Four parts, `0.1.0.0`. A release counts up the second part, a new feature the third, a build the fourth; the
 parts to the right start at 0 again. `VERSION` and `## Version` in the TOC must be equal; the tests check it.
 
-## Release on CurseForge
+## Release
 
 1. Count up the version, write it into `CHANGELOG.md` and run the tests.
-2. Build the ZIP from the repository folder. It holds the folder `decor-scout` with the add-on and the
-   licence:
+2. Make the German, Spanish, French and Italian pages of `docs/` from the English ones.
+3. Commit and push, then push the tag of the version from the repository folder:
 
    ```powershell
-   New-Item -ItemType Directory -Force dist | Out-Null
-   powershell -ExecutionPolicy Bypass -File .\tools\install.ps1 -AddOns dist
-   Copy-Item LICENSE dist\decor-scout
-   python -m zipfile -c "dist\Decor-Scout-v$(Get-Content apps\desktop\VERSION).zip" dist\decor-scout
+   git tag "v$(Get-Content apps\desktop\VERSION)"
+   git push origin "v$(Get-Content apps\desktop\VERSION)"
    ```
 
-3. Upload it on the project's page under **Files**. CurseForge checks every file before players get it.
+GitHub does the rest, as `.github/workflows/release.yml` says: it runs the tests, stops if the tag does not
+name the version in `VERSION`, packs the ZIP with
+[BigWigs' packager](https://github.com/BigWigsMods/packager), uploads it to CurseForge and makes the GitHub
+release with the same ZIP. CurseForge checks every file before players get it.
 
-What the project page holds:
+| Part of the upload | Comes from |
+| --- | --- |
+| the ZIP: the folder `decor-scout` with the add-on and the licence | `.pkgmeta` |
+| what is new | `CHANGELOG.md` |
+| game versions | `## Interface` in the TOC |
+| TomTom as an optional dependency | `.pkgmeta` |
+
+To try it without uploading anything, choose **Actions**, **Release**, **Run workflow** on GitHub.
+
+The upload needs an environment `curseforge` in the settings of the repository on GitHub, with two secrets:
+`CF_API_TOKEN`, an [API token](https://authors.curseforge.com/#/settings/api-tokens) of the project's owner on
+CurseForge, and `CF_PROJECT_ID`, the number of the project there.
+
+What the project page holds, filled in by hand:
 
 | Field | Value |
 | --- | --- |
@@ -131,10 +147,6 @@ What the project page holds:
 | Main category, further category | Housing, Map & Minimap |
 | Licence | MIT |
 | Logo | `assets/logo.png` |
-| Game version of the file | 12.1.7 |
-| Release type of the file | Release |
-| Related project of the file | TomTom, optional dependency |
-| Changelog of the file | First release. Erste Veröffentlichung. |
 
 ## Decisions
 
