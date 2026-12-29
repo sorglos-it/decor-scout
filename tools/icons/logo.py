@@ -1,5 +1,5 @@
-"""Draws the add-on's picture for its project page after the house recipe (programmierung.md B4): a map pin in
-#191919 on white with an armchair cut out, the brand spectrum through its lower part.
+"""Draws the add-on's picture for its project page: a map pin in #191919 on white with an armchair cut out, the
+brand spectrum through its lower part. The spectrum is picture 1191724 by GLopezR on Pixabay, of 2016 (CC0).
 
 python tools/icons/logo.py    writes assets/logo.png
 """
