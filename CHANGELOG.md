@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.1.2.2 (2026-12-29)
+
+- The add-on is called **Decor Scout** in every language now: in its window, in the add-on list and menu, below
+  the quests and in the chat.
+
 ## 0.1.2.1 (2026-12-29)
 
 - The add-on's folder and this repository are called `decor-scout` now, like the add-on. If you had it before,

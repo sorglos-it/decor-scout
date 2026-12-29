@@ -3,7 +3,7 @@ local _, ns = ...
 if GetLocale() ~= "itIT" then return end
 
 ns.AddTexts({
-    TITLE            = "Mercanti di decorazioni",
+    TITLE            = "Decor Scout",
     SEARCHING        = "Ricerca nel catalogo... %d%%",
     STATUS           = "Mercanti: %d, decorazioni mancanti: %d.",
     STATUS_LOADING   = "Mercanti: %d, decorazioni mancanti: %d, ancora in caricamento: %d.",

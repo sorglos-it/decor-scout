@@ -332,7 +332,7 @@ MUTANTS = [
     ('classes/Waypoint.lua', 'if not (TomTom and TomTom.AddWaypoint) then', 'if not TomTom then'),
     ('classes/Waypoint.lua', 'if found ~= result.Success or not mapID then return "none" end', 'if not mapID then return "none" end'),
     ('Core.lua', '(HEADER_COLON or ":")', '":"'),
-    ('decor-scout.toc', '## Title-deDE: Dekorationshändler\n', ''),
+    ('lang/deDE.lua', 'TITLE            = "Decor Scout"', 'TITLE            = "Dekorationshändler"'),
     # round 9: stand-ins that answer per id, and pins the ninth review found missing
     ('classes/Requirements.lua', 'GetCurrentRenownLevel(id)', 'GetCurrentRenownLevel(0)'),
     ('classes/Requirements.lua', 'GetFriendshipReputationRanks(id)\n            local current',

@@ -27,13 +27,13 @@ For World of Warcraft Retail. Also in German, French, Italian and Spanish.
 
 ## Deutsch
 
-**Bevor Ihr für einen Stuhl um die halbe Welt reist, sagt Euch Decor Scout, ob Ihr ihn kaufen könnt.** Im deutschen Spiel heißt das Addon **Dekorationshändler**.
+**Bevor Ihr für einen Stuhl um die halbe Welt reist, sagt Euch Decor Scout, ob Ihr ihn kaufen könnt.**
 
 Es zeigt die Händler, die Dekorationen verkaufen, die Ihr noch nicht habt. Es prüft besondere Währungen und Gegenstände, Quests, Erfolge, Ruf, Klasse und Feiertage und sagt, was Euch noch fehlt, zum Beispiel `Zu wenig Resonanzkristalle: 300 von 750`.
 
 ### So geht es
 
-1. Gebt `/decorscout` ein oder klickt im Addon-Menü neben der Minikarte auf **Dekorationshändler**.
+1. Gebt `/decorscout` ein oder klickt im Addon-Menü neben der Minikarte auf **Decor Scout**.
 2. Fahrt mit der Maus über einen Händler. Ihr seht die Dekorationen, die Preise und was Euch noch fehlt.
 3. Klickt einen Händler an. Die Navigation des Spiels führt Euch hin, auch wenn Ihr dort noch nichts kaufen könnt. Mit TomTom bekommt Ihr zusätzlich dessen Pfeil. Das Ziel steht dann auch unter Euren Quests.
 

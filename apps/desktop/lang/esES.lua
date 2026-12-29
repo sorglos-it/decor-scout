@@ -4,7 +4,7 @@ local locale = GetLocale()
 if locale ~= "esES" and locale ~= "esMX" then return end
 
 ns.AddTexts({
-    TITLE            = "Vendedores de adornos",
+    TITLE            = "Decor Scout",
     SEARCHING        = "Buscando en el catálogo... %d%%",
     STATUS           = "Vendedores: %d, adornos que te faltan: %d.",
     STATUS_LOADING   = "Vendedores: %d, adornos que te faltan: %d, aún cargando: %d.",
