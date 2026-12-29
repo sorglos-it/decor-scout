@@ -1,6 +1,6 @@
-# Missing Decor Vendors
+# Decor Scout
 
-Missing Decor Vendors is an add-on for World of Warcraft Retail. It shows which vendors still sell decor
+Decor Scout is an add-on for World of Warcraft Retail. It shows which vendors still sell decor
 (furniture and other items for your house) that you do not own yet, and it points you to them.
 
 It also says whether you can buy there: it checks that you have enough of the special currencies and items the

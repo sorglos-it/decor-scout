@@ -39,7 +39,7 @@ ns.AddTexts({
     WAYPOINT_SET     = "Wegpunkt gesetzt: %s.",
     GUIDE_SET        = "Das Spiel führt Euch zu %s, wenn es den Weg kennt.",
     NOT_SENT         = "Kein Wegpunkt. %s",
-    HELP             = "/mdv öffnet die Liste. /mdv debug zeigt, was das Addon gefunden hat.",
+    HELP             = "/decorscout öffnet die Liste. /decorscout debug zeigt, was das Addon gefunden hat.",
     DEBUG            = "Katalog %d, fehlend %d, bei Händlern %d, anderswo %d, lädt %d, unlesbar %d. Händler %d, Preis unlesbar %d, ungeprüfte Bedingungen %d. Verfolgung %s, TomTom %s.",
     DEBUG_LOOKUP     = "Händlersuche: %d über das Ziel, %d über die Dekoration, %d unbestätigt.",
     DEBUG_ERROR      = "Erster Fehler: %s",

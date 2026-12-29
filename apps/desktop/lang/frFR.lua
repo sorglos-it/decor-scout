@@ -39,7 +39,7 @@ ns.AddTexts({
     WAYPOINT_SET     = "Point de passage placé\194\160: %s.",
     GUIDE_SET        = "Le jeu vous guide vers %s s’il connaît le chemin.",
     NOT_SENT         = "Aucun point de passage. %s",
-    HELP             = "/mdv ouvre la liste. /mdv debug affiche ce que l’add-on a trouvé.",
+    HELP             = "/decorscout ouvre la liste. /decorscout debug affiche ce que l’add-on a trouvé.",
     DEBUG            = "Catalogue %d, manquants %d, chez des vendeurs %d, ailleurs %d, en chargement %d, illisibles %d. Vendeurs %d, prix illisible %d, conditions non vérifiées %d. Suivi %s, TomTom %s.",
     DEBUG_LOOKUP     = "Recherche des vendeurs\194\160: %d par la cible, %d par l’élément de décoration, %d non confirmés.",
     DEBUG_ERROR      = "Première erreur\194\160: %s",

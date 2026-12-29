@@ -20,7 +20,7 @@
 | `apps/desktop/tests/` | offline tests and `mutate.py`, which plants faults; not copied into the game |
 | `tools/install.ps1` | copies the add-on into the game |
 | `tools/icons/logo.py` | draws `assets/logo.png`, the picture of the project page (needs `python -m pip install pillow`) |
-| `docs/curseforge.md` | the text of the project page on CurseForge, in five languages |
+| `docs/curseforge.md` | the text of the project page on CurseForge, in English and German |
 
 ## Tests
 
@@ -112,7 +112,7 @@ parts to the right start at 0 again. `VERSION` and `## Version` in the TOC must 
    New-Item -ItemType Directory -Force dist | Out-Null
    powershell -ExecutionPolicy Bypass -File .\tools\install.ps1 -AddOns dist
    Copy-Item LICENSE dist\housing-vendors
-   python -m zipfile -c "dist\Missing-Decor-Vendors-v$(Get-Content apps\desktop\VERSION).zip" dist\housing-vendors
+   python -m zipfile -c "dist\Decor-Scout-v$(Get-Content apps\desktop\VERSION).zip" dist\housing-vendors
    ```
 
 3. Upload it on the project's page under **Files**. CurseForge checks every file before players get it.
@@ -121,16 +121,17 @@ What the project page holds:
 
 | Field | Value |
 | --- | --- |
-| Name | Missing Decor Vendors |
-| Summary | Find the vendors that sell the housing decor you are still missing, see if you can buy it, and get a waypoint to them. |
+| Name | Decor Scout |
+| Summary | Shows which vendors still have housing decor for you, what you need before they sell it, and how to get there. |
 | Description | all of `docs/curseforge.md`, as Markdown |
+| Class | Addons |
 | Main category, further category | Housing, Map & Minimap |
 | Licence | MIT |
 | Logo | `assets/logo.png` |
 | Game version of the file | 12.1.7 |
 | Release type of the file | Release |
 | Related project of the file | TomTom, optional dependency |
-| Changelog of the file | First release. Erste Veröffentlichung. Première version publiée. Prima versione pubblicata. Primera versión publicada. |
+| Changelog of the file | First release. Erste Veröffentlichung. |
 
 ## Decisions
 
@@ -148,7 +149,7 @@ What the project page holds:
 | a click on that entry is a click on its vendor in the window | reported from the game: the entry could not be clicked. In the game's own list the name opens the map and the pin beside it leads; here both lead, as a second meaning would have to be explained |
 | without TomTom such a spot becomes a pin on the game's map; the chat gives it only where the map takes no pin | the game's own navigation leads to its pin. Price: the game holds one pin, so the add-on's replaces the player's; that the game leads there is untested |
 | vendors no text names have their names in the language files (`VENDOR_<number>`) | no answer of the game gives an add-on the name of a creature it has not met |
-| the add-on is called Missing Decor Vendors and opens with `/mdv`; its folder and this repository stay `housing-vendors` | CurseForge already has a Housing Vendor, which opens with `/hv`. CurseForge wants names that stand apart, and with two add-ons on one command the game picks either. `/hv`, the first command, still works, but any other add-on that has it gets it: `Core.lua` sets it in the game's `hash_SlashCmdList`, where the others overwrite it. The folder clashes with nobody. Price: the game's error messages show the folder, not the name |
+| the add-on is called Decor Scout and opens with `/decorscout`; its folder and this repository stay `housing-vendors` | CurseForge already has a Housing Vendor, which opens with `/hv`, and a Decor Vendor, which the name before this one, Missing Decor Vendors, held whole. CurseForge wants names that stand apart, and with two add-ons on one command the game picks either. The other four languages keep their titles, which say what the window lists. `/hv`, the first command, still works, but any other add-on that has it gets it: `Core.lua` sets it in the game's `hash_SlashCmdList`, where the others overwrite it. The folder clashes with nobody. Price: the game's error messages show the folder, not the name |
 | gold is not checked | wish of the user; gold is rarely the limit |
 | a need or price that cannot be checked counts as missing | when in doubt, the safer side: the list says no, and the player can still go and look |
 | a click leads to every vendor of the list, also where nothing can be bought; the chat then names the first reason | wish of the user, who also did not want a sentence that says so; the row and the tooltip name what is missing before the click |
@@ -179,8 +180,8 @@ What the project page holds:
 | the chat says the game leads "if it knows the way" | the add-on does not ask the game whether it knows a route: `C_ContentTracking.IsNavigable` is untested in game. Where it knows none, the game's objective tracker says so |
 | an answer of the tracking without a zone counts only when the text holds the vendor's name | in 12.1.7 the data lists five vendors of no zone for 83 decor, a test vendor (`Decor Z. Tauren`) as the only one for 19 of them; listed, they would lead where nobody stands |
 | a search reads 100 catalog entries per frame; the achievement list is read in one frame | measured offline on the 12.1.7 data, the stand-in for the game included: 15 to 24 ms per frame for about 30 frames, and once a session about 20 ms more for the list of vendors and 80 to 130 ms for the achievement list. Spreading the list over frames would need a second walk beside the catalog's; one known long frame is the smaller risk |
-| the vendor lookup tries two numbers; when the decor's text names neither vendor, only the answer to the tracking's number counts | the game does not document which one it expects; the decor's text decides. The decor's own number may belong to another collectable, whose vendor the list would show. Drop the other once `/mdv debug` shows the answer in game |
+| the vendor lookup tries two numbers; when the decor's text names neither vendor, only the answer to the tracking's number counts | the game does not document which one it expects; the decor's text decides. The decor's own number may belong to another collectable, whose vendor the list would show. Drop the other once `/decorscout debug` shows the answer in game |
 
 ## Debugging in the game
 
-`/mdv debug` prints the counters of the last search; see [Troubleshooting](troubleshooting.md).
+`/decorscout debug` prints the counters of the last search; see [Troubleshooting](troubleshooting.md).

@@ -31,7 +31,7 @@ local function table8()
     return { decorID = 8, name = "Table", needs = {}, costs = {}, factions = {}, achievements = {}, unchecked = {}, found = true }
 end
 
-local PREFIX = "|cff1786c5Missing Decor Vendors:|r "
+local PREFIX = "|cff1786c5Decor Scout:|r "
 
 test("a click leads to a vendor where nothing can be bought too, and says what blocks", function()
     local v = vendor()

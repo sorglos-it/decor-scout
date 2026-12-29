@@ -96,9 +96,8 @@ local function debugLines()
     if s.error then ns.Print(L.DEBUG_ERROR:format(s.error)) end
 end
 
-SLASH_MISSINGDECORVENDORS1 = "/mdv"
-SLASH_MISSINGDECORVENDORS2 = "/missingdecor"
-SlashCmdList.MISSINGDECORVENDORS = function(input)
+SLASH_DECORSCOUT1 = "/decorscout"
+SlashCmdList.DECORSCOUT = function(input)
     local command = strtrim(input or ""):lower()
     if command == "" then
         ns.VendorList.Toggle()
@@ -110,10 +109,10 @@ SlashCmdList.MISSINGDECORVENDORS = function(input)
 end
 
 -- the add-on button next to the minimap (TOC: AddonCompartmentFunc)
-function MissingDecorVendors_OnCompartmentClick()
+function DecorScout_OnCompartmentClick()
     ns.VendorList.Toggle()
 end
 
 -- The add-on's first command. It goes where the game puts what it reads from SlashCmdList, so another add-on
 -- with "/hv" replaces it there. Last in the file: should a patch remove that table, only this line fails.
-hash_SlashCmdList["/HV"] = SlashCmdList.MISSINGDECORVENDORS
+hash_SlashCmdList["/HV"] = SlashCmdList.DECORSCOUT

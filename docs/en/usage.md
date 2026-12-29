@@ -2,9 +2,9 @@
 
 ## Open and close
 
-- Type `/mdv` (or `/missingdecor`) in the chat, or click **Missing Decor Vendors** in the add-on menu next to
+- Type `/decorscout` in the chat, or click **Decor Scout** in the add-on menu next to
   the minimap.
-- Close it with `Esc`, with the X in the corner, or with `/mdv` again.
+- Close it with `Esc`, with the X in the corner, or with `/decorscout` again.
 - Drag the window by its frame to move it. It stays there until you log out or type `/reload`; then it
   opens in the middle again.
 
@@ -80,7 +80,7 @@ that moment and leads you to the vendor, whether you can buy there or not.
   the add-on tracked stays its own, also when you turn that tracking off and on again: its next click lets go
   of it as usual (see [How it works](how-it-works.md)).
 - For a vendor the game does not lead to, an entry of the add-on's own stands below the objective tracker,
-  headed **Missing Decor Vendors**: the first decor of the tooltip, the vendor and the zone. Click it, or the pin
+  headed **Decor Scout**: the first decor of the tooltip, the vendor and the zone. Click it, or the pin
   beside it, and the add-on leads you there once more, as with a click on the vendor in the window. It makes way
   for the next vendor you click, and goes when that decor reaches your House Chest. To end it yourself,
   right-click it and choose **Untrack**; its waypoint goes as well.
@@ -105,7 +105,7 @@ open the window again or press **Search again**. While the window is closed, the
 
 | Command | What it does |
 | --- | --- |
-| `/mdv` or `/missingdecor` | opens or closes the window |
+| `/decorscout` | opens or closes the window |
 | `/hv` | the same, unless another add-on uses it, such as Housing Vendor |
-| `/mdv debug` | prints what the add-on found, for error reports (see [Troubleshooting](troubleshooting.md)) |
-| `/mdv` with anything else | prints a short help |
+| `/decorscout debug` | prints what the add-on found, for error reports (see [Troubleshooting](troubleshooting.md)) |
+| `/decorscout` with anything else | prints a short help |

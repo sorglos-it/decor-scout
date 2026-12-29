@@ -72,7 +72,7 @@ local entry
 ns.TrackerEntry = { Show = function(v) entry = v end, Hide = function() entry = nil end }
 
 local vendor = { name = "Jorid", zone = "Dornogal" }
-local PREFIX = "|cff1786c5Missing Decor Vendors:|r "
+local PREFIX = "|cff1786c5Decor Scout:|r "
 
 local function withTomTom()
     TomTom = { added = {}, removed = {} }
@@ -92,7 +92,7 @@ test("a click tracks the decor and gives its vendor's spot to TomTom", function(
     eq(waypoint.x, 0.5, "x")
     eq(waypoint.y, 0.25, "y")
     eq(waypoint.options.title, "Jorid", "title")
-    eq(waypoint.options.from, "Missing Decor Vendors", "from")
+    eq(waypoint.options.from, "Decor Scout", "from")
     eq(waypoint.options.crazy, true, "TomTom's arrow")
     eq(waypoint.options.minimap, true, "on the minimap")
     eq(waypoint.options.world, true, "on the world map")

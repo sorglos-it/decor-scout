@@ -1,4 +1,4 @@
-# Missing Decor Vendors: documentation
+# Decor Scout: documentation
 
 - [English](en/index.md)
 

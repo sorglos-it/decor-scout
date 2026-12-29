@@ -169,7 +169,7 @@ when the game will not track the decor.
 
 - The game does not document which number its vendor lookup expects. The add-on tries two, the number the
   game's tracking gives and the decor's own, and keeps the answer whose vendor name appears in the decor's
-  text. If the text names neither vendor, it keeps the tracking's answer, and `/mdv debug` counts it as
+  text. If the text names neither vendor, it keeps the tracking's answer, and `/decorscout debug` counts it as
   unconfirmed. The decor's own number alone is not trusted, as another collectable may have the same number:
   without the tracking's answer, decor whose text names no vendor counts as still loading.
 - Quests done by another character: the game marks most of these quests as done for the whole account, and

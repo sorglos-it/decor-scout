@@ -94,7 +94,7 @@ end
 test("the entry stands below the game's list and names decor, vendor and place in the game's words", function()
     Entry.Show(REN)
     eq(where(), "below", "place")
-    eq(texts[1].text, "Missing Decor Vendors", "heading")
+    eq(texts[1].text, "Decor Scout", "heading")
     eq(texts[2].text, "Chair", "the first decor to buy there")
     eq(texts[3].text, "- Vendor: Ren in Founder's Point", "line")
 end)

@@ -31,7 +31,7 @@ end
 -- shortcut: the API names its argument only "collectableEntryID", so both IDs at hand are
 -- tried and the answer whose vendor the decor's own source text names wins. When the text names
 -- neither, only the target's answer stands: the decor's own number may be another collectable's.
--- Once /mdv debug shows in game which one answers, drop the other.
+-- Once /decorscout debug shows in game which one answers, drop the other.
 ---@return table|nil seller  VendorTrackingInfo
 ---@return string|nil how    "byTarget", "byDecor" or "unconfirmed"
 function Scanner.Seller(targetID, decorID, sourceText)

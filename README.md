@@ -1,4 +1,4 @@
-# Missing Decor Vendors
+# Decor Scout
 
 [![Release](https://img.shields.io/github/v/release/sorglos-it/housing-vendors)](https://github.com/sorglos-it/housing-vendors/releases)
 [![License](https://img.shields.io/github/license/sorglos-it/housing-vendors)](LICENSE)
@@ -13,7 +13,7 @@ checked.
 
 | Folder | Purpose | Language | Start | Build |
 | --- | --- | --- | --- | --- |
-| `apps/desktop` | the add-on for the WoW Retail client | Lua 5.1 | `/mdv` in game | – |
+| `apps/desktop` | the add-on for the WoW Retail client | Lua 5.1 | `/decorscout` in game | – |
 
 ## Start in 3 steps
 
@@ -26,13 +26,13 @@ checked.
    ```
 
 2. Start the game. If it is running, quit it and start it again: `/reload` does not find a new add-on.
-3. Type `/mdv`, hover a vendor to see what it sells, and click it for the waypoint.
+3. Type `/decorscout`, hover a vendor to see what it sells, and click it for the waypoint.
 
 ## Limits
 
 - The list, what blocks and the way to a vendor have been seen at work in the game, with TomTom installed.
   Not every vendor has been visited, and none of those 0.1.1.0 added. Please report a wrong or a missing one
-  as an [issue](https://github.com/sorglos-it/housing-vendors/issues), with the lines `/mdv debug` prints.
+  as an [issue](https://github.com/sorglos-it/housing-vendors/issues), with the lines `/decorscout debug` prints.
 - Only vendors are listed. Decor from quests, achievements, drops or professions is counted, not shown. Who
   sells a decor comes from its catalog text and from a list in the add-on, made from the data of 12.1.7.
 - A decor item still in your bags counts as missing until you use it, as in the game's own catalog.

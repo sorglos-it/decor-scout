@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.1.2.0 (2026-12-29)
+
+- New name **Decor Scout** and new command `/decorscout`, in place of `/mdv` and `/missingdecor`: there is
+  another add-on called Decor Vendor, and the old name held its name whole. `/hv` opens the window as before,
+  and in German, French, Italian and Spanish the add-on keeps its title.
+
 ## 0.1.1.3 (2026-12-29)
 
 - The add-on's own entry below the objective tracker can be clicked now: a left-click leads you to the vendor, as

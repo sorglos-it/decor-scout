@@ -40,7 +40,7 @@ ns.AddTexts({
     WAYPOINT_SET     = "Punto de ruta fijado: %s.",
     GUIDE_SET        = "El juego te guía hasta %s si conoce el camino.",
     NOT_SENT         = "Sin punto de ruta. %s",
-    HELP             = "/mdv abre la lista. /mdv debug muestra lo que ha encontrado el addon.",
+    HELP             = "/decorscout abre la lista. /decorscout debug muestra lo que ha encontrado el addon.",
     DEBUG            = "Catálogo %d, faltan %d, en vendedores %d, en otro sitio %d, cargando %d, ilegibles %d. Vendedores %d, precio ilegible %d, requisitos sin comprobar %d. Seguimiento %s, TomTom %s.",
     DEBUG_LOOKUP     = "Búsqueda de vendedores: %d por objetivo, %d por adorno, %d sin confirmar.",
     DEBUG_ERROR      = "Primer error: %s",
