@@ -2,8 +2,12 @@
 
 ## 12.1.7.2 (2026-12-30)
 
+- First release on GitHub. To install it, unpack its ZIP into the game's `AddOns` folder; no script is needed
+  any more.
 - The version number starts with the version of the game now: 12.1.7.2 is made for patch 12.1.7, and only the
-  last part counts the versions of the add-on. It follows 0.1.3.0 and does the same.
+  last part counts the versions of the add-on. It follows 0.1.3.0.
+- Corrected the grammar of three texts in the window: two in Italian, one in French.
+- The documentation is there in German, French, Italian and Spanish, too.
 
 ## 0.1.3.0 (2026-12-29)
 

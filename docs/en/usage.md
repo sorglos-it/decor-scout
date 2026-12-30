@@ -41,18 +41,16 @@ Hover a row to see:
 - the vendor and its zone,
 - the decor you are missing there (up to 12; the rest is counted as `and 8 more`), decor you can buy first,
 - next to each decor its price: `750` and the currency icon. In red as `300/750` when you have too little,
-- below a decor its needs: quests, achievements, reputation and class green when you meet them, red when not,
-  grey with `(cannot be checked)` when the add-on cannot compare them; such decor does not count
-  as buyable.
-  Examples: `Requires quest: The Prophet's Final Message`, `Only for: Monk`,
-  `Requires Council of Dornogal: Renown 10 (you: Renown 7)`, `Requires achievement: Explorer`.
-  When only another of your characters has done a quest, the line adds `(done by another of your characters)`
-  and stays red: the vendor may refuse to sell to this one. Always red is `Only for players who own one already`:
-  the vendor sells further copies only.
-  Always grey are garrison building, holiday and shop lines, the vendors of Timewalking and of neighbourhood
-  Endeavors, and a quest or renown rank that only the decor's text names. A holiday vendor is green while its
-  holiday runs, red when it does not, and grey when the calendar cannot tell (see
-  [Troubleshooting](troubleshooting.md)),
+- below a decor its needs: quests, achievements, reputation and class green when you meet them, red when
+  not, grey with `(cannot be checked)` when the add-on cannot compare them; such decor does not count as
+  buyable. Examples: `Requires quest: The Prophet's Final Message`, `Only for: Monk`, `Requires Council of
+  Dornogal: Renown 10 (you: Renown 7)`, `Requires achievement: Ready for War`. When only another of your
+  characters has done a quest, the line adds `(done by another of your characters)` and stays red: the
+  vendor may refuse to sell to this one. Always red is `Only for players who own one already`: the vendor
+  sells further copies only. Always grey are garrison building, holiday and shop lines, the vendors of
+  Timewalking and of neighbourhood Endeavors, and a quest or renown rank that only the decor's text names. A
+  holiday vendor is green while its holiday runs, red when it does not, and grey when the calendar cannot
+  tell (see [Troubleshooting](troubleshooting.md)),
 - `Price could not be read.` in grey when the add-on could not find the price. Such decor does not count as
   buyable,
 - in grey the decor of this vendor you own already, for example
@@ -74,21 +72,21 @@ that moment and leads you to the vendor, whether you can buy there or not.
 - If you cannot buy anything there, the chat first names what blocks, for example
   `Requires Council of Dornogal: Renown 10`. Decor whose price or need the add-on cannot check does not count
   as buyable (see [Troubleshooting](troubleshooting.md)).
-- The game's own way leads to one vendor of a decor only. For the others, about one vendor in three, the
-  add-on brings the spot itself and tracks nothing: TomTom gets it, and without TomTom the game's map gets a
-  pin, which replaces a pin of yours. Where that map takes no pin, the chat gives the spot, for example
-  `Kil'rip (Frostfire Ridge): Frostwall 51.4, 61.0`: on the map of Frostwall, 51.4 percent from the left and
-  61.0 percent from the top.
+- The game's own way leads to one vendor of a decor only. For every other vendor, about one in three of the
+  list, the add-on brings the spot itself and tracks nothing: TomTom gets it, and without TomTom the game's
+  map gets a pin, which replaces a pin of yours. Where that map takes no pin, the chat gives the spot, for
+  example `Kil'rip (Frostfire Ridge): Frostwall 51.4, 61.0`: on the map of Frostwall, 51.4 percent from the
+  left and 61.0 percent from the top.
 - For the game's navigation the add-on tracks one decor of the vendor, as a Shift-click in the Decor Catalog
   does: one you track already if there is one, as it takes no new tracking slot, otherwise one you can buy
-  before one you cannot. You see it in the game's objective tracker. A click on another vendor lets go of it, a
-  click that leads to the same decor keeps it; decor you tracked yourself before the click stays tracked. Decor
-  the add-on tracked stays its own, also when you turn that tracking off and on again: its next click lets go
-  of it as usual (see [How it works](how-it-works.md)).
+  before one you cannot. You see it in the game's objective tracker. A click on another vendor lets go of
+  it, a click that leads to the same decor keeps it; decor you tracked yourself before the click stays
+  tracked. Decor the add-on tracked stays its own, also when you turn that tracking off and on again: the
+  next click that leads to other decor ends it (see [How it works](how-it-works.md)).
 - For a vendor the game does not lead to, an entry of the add-on's own stands below the objective tracker,
   headed **Decor Scout**: the first decor of the tooltip, the vendor and the zone. Click it, or the pin
-  beside it, and the add-on leads you there once more, as with a click on the vendor in the window. It makes way
-  for the next vendor you click, and goes when that decor reaches your House Chest. To end it yourself,
+  beside it, and the add-on leads you there once more, as with a click on the vendor in the window. It makes
+  way for the next vendor you click, and goes when that decor reaches your House Chest. To end it yourself,
   right-click it and choose **Untrack**; its waypoint goes as well.
 - If the game will not track the decor and the add-on does not know the vendor's spot either, you get no
   waypoint, and the add-on takes its previous one away. The chat says why, for example

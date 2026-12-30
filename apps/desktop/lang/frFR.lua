@@ -28,7 +28,7 @@ ns.AddTexts({
     REASON_BUILDING  = "Requiert le bâtiment\194\160: %s",
     REASON_ONLY      = "Seulement pour\194\160: %s",
     REASON_NOT       = "Pas pour\194\160: %s",
-    OTHER_CHARACTER  = "un autre de vos personnages l’a fait",
+    OTHER_CHARACTER  = "c’est fait avec un autre de vos personnages",
     OTHER_NEED       = "Le vendeur demande autre chose",
     EVENT_VENDOR     = "Vendeur présent seulement pendant son évènement",
     OWNERS_ONLY      = "Seulement pour les joueurs qui en possèdent déjà un",

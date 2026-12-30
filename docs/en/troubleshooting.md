@@ -12,7 +12,8 @@ you one for many quests and achievements, even for those you did long ago.
 - Hover the vendor: `You already own: ...` names the decor, up to 12 of them; the rest is only counted.
 - The vendor has no row at all: you may own everything there. The status line counts such vendors, for example
   `Vendors where you own everything: 9.`
-- In the game's own Decor Catalog, hover the decor: `Total Owned: 1` or more says the same.
+- In the game's own Decor Catalog, hover the decor: with `Total Owned: 1 (Placed: 0, Storage: 1)`, or a higher
+  number, you own it.
 
 ## Messages in the status line
 
@@ -23,7 +24,7 @@ you one for many quests and achievements, even for those you did long ago.
 | `..., still loading: 30.` | the text of 30 decor names no vendor, and the game has not said yet where they come from; the add-on searches again by itself, up to 3 times | wait, or press **Search again**. If the number stays, see the vendor lookup in [How it works](how-it-works.md), Known gaps |
 | `Vendors where you own everything: 9.` | 9 vendors have no row, as you own all decor the add-on knows from them | nothing |
 | `Unreadable catalog entries: 2.` | 2 catalog entries caused an error and were skipped. As they may be missing at any vendor, the line does not say then where you own everything | `/decorscout debug` shows the first error; please report it |
-| `Housing is not available in this game version.` | the game lacks the housing catalog or the collection tracking | use World of Warcraft Retail, patch 12.0.5 or later |
+| `Housing is not available in this game version.` | the game lacks the Decor Catalog or the collection tracking | use World of Warcraft Retail, patch 12.0.5 or later |
 | `The Decor Catalog did not answer. Try again in a moment.` | no answer within 10 seconds | press **Search again** |
 
 ## The message in an empty list
@@ -56,8 +57,8 @@ The first reason stands in red in the vendor's row, and after a click in the cha
 | `Not enough Resonance Crystals: 300 of 750` | you have too little of that currency or item. A few decor texts name a higher price than the vendor asks (see Known gaps in [How it works](how-it-works.md)) | collect more of it, or look at the price at the vendor |
 | `Requires Council of Dornogal: Renown 10` | your reputation is too low | raise it first |
 | `Requires Farmer Fung: Friendly (cannot be checked)` | the add-on cannot compare this reputation need | check it in your reputation window |
-| `Requires achievement: Explorer` | your account does not have this achievement | earn it first |
-| `Requires achievement: Explorer (cannot be checked)` | the add-on did not find this achievement by its name in the category the text names, for example because the achievement window does not show the other faction's achievements, or it found it several times with only some done | look it up in the achievement window |
+| `Requires achievement: Ready for War` | your account does not have this achievement | earn it first |
+| `Requires achievement: Ready for War (cannot be checked)` | the add-on did not find this achievement by its name in the category the text names, for example because the achievement window does not show the other faction's achievements, or it found it several times with only some done | look it up in the achievement window |
 | `Requires quest: The Prophet's Final Message` | the vendor sells this decor only after this quest, and the character you play has not done it | do the quest first |
 | `Requires quest: The Prophet's Final Message (done by another of your characters)` | another of your characters has done the quest, this one has not. Players report that vendors then often refuse to sell, although the game calls the quest done for the whole account | log in with the character that did the quest and buy with it |
 | `Requires achievement: Prepared for a Showdown (done by another of your characters)` | every character earns this achievement alone, and this one has not | log in with the character that has it, or earn it with this one |

@@ -6,38 +6,23 @@
 - Optional: the add-on **TomTom**. With it you get TomTom's arrow to the vendor while you are on its
   continent and outside instances. The game's own navigation leads without it, where it knows a route.
 
-## Install with the script
+## Install
 
-Download the repository (**Code**, **Download ZIP**) and unpack it, or clone it. Run this in PowerShell
-from the folder that holds `tools` and `apps`; after Windows' **Extract All** that is the inner
-`decor-scout-main`. Change the path if your game is installed elsewhere.
+1. Open the [latest release](https://github.com/sorglos-it/decor-scout/releases/latest) and download the file
+   whose name starts with `decor-scout-v`, not **Source code**.
+2. Right-click the file, choose **Extract All** and enter the game's folder for add-ons as the destination,
+   for example `C:\Program Files (x86)\World of Warcraft\_retail_\Interface\AddOns`. If your game has no
+   folder `Interface\AddOns` yet, create it.
+3. Check the result: the file `decor-scout.toc` must lie in `...\Interface\AddOns\decor-scout`. If it lies one
+   folder deeper, the game does not find the add-on.
+4. Start the game. If it is running, quit it and start it again: `/reload` does not find a new add-on.
 
-```powershell
-powershell -ExecutionPolicy Bypass -File .\tools\install.ps1 -AddOns "C:\Program Files (x86)\World of Warcraft\_retail_\Interface\AddOns"
-```
-
-The script copies `apps\desktop` to `...\Interface\AddOns\decor-scout`. The `tests` folder and the
-`VERSION` file stay behind; the game does not need them. It stops with a message if the AddOns folder does
-not exist: check the path. If it is right and your game has no `Interface\AddOns` folder yet, create that
-folder and run the script again.
-
-Then start the game. If it is running, quit it and start it again: `/reload` does not find a new add-on.
 If the add-on is not active, switch it on in the AddOns list on the character selection screen.
-
-## Install by hand
-
-1. Copy the folder `apps\desktop` into `...\World of Warcraft\_retail_\Interface\AddOns\`.
-2. Rename the copy to `decor-scout`. The folder name must match the file `decor-scout.toc`,
-   otherwise the game does not list the add-on.
-3. Delete `tests` and `VERSION` in the copy: the game does not need them, and the script does not remove
-   them later.
 
 ## Update
 
-Run the script again. It replaces the files in `AddOns\decor-scout` and removes files that no longer
-belong to the add-on, except a `tests` folder or `VERSION` file left from an install by hand: delete those
-yourself. Nothing else in the AddOns folder is touched. If the game is running, quit it and
-start it again: `/reload` does not find files a new version adds.
+Delete the folder `decor-scout` in `AddOns` and install the new version as above. If the game is running,
+quit it and start it again: `/reload` does not find files a new version adds.
 
 ## Remove
 

@@ -17,14 +17,10 @@ checked.
 
 ## Start in 3 steps
 
-1. Download the repository (**Code**, **Download ZIP**) and unpack it, or clone it. Open PowerShell in the
-   folder that holds `tools` and `apps` (after Windows' **Extract All**, the inner `decor-scout-main`)
-   and copy the add-on into the game (change the path if your game is installed elsewhere):
-
-   ```powershell
-   powershell -ExecutionPolicy Bypass -File .\tools\install.ps1 -AddOns "C:\Program Files (x86)\World of Warcraft\_retail_\Interface\AddOns"
-   ```
-
+1. Open the [latest release](https://github.com/sorglos-it/decor-scout/releases/latest), download the file
+   whose name starts with `decor-scout-v`, and unpack it into the game's folder for add-ons, for example
+   `C:\Program Files (x86)\World of Warcraft\_retail_\Interface\AddOns`. The folder `decor-scout` must lie
+   directly in it.
 2. Start the game. If it is running, quit it and start it again: `/reload` does not find a new add-on.
 3. Type `/decorscout`, hover a vendor to see what it sells, and click it for the waypoint.
 
@@ -62,13 +58,13 @@ checked.
 - A click turns on the game's own navigation; TomTom adds its arrow while you are on the vendor's continent,
   outside instances. Where the game knows no route, its objective tracker says so. A click that sets no
   waypoint, for example because no spot is known, takes the add-on's previous one away.
-- The game's own way leads to one vendor of a decor only. For the others, about one vendor in three, the
-  add-on brings the spot itself, as of 12.1.7: it goes to TomTom, or without TomTom to a pin on the game's
-  map. Where that map takes no pin, the chat gives the spot. A patch that moves such a vendor needs a new
-  version.
+- The game's own way leads to one vendor of a decor only. For every other vendor, about one in three of the
+  list, the add-on brings the spot itself, as of 12.1.7: it goes to TomTom, or without TomTom to a pin on the
+  game's map. Where that map takes no pin, the chat gives the spot. A patch that moves such a vendor needs a
+  new version.
 - To show the way, the add-on tracks one decor of the vendor, as a Shift-click in the Decor Catalog does,
   or uses one you track already. Decor it tracked shows in the game's objective tracker until another click
-  of the add-on lets go of it or the decor reaches your House Chest; after `/reload` or logout, until you
+  in the add-on lets go of it or the decor reaches your House Chest; after `/reload` or logout, until you
   stop tracking it. Decor you tracked yourself stays tracked. For a vendor the game does not lead to, an entry
   of the add-on's own stands below the tracker instead.
 
