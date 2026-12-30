@@ -1,4 +1,4 @@
-# A tag such as v0.2.0.0 uploads that version to CurseForge and makes its GitHub release.
+# A tag such as v12.1.7.2 uploads that version to CurseForge and makes its GitHub release.
 # Started by hand (Actions, Release, Run workflow) it checks and packs the same way, but uploads nothing.
 name: Release
 
@@ -51,5 +51,6 @@ jobs:
         env:
           CF_API_TOKEN: ${{ secrets.CF_API_TOKEN }}
           GH_API_TOKEN: ${{ github.token }}
+          ZIPOPT: -9 # the smallest ZIP
         with:
           args: -p ${{ secrets.CF_PROJECT_ID }} ${{ github.event_name != 'push' && '-d' || '' }}

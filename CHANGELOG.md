@@ -1,5 +1,10 @@
 # Changelog
 
+## 12.1.7.2 (2026-12-30)
+
+- The version number starts with the version of the game now: 12.1.7.2 is made for patch 12.1.7, and only the
+  last part counts the versions of the add-on. It follows 0.1.3.0 and does the same.
+
 ## 0.1.3.0 (2026-12-29)
 
 - A vendor's tooltip names the decor you own from there already: `You already own: ...`. Before, the list left
@@ -11,8 +16,8 @@
 
 ## 0.1.2.2 (2026-12-29)
 
-- The add-on is called **Decor Scout** in every language now: in its window, in the add-on list and menu, below
-  the quests and in the chat.
+- The add-on is called **Decor Scout** in every language now: in its window, in the add-on list and menu,
+  below the quests and in the chat.
 
 ## 0.1.2.1 (2026-12-29)
 
@@ -27,14 +32,14 @@
 
 ## 0.1.1.3 (2026-12-29)
 
-- The add-on's own entry below the objective tracker can be clicked now: a left-click leads you to the vendor, as
-  a click in the window does. The pin beside it stands for that, as in the game's list.
+- The add-on's own entry below the objective tracker can be clicked now: a left-click leads you to the
+  vendor, as a click in the window does. The pin beside it stands for that, as in the game's list.
 
 ## 0.1.1.2 (2026-12-28)
 
-- A click shows under your quests again. Where the game's own way does not lead to the vendor, the add-on adds
-  an entry of its own below the objective tracker: the decor, the vendor and the zone. To end it, right-click it
-  and choose **Untrack**.
+- A click shows under your quests again. Where the game's own way does not lead to the vendor, the add-on
+  adds an entry of its own below the objective tracker: the decor, the vendor and the zone. To end it,
+  right-click it and choose **Untrack**.
 
 ## 0.1.1.1 (2026-12-28)
 
@@ -65,9 +70,10 @@
   its vendor asks for, at every search and again at every click; gold is not checked. What the decor's
   catalog text leaves out comes from a list in the add-on, made from the game's data of 12.1.7. A quest counts
   only when this character has done it; the list says when only another of your characters has.
-- Holiday vendors count only while the game's calendar shows their holiday. What it cannot check does not count
-  as buyable, for example decor from a garrison building or the in-game shop, an achievement it cannot find or
-  finds several times with only some done, and the vendors of Timewalking and of neighbourhood Endeavors.
+- Holiday vendors count only while the game's calendar shows their holiday. What it cannot check does not
+  count as buyable, for example decor from a garrison building or the in-game shop, an achievement it cannot
+  find or finds several times with only some done, and the vendors of Timewalking and of neighbourhood
+  Endeavors.
 - Lists only vendors of your own faction in the two housing zones, in Orgrimmar, Stormwind City and six more
   places where only one faction shops.
 - A click leads to every vendor of the list. Where nothing can be bought yet, the chat says what is missing.

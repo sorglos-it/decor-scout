@@ -65,9 +65,10 @@ below the objective tracker, its texts, what it is anchored to, what a click on 
 how it looks.
 
 Faults were planted in a copy of the code, one at a time, and the tests caught every one. `tests/mutate.py`
-holds them. Run it from a local copy of `apps/desktop`: `python tests/mutate.py <that copy> <empty work folder>`.
-It first runs the tests on that copy as it is and stops if they are red; then it plants each fault in a
-fresh copy under the work folder and runs the tests there.
+holds them. Run it from a local copy of `apps/desktop`:
+`python tests/mutate.py <that copy> <empty work folder>`. It first runs the tests on that copy as it is
+and stops if they are red; then it plants each fault in a fresh copy under the work folder and runs the tests
+there.
 
 ## The two data files
 
@@ -104,12 +105,14 @@ French `vous`, Italian `tu`, Spanish `tú`. The tests stop on a missing key or a
 
 ## Version number
 
-Four parts, `0.1.0.0`. A release counts up the second part, a new feature the third, a build the fourth; the
-parts to the right start at 0 again. `VERSION` and `## Version` in the TOC must be equal; the tests check it.
+Four parts, for example `12.1.7.2`. The first three are the version of the game the add-on is made for, the
+newest one under `## Interface` in the TOC. Only the last part counts the versions of the add-on; for a new
+version of the game it starts at 0 again. `VERSION` and `## Version` in the TOC must be equal. The tests check
+both. Up to 0.1.3.0 the add-on had numbers of its own.
 
 ## Release
 
-1. Count up the version, write it into `CHANGELOG.md` and run the tests.
+1. Count up the last part of the version, write it into `CHANGELOG.md` and run the tests.
 2. Make the German, Spanish, French and Italian pages of `docs/` from the English ones.
 3. Commit and push, then push the tag of the version from the repository folder:
 
@@ -198,6 +201,17 @@ What the project page holds, filled in by hand:
 | a search reads 100 catalog entries per frame; the achievement list is read in one frame | measured offline on the 12.1.7 data, the stand-in for the game included: 15 to 24 ms per frame for about 30 frames, and once a session about 20 ms more for the list of vendors and 80 to 130 ms for the achievement list. Spreading the list over frames would need a second walk beside the catalog's; one known long frame is the smaller risk |
 | the vendor lookup tries two numbers; when the decor's text names neither vendor, only the answer to the tracking's number counts | the game does not document which one it expects; the decor's text decides. The decor's own number may belong to another collectable, whose vendor the list would show. Drop the other once `/decorscout debug` shows the answer in game |
 
-## Debugging in the game
+## Try it in the game
+
+Run this in PowerShell from the repository folder. Change the path if your game is installed elsewhere.
+
+```powershell
+powershell -ExecutionPolicy Bypass -File .\tools\install.ps1 -AddOns "C:\Program Files (x86)\World of Warcraft\_retail_\Interface\AddOns"
+```
+
+The script copies `apps\desktop` to `...\Interface\AddOns\decor-scout`, without the `tests` folder and the
+`VERSION` file, and removes files from that folder that no longer belong to the add-on. Nothing else in
+`AddOns` is touched. It stops with a message if the `AddOns` folder does not exist. For changed files
+`/reload` is enough; a new file or a changed TOC needs a restart of the game.
 
 `/decorscout debug` prints the counters of the last search; see [Troubleshooting](troubleshooting.md).

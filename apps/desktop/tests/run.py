@@ -149,6 +149,9 @@ def static_checks(toc, files):
     version = read(APP / "VERSION").strip()
     found = re.search(r"^## Version: *(.+?) *$", toc, re.M)
     check(found and found.group(1) == version, f"TOC version {found and found.group(1)} differs from VERSION {version}")
+    game = int(re.search(r"^## Interface: *(\d+)", toc, re.M).group(1))   # the newest one comes first
+    game = f"{game // 10000}.{game // 100 % 100}.{game % 100}."
+    check(version.startswith(game), f"VERSION {version} does not start with the version of the game, {game}")
 
     english = texts("lang/enUS.lua", "enUS")
     check(len(english) > 0, "lang/enUS.lua added no texts")
